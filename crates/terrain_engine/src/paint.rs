@@ -250,54 +250,48 @@ fn max_clean_k() -> i32 {
 
 /// Keep only pixels that sit in a run of at least `l` consecutive 1s along their row.
 /// Everything thinner than `l` horizontally is cleared (out-of-place into `dst`).
-/// Implemented as erode-by-run + dilate-by-run over prefix sums (no data-dependent
-/// branches): a run of `l` ones starting at `s` marks `[s, s + l)` in a difference
-/// array whose prefix sum is non-zero exactly on pixels covered by such a run.
-fn keep_long_runs_rows(src: &[u8], dst: &mut [u8], n: usize, l: usize, pref: &mut [i32], diff: &mut [i32]) {
-    let l = l.min(n).max(1);
-    let li = l as i32;
+fn keep_long_runs_rows(src: &[u8], dst: &mut [u8], n: usize, l: usize) {
     for y in 0..n {
-        let row = &src[y * n..(y + 1) * n];
-        let out = &mut dst[y * n..(y + 1) * n];
-        pref[0] = 0;
-        for x in 0..n {
-            pref[x + 1] = pref[x] + row[x] as i32;
-        }
-        diff[..=n].fill(0);
-        for s in 0..=n - l {
-            if pref[s + l] - pref[s] == li {
-                diff[s] += 1;
-                diff[s + l] -= 1;
+        let base = y * n;
+        let row = &src[base..base + n];
+        let out = &mut dst[base..base + n];
+        let mut x = 0;
+        while x < n {
+            if row[x] == 0 {
+                out[x] = 0;
+                x += 1;
+                continue;
             }
-        }
-        let mut acc = 0i32;
-        for x in 0..n {
-            acc += diff[x];
-            out[x] = (acc > 0) as u8;
+            let s = x;
+            while x < n && row[x] != 0 {
+                x += 1;
+            }
+            let keep = (x - s >= l) as u8;
+            for o in &mut out[s..x] {
+                *o = keep;
+            }
         }
     }
 }
 
 /// Keep only pixels that sit in a run of at least `l` consecutive 1s along their column.
-fn keep_long_runs_cols(src: &[u8], dst: &mut [u8], n: usize, l: usize, pref: &mut [i32], diff: &mut [i32]) {
-    let l = l.min(n).max(1);
-    let li = l as i32;
+fn keep_long_runs_cols(src: &[u8], dst: &mut [u8], n: usize, l: usize) {
     for x in 0..n {
-        pref[0] = 0;
-        for y in 0..n {
-            pref[y + 1] = pref[y] + src[y * n + x] as i32;
-        }
-        diff[..=n].fill(0);
-        for s in 0..=n - l {
-            if pref[s + l] - pref[s] == li {
-                diff[s] += 1;
-                diff[s + l] -= 1;
+        let mut y = 0;
+        while y < n {
+            if src[y * n + x] == 0 {
+                dst[y * n + x] = 0;
+                y += 1;
+                continue;
             }
-        }
-        let mut acc = 0i32;
-        for y in 0..n {
-            acc += diff[y];
-            dst[y * n + x] = (acc > 0) as u8;
+            let s = y;
+            while y < n && src[y * n + x] != 0 {
+                y += 1;
+            }
+            let keep = (y - s >= l) as u8;
+            for yy in s..y {
+                dst[yy * n + x] = keep;
+            }
         }
     }
 }
@@ -358,8 +352,6 @@ fn build_ground_maps(
     let mut slot = [usize::MAX; 9];
     let mut raw_buf = vec![0u8; map_n];
     let mut tmp_buf = vec![0u8; map_n];
-    let mut pref = vec![0i32; n_us + 1];
-    let mut diff = vec![0i32; n_us + 1];
     let mut opened: Vec<(Vec<u8>, Vec<u8>)> = Vec::with_capacity(ids.len());
     for &id in &ids {
         let th = biome_def(Biome::from_index(id as usize)).tone_thresholds;
@@ -368,14 +360,14 @@ fn build_ground_maps(
         for i in 0..map_n {
             raw_buf[i] = (cl[i] > th[1]) as u8;
         }
-        keep_long_runs_rows(&raw_buf, &mut tmp_buf, n_us, l, &mut pref, &mut diff);
-        keep_long_runs_cols(&tmp_buf, &mut light, n_us, l, &mut pref, &mut diff);
+        keep_long_runs_rows(&raw_buf, &mut tmp_buf, n_us, l);
+        keep_long_runs_cols(&tmp_buf, &mut light, n_us, l);
         let mut dark = vec![0u8; map_n];
         for i in 0..map_n {
             raw_buf[i] = (cl[i] < th[0]) as u8;
         }
-        keep_long_runs_rows(&raw_buf, &mut tmp_buf, n_us, l, &mut pref, &mut diff);
-        keep_long_runs_cols(&tmp_buf, &mut dark, n_us, l, &mut pref, &mut diff);
+        keep_long_runs_rows(&raw_buf, &mut tmp_buf, n_us, l);
+        keep_long_runs_cols(&tmp_buf, &mut dark, n_us, l);
         slot[id as usize] = opened.len();
         opened.push((light, dark));
     }

@@ -1606,4 +1606,39 @@ mod tests {
             min_air.max(0.0), max_z, GRAIN_CAP
         );
     }
+
+    #[test]
+    fn tmp_dump_footprint() {
+        let field = DuneField::new(7);
+        let mut sim = SandSim::new(field, 0, 0, 96, 64);
+        sim.set_all_sand();
+        let cx = 48;
+        let cy = 34;
+        sim.stamp_footprint(cx as f32, cy as f32, 1.0, 0.0, 1.0, 1.0).unwrap();
+        println!("compaction grid (x along print, right):");
+        for oy in -6..=6 {
+            let mut row = String::new();
+            for ox in -8..=8 {
+                let c = sim.compact_at(cx + ox, cy + oy);
+                row.push(if c > 0.6 { '#' } else if c > 0.25 { '+' } else if c > 0.05 { '.' } else { ' ' });
+            }
+            println!("{row}|");
+        }
+        println!("tone grid:");
+        for oy in -6..=6 {
+            let mut row = String::new();
+            for ox in -8..=8 {
+                let ix = cx + ox;
+                let iy = cy + oy;
+                let h = sim.height_at(ix, iy);
+                let hl = sim.height_at(ix - 1, iy);
+                let hr = sim.height_at(ix + 1, iy);
+                let hu = sim.height_at(ix, iy - 1);
+                let hd = sim.height_at(ix, iy + 1);
+                let t = dune_tone_compacted(h, (hr - hl) * 0.5, (hd - hu) * 0.5, sim.compact_at(ix, iy));
+                row.push(char::from_digit(t as u32, 10).unwrap());
+            }
+            println!("{row}|");
+        }
+    }
 }
