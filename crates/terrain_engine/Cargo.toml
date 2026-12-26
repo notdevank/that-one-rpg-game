@@ -1,0 +1,8 @@
+[package]
+name = "terrain_engine"
+version = "0.1.0"
+edition = "2024"
+description = "Dependency-free deterministic seeded terrain generation and pixel-art chunk painter for the 3/4 top-down RPG."
+publish = false
+
+[dependencies]
