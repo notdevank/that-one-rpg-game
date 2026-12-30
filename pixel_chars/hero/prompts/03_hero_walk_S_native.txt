@@ -1,0 +1,23 @@
+Stamp the exact native-resolution pixel-art character from Image 1 onto ALL 8 greyscale pixel-art mannequin poses in Image 2 (2 rows x 4 columns: Top row = Frames 1-4, Bottom row = Frames 5-8 opposite stride). Image 2 supplies pose choreography only: limb angles, stride direction, arm swing, foot placement, shoulder/hip rotation and the subtle walk bounce.
+
+NATIVE 20x32 RESOLUTION LOCK (most important):
+- Author the character natively on our game's 20x32 pixel cell: each frame is 13-15 native pixels wide and 28-29 native pixels tall, at the exact chunky native pixel density and body length of Image 1. NEVER render a 32px, 48px or 64px character; NEVER add detail finer than one native pixel. Each authored pixel is a flat crisp square block.
+- Output a 4:3 image, 2 rows x 4 columns = 8 frames, on a 100% flat solid #FF00FF magenta background.
+- Match Image 2's EXACT 104x78 virtual-block card layout (26x39 blocks per slot): one authored block = one final game pixel. Keep all 8 frames strictly inside their slots with clean magenta gaps; no head, hand or foot touching a neighbouring frame.
+- Image 2 is a greyscale pose-guide card at this exact native resolution (104x78 blocks, 8 slots of 26x39 blocks). Copy ONLY its slot positions and 8-frame pose choreography (limb angles, stride, arm swing, foot placement, shoulder/hip rotation and 1-2 block weight-transfer bounce). Ignore its grey colors and simplified shading: never draw grey skin, grey clothes or grey outlines.
+- Keep the exact left/right limb swap across Top row F1-F4 and Bottom row F5-F8 from Image 2.
+
+CHARACTER LOCK (Image 1):
+- Adult lean-athletic Body_A build: broad-ish shoulders, defined chest/shoulders/arms, narrow waist, strong legs; fit adult athlete. NEVER chubby, stocky, pot-bellied, chibi, baby-like or doll-like.
+- Warm tan skin with 3-4 flat tones: highlight #FACC94, base/lit #D9A066, shade #A26543, deep #763D2B; 1px closed warm-umber outline #342218. Hard stepped cel-shading, no gradients, no dithering, no noisy pixels.
+- Completely bald smooth rounded head; bare hands and bare feet; calm neutral face.
+- Eyes in every frame: both eyes visible and symmetric. Expressive 2px wide x 2px tall blue eyes: dark navy top lash row, bright blue #2181B2 iris below with a 1px pale catchlight at each eye's outer corner. NO extra white sclera, NO mouth line, NO eyebrows.
+- Bare base body: smooth featureless non-explicit mannequin anatomy; NO clothing, NO underwear, NO bodysuit, NO seams or straps, NO shoes, NO hair, NO accessories, NO body hair, NO genital detail, NO nipples.
+- Keep the face, skin palette, build and proportions 100% consistent across all 8 frames.
+
+MOTION & VIEW:
+- Camera: 3/4 top-down facing South (towards the camera), same front view as Image 1.
+- Front view in all 8 frames (including Frame 8): never turn to the back; both eyes stay visible.
+- Natural connected living skeleton: head, torso, pelvis, arms and legs move together with Image 2's 1-2px weight-transfer bob. Never freeze the torso or let the head jitter or open a neck gap; feet stay on the slot's ground row, never floating.
+- Bare hands and bare feet crisp and readable; fingers simple.
+- ZERO ground shadow, ZERO anti-aliasing, ZERO blur, ZERO text, labels, borders or grid lines, ZERO magenta halo.

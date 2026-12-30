@@ -1,0 +1,2087 @@
+{
+  "schema": "dsh.hero.traversal8.atlas.v2",
+  "generated_by": "pixel_chars/hero/tools/build_traversal_8dir.py",
+  "created": "2026-12-30",
+  "image": "hero_traversal_sheet.png",
+  "image_size": [
+    640,
+    256
+  ],
+  "cell": [
+    20,
+    32
+  ],
+  "frame_layout": {
+    "rows": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N",
+      "NW",
+      "W",
+      "SW"
+    ],
+    "columns": [
+      {
+        "clip": "idle",
+        "start_col": 0,
+        "frames": 4,
+        "x": 0,
+        "width": 80
+      },
+      {
+        "clip": "walk",
+        "start_col": 4,
+        "frames": 6,
+        "x": 80,
+        "width": 120
+      },
+      {
+        "clip": "run",
+        "start_col": 10,
+        "frames": 6,
+        "x": 200,
+        "width": 120
+      },
+      {
+        "clip": "jump",
+        "start_col": 16,
+        "frames": 8,
+        "x": 320,
+        "width": 160
+      },
+      {
+        "clip": "float",
+        "start_col": 24,
+        "frames": 8,
+        "x": 480,
+        "width": 160
+      }
+    ],
+    "note": "Row = direction (top to bottom). Idle columns 0..3, walk 4..9, run 10..15, jump 16..23, float 24..31. Each clip has its own sheet too."
+  },
+  "directions": [
+    {
+      "id": "S",
+      "row": 0,
+      "game_dir8": "Down",
+      "game_index": 0,
+      "view": "south / front",
+      "source_row": 0,
+      "mirror_of": null,
+      "mirror_x": false,
+      "y": 0,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "SE",
+      "row": 1,
+      "game_dir8": "DownRight",
+      "game_index": 7,
+      "view": "south-east / 3/4 front right",
+      "source_row": 1,
+      "mirror_of": null,
+      "mirror_x": false,
+      "y": 32,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "E",
+      "row": 2,
+      "game_dir8": "Right",
+      "game_index": 6,
+      "view": "east / right profile",
+      "source_row": 2,
+      "mirror_of": null,
+      "mirror_x": false,
+      "y": 64,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "NE",
+      "row": 3,
+      "game_dir8": "UpRight",
+      "game_index": 5,
+      "view": "north-east / 3/4 back right",
+      "source_row": 3,
+      "mirror_of": null,
+      "mirror_x": false,
+      "y": 96,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "N",
+      "row": 4,
+      "game_dir8": "Up",
+      "game_index": 4,
+      "view": "north / back",
+      "source_row": 4,
+      "mirror_of": null,
+      "mirror_x": false,
+      "y": 128,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "NW",
+      "row": 5,
+      "game_dir8": "UpLeft",
+      "game_index": 3,
+      "view": "north-west / 3/4 back left",
+      "source_row": 3,
+      "mirror_of": "NE",
+      "mirror_x": true,
+      "y": 160,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "W",
+      "row": 6,
+      "game_dir8": "Left",
+      "game_index": 2,
+      "view": "west / left profile",
+      "source_row": 2,
+      "mirror_of": "E",
+      "mirror_x": true,
+      "y": 192,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    },
+    {
+      "id": "SW",
+      "row": 7,
+      "game_dir8": "DownLeft",
+      "game_index": 1,
+      "view": "south-west / 3/4 front left",
+      "source_row": 1,
+      "mirror_of": "SE",
+      "mirror_x": true,
+      "y": 224,
+      "x": 0,
+      "width": 640,
+      "height": 32
+    }
+  ],
+  "clip_sheets": {
+    "idle": {
+      "file": "hero_idle_8dir.png",
+      "size": [
+        80,
+        256
+      ],
+      "frames": 4
+    },
+    "walk": {
+      "file": "hero_walk_8dir.png",
+      "size": [
+        120,
+        256
+      ],
+      "frames": 6
+    },
+    "run": {
+      "file": "hero_run_8dir.png",
+      "size": [
+        120,
+        256
+      ],
+      "frames": 6
+    },
+    "jump": {
+      "file": "hero_jump_8dir.png",
+      "size": [
+        160,
+        256
+      ],
+      "frames": 8
+    },
+    "float": {
+      "file": "hero_float_8dir.png",
+      "size": [
+        160,
+        256
+      ],
+      "frames": 8
+    }
+  },
+  "anchors": {
+    "full_body": {
+      "x": 10,
+      "ground_row": 31,
+      "applies_to": [
+        "idle",
+        "walk",
+        "run",
+        "jump"
+      ],
+      "note": "Pixel (10, 31) is the foot anchor. Idle frames touch row 31 in every direction; walk/run contact frames touch row 31 and lifted frames may sit 1-2 px above it; jump grounded frames (0,1,6,7) reach row 31 and airborne frames (2-5) stay above it. Content never touches left/right/top cell borders."
+    },
+    "float": {
+      "x": 10,
+      "waterline_row": 15,
+      "visible_rows": [
+        0,
+        15
+      ],
+      "applies_to": [
+        "float"
+      ],
+      "note": "Head + shoulders only; rows 16..31 are fully transparent. Place row 15 on the water surface. No ring, tint or splash is baked in."
+    }
+  },
+  "clips": {
+    "idle": {
+      "label": "Idle",
+      "frames": 4,
+      "frame_count": 4,
+      "loop": true,
+      "fps": null,
+      "frame_ms": 220,
+      "loop_ms": 880,
+      "columns": [
+        0,
+        3
+      ],
+      "sheet": "hero_idle_8dir.png",
+      "notes": "4-frame breathing loop. 220 ms/frame = 880 ms loop, matching the runtime IDLE_FRAME_TIME (0.22 s)."
+    },
+    "walk": {
+      "label": "Walk",
+      "frames": 6,
+      "frame_count": 6,
+      "loop": true,
+      "fps": 9,
+      "frame_ms": 111.11,
+      "loop_ms": 666.66,
+      "columns": [
+        4,
+        9
+      ],
+      "sheet": "hero_walk_8dir.png",
+      "notes": "6-frame stride. Runtime distance-syncs the cycle to WALK_CYCLE_PX = 32 px; 9 fps is the reference in-place cadence."
+    },
+    "run": {
+      "label": "Run",
+      "frames": 6,
+      "frame_count": 6,
+      "loop": true,
+      "fps": 12,
+      "frame_ms": 83.33,
+      "loop_ms": 499.98,
+      "columns": [
+        10,
+        15
+      ],
+      "sheet": "hero_run_8dir.png",
+      "notes": "6-frame stride. Runtime distance-syncs the cycle to RUN_CYCLE_PX = 44 px; 12 fps is the reference in-place cadence."
+    },
+    "jump": {
+      "label": "Jump (hand-posed phase sheet)",
+      "frames": 8,
+      "frame_count": 8,
+      "loop": false,
+      "fps": null,
+      "frame_ms": null,
+      "loop_ms": null,
+      "columns": [
+        16,
+        23
+      ],
+      "sheet": "hero_jump_8dir.png",
+      "notes": "Hand-posed jump: crouch, launch, rise, apex, fall1, fall2, land, recover. Grounded frames (0,1,6,7) land on row 31; airborne frames (2-5) lift/tuck above it. Frame 8 restores idle frame 0. Engine may add vertical jump_z.",
+      "phases": [
+        {
+          "name": "takeoff",
+          "frames": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "rise",
+          "frames": [
+            2
+          ]
+        },
+        {
+          "name": "apex",
+          "frames": [
+            3
+          ]
+        },
+        {
+          "name": "fall",
+          "frames": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "land",
+          "frames": [
+            6,
+            7
+          ]
+        }
+      ],
+      "grounded_frames": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "airborne_frames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_frame": [
+        {
+          "frame": 0,
+          "pose": "crouch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 1,
+          "pose": "launch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 0
+        },
+        {
+          "frame": 2,
+          "pose": "rise",
+          "phase": "rise",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 3,
+          "pose": "apex",
+          "phase": "apex",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 4,
+          "pose": "fall1",
+          "phase": "fall",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 5,
+          "pose": "fall2",
+          "phase": "fall",
+          "grounded": false,
+          "dy": 0
+        },
+        {
+          "frame": 6,
+          "pose": "land",
+          "phase": "land",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 7,
+          "pose": "recover",
+          "phase": "land",
+          "grounded": true,
+          "dy": 0
+        }
+      ]
+    },
+    "float": {
+      "label": "Float",
+      "frames": 8,
+      "frame_count": 8,
+      "loop": true,
+      "fps": null,
+      "frame_ms": 425.0,
+      "loop_ms": 3400.0,
+      "columns": [
+        24,
+        31
+      ],
+      "sheet": "hero_float_8dir.png",
+      "notes": "Floating loop: head + shoulders only (rows 0..15 kept, rows 16..31 transparent). Row 15 is the waterline; no ring/tint/splash baked in. 8 frames at 425 ms = 3.4 s loop.",
+      "waterline_row": 15,
+      "visible_rows": [
+        0,
+        15
+      ],
+      "per_frame": [
+        {
+          "frame": 0,
+          "source_idle_frame": 0,
+          "bob_px": 0
+        },
+        {
+          "frame": 1,
+          "source_idle_frame": 1,
+          "bob_px": 0
+        },
+        {
+          "frame": 2,
+          "source_idle_frame": 2,
+          "bob_px": -1
+        },
+        {
+          "frame": 3,
+          "source_idle_frame": 3,
+          "bob_px": -1
+        },
+        {
+          "frame": 4,
+          "source_idle_frame": 0,
+          "bob_px": -1
+        },
+        {
+          "frame": 5,
+          "source_idle_frame": 1,
+          "bob_px": -1
+        },
+        {
+          "frame": 6,
+          "source_idle_frame": 2,
+          "bob_px": 0
+        },
+        {
+          "frame": 7,
+          "source_idle_frame": 3,
+          "bob_px": 0
+        }
+      ]
+    }
+  },
+  "palette": {
+    "count": 10,
+    "colors": [
+      "#2B1918",
+      "#5A3528",
+      "#7A4E3C",
+      "#916854",
+      "#A87961",
+      "#BE8C6D",
+      "#D6A17B",
+      "#E5B08A",
+      "#EEBD94",
+      "#F6CFAA"
+    ],
+    "names": [
+      "outline",
+      "deep",
+      "shade_dark",
+      "cloth_shade",
+      "skin_shadow",
+      "mid",
+      "base_low",
+      "base",
+      "light",
+      "highlight"
+    ],
+    "note": "Outline #2B1918 is reserved for the 1px silhouette ring; interior pixels snap to the other nine warm tones."
+  },
+  "render": {
+    "filtering": "nearest",
+    "mipmaps": false,
+    "color_space": "sRGB",
+    "alpha": "binary 0/255, straight (not premultiplied)",
+    "resampling": "none at runtime: authored at native 20x32; scale only with integer nearest-neighbour"
+  },
+  "provenance": {
+    "source_kind": "Gemini-generated 8-direction base-mannequin presentation board (user-supplied 2026-12-30), deterministically extracted; jump and float authored/derived from the extracted idle frames",
+    "source_file": "pixel_chars/hero/raw/hero_traversal_8dir_gemini.png",
+    "source_size": [
+      1728,
+      2304
+    ],
+    "source_webp": "pixel_chars/hero/raw/hero_traversal_8dir_gemini.webp",
+    "extract_tool": "pixel_chars/hero/tools/extract_gemini8_sheet.py",
+    "build_tool": "pixel_chars/hero/tools/build_traversal_8dir.py",
+    "jump_tool": "pixel_chars/hero/tools/jump_poses_8dir.py",
+    "float_tool": "pixel_chars/hero/tools/float_poses_8dir.py",
+    "extracted_clips": [
+      "idle",
+      "walk",
+      "run"
+    ],
+    "generated_clips": {
+      "jump": "8 hand-posed phase frames (crouch, launch, rise, apex, fall1, fall2, land, recover) from the idle head/torso plus custom arms/legs",
+      "float": "8-frame head+shoulders loop derived from the 4 idle frames with a 1 px upper-body bob"
+    },
+    "authored_pixels": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N"
+    ],
+    "mirrored_pixels": {
+      "NW": "NE",
+      "W": "E",
+      "SW": "SE"
+    },
+    "extraction": "Fixed-window LANCZOS resample to 20x32; binary warm-key alpha; 0.55 px Gaussian smoothing; nearest-colour snap to a 10-colour palette; 1 px outline ring; 1-2 px hole fill.",
+    "board_rows_not_used": "The board's own NW/W/SW rows were not used (mirrored rows are exact and clean; this also removes the sparkle watermark in the board's bottom-right SW frame).",
+    "contains_ai_generated_pixels": true,
+    "coverage_note": "Full 8-direction traversal drop: idle 4, walk 6, run 6, jump 8, float 8. The source board only supplied idle/walk/run; jump and float were built on top of the extracted idle frames. The earlier 4-direction set remains archived under pixel_chars/hero/legacy_4dir/."
+  },
+  "qa": {
+    "checks": {
+      "sheet_sizes_expected": true,
+      "expected_256_frames": true,
+      "all_pixels_in_10_colour_palette": true,
+      "binary_alpha_only": true,
+      "all_cells_non_empty": true,
+      "no_pixels_on_left_right_top_borders": true,
+      "mirror_directions_exact": true,
+      "idle_all_frames_touch_row_31": true,
+      "walk_run_touch_row_31": true,
+      "jump_grounded_frames_reach_row_31": true,
+      "jump_airborne_frames_lifted_above_ground": true,
+      "jump_recover_frame_is_aligned_idle": true,
+      "float_only_rows_0_15_visible": true,
+      "extracted_clips_no_transparent_holes_under_3px": true,
+      "no_isolated_opaque_islands": true,
+      "master_slices_equal_strips": true
+    },
+    "bounds": {
+      "S": {
+        "idle": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            320,
+            325,
+            329,
+            330
+          ]
+        },
+        "walk": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            321,
+            307,
+            313,
+            307,
+            311,
+            315
+          ]
+        },
+        "run": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            297,
+            291,
+            299,
+            296,
+            297,
+            299
+          ]
+        },
+        "jump": {
+          "top_min": 1,
+          "top_max": 4,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            334,
+            340,
+            340,
+            346,
+            340,
+            340,
+            334,
+            320
+          ]
+        },
+        "float": {
+          "top_min": 1,
+          "top_max": 2,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            139,
+            140,
+            156,
+            156,
+            154,
+            154,
+            142,
+            142
+          ]
+        }
+      },
+      "SE": {
+        "idle": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            296,
+            293,
+            296,
+            292
+          ]
+        },
+        "walk": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            289,
+            285,
+            274,
+            273,
+            280,
+            291
+          ]
+        },
+        "run": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 29,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            271,
+            264,
+            270,
+            269,
+            262,
+            273
+          ]
+        },
+        "jump": {
+          "top_min": 2,
+          "top_max": 5,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            327,
+            334,
+            335,
+            342,
+            334,
+            334,
+            327,
+            296
+          ]
+        },
+        "float": {
+          "top_min": 1,
+          "top_max": 3,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            130,
+            127,
+            144,
+            142,
+            143,
+            140,
+            131,
+            129
+          ]
+        }
+      },
+      "E": {
+        "idle": {
+          "top_min": 3,
+          "top_max": 3,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            222,
+            220,
+            226,
+            221
+          ]
+        },
+        "walk": {
+          "top_min": 3,
+          "top_max": 3,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            257,
+            254,
+            245,
+            247,
+            246,
+            257
+          ]
+        },
+        "run": {
+          "top_min": 3,
+          "top_max": 3,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            265,
+            260,
+            260,
+            266,
+            262,
+            268
+          ]
+        },
+        "jump": {
+          "top_min": 2,
+          "top_max": 5,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            234,
+            251,
+            234,
+            222,
+            248,
+            248,
+            234,
+            222
+          ]
+        },
+        "float": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            114,
+            115,
+            126,
+            123,
+            122,
+            123,
+            118,
+            115
+          ]
+        }
+      },
+      "NE": {
+        "idle": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            304,
+            303,
+            311,
+            310
+          ]
+        },
+        "walk": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            301,
+            298,
+            285,
+            297,
+            295,
+            296
+          ]
+        },
+        "run": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            276,
+            281,
+            278,
+            273,
+            286,
+            274
+          ]
+        },
+        "jump": {
+          "top_min": 1,
+          "top_max": 4,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            332,
+            338,
+            338,
+            345,
+            337,
+            337,
+            332,
+            304
+          ]
+        },
+        "float": {
+          "top_min": 1,
+          "top_max": 2,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            133,
+            136,
+            155,
+            148,
+            145,
+            149,
+            142,
+            135
+          ]
+        }
+      },
+      "N": {
+        "idle": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            310,
+            319,
+            322,
+            320
+          ]
+        },
+        "walk": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            319,
+            321,
+            318,
+            318,
+            314,
+            315
+          ]
+        },
+        "run": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            294,
+            288,
+            292,
+            293,
+            285,
+            294
+          ]
+        },
+        "jump": {
+          "top_min": 1,
+          "top_max": 4,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            330,
+            337,
+            336,
+            342,
+            336,
+            336,
+            330,
+            310
+          ]
+        },
+        "float": {
+          "top_min": 1,
+          "top_max": 2,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            136,
+            137,
+            155,
+            155,
+            151,
+            151,
+            141,
+            141
+          ]
+        }
+      },
+      "NW": {
+        "idle": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            304,
+            303,
+            311,
+            310
+          ]
+        },
+        "walk": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            301,
+            298,
+            285,
+            297,
+            295,
+            296
+          ]
+        },
+        "run": {
+          "top_min": 2,
+          "top_max": 2,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            276,
+            281,
+            278,
+            273,
+            286,
+            274
+          ]
+        },
+        "jump": {
+          "top_min": 1,
+          "top_max": 4,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            332,
+            338,
+            338,
+            345,
+            337,
+            337,
+            332,
+            304
+          ]
+        },
+        "float": {
+          "top_min": 1,
+          "top_max": 2,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            133,
+            136,
+            155,
+            148,
+            145,
+            149,
+            142,
+            135
+          ]
+        }
+      },
+      "W": {
+        "idle": {
+          "top_min": 3,
+          "top_max": 3,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            222,
+            220,
+            226,
+            221
+          ]
+        },
+        "walk": {
+          "top_min": 3,
+          "top_max": 3,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            257,
+            254,
+            245,
+            247,
+            246,
+            257
+          ]
+        },
+        "run": {
+          "top_min": 3,
+          "top_max": 3,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            265,
+            260,
+            260,
+            266,
+            262,
+            268
+          ]
+        },
+        "jump": {
+          "top_min": 2,
+          "top_max": 5,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            234,
+            251,
+            234,
+            222,
+            248,
+            248,
+            234,
+            222
+          ]
+        },
+        "float": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            114,
+            115,
+            126,
+            123,
+            122,
+            123,
+            118,
+            115
+          ]
+        }
+      },
+      "SW": {
+        "idle": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            296,
+            293,
+            296,
+            292
+          ]
+        },
+        "walk": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            289,
+            285,
+            274,
+            273,
+            280,
+            291
+          ]
+        },
+        "run": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 29,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            271,
+            264,
+            270,
+            269,
+            262,
+            273
+          ]
+        },
+        "jump": {
+          "top_min": 2,
+          "top_max": 5,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            327,
+            334,
+            335,
+            342,
+            334,
+            334,
+            327,
+            296
+          ]
+        },
+        "float": {
+          "top_min": 1,
+          "top_max": 3,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            130,
+            127,
+            144,
+            142,
+            143,
+            140,
+            131,
+            129
+          ]
+        }
+      }
+    },
+    "exact_duplicate_adjacent_frames_1based": {
+      "S": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "SE": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "E": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "NE": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "N": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "NW": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "W": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      },
+      "SW": {
+        "idle": [],
+        "walk": [],
+        "run": [],
+        "jump": [],
+        "float": []
+      }
+    },
+    "adjacent_frame_diffs": {
+      "S": {
+        "idle": [
+          141,
+          83,
+          97,
+          102
+        ],
+        "walk": [
+          149,
+          123,
+          132,
+          114,
+          119,
+          135
+        ],
+        "run": [
+          189,
+          195,
+          168,
+          142,
+          187,
+          190
+        ],
+        "jump": [
+          347,
+          276,
+          64,
+          109,
+          192,
+          323,
+          290,
+          290
+        ],
+        "float": [
+          51,
+          108,
+          44,
+          37,
+          60,
+          117,
+          40,
+          31
+        ]
+      },
+      "SE": {
+        "idle": [
+          104,
+          82,
+          105,
+          86
+        ],
+        "walk": [
+          97,
+          111,
+          116,
+          120,
+          129,
+          98
+        ],
+        "run": [
+          174,
+          195,
+          156,
+          114,
+          122,
+          98
+        ],
+        "jump": [
+          344,
+          278,
+          65,
+          112,
+          188,
+          309,
+          298,
+          298
+        ],
+        "float": [
+          40,
+          100,
+          51,
+          46,
+          44,
+          104,
+          45,
+          42
+        ]
+      },
+      "E": {
+        "idle": [
+          106,
+          82,
+          104,
+          80
+        ],
+        "walk": [
+          116,
+          97,
+          98,
+          102,
+          109,
+          102
+        ],
+        "run": [
+          104,
+          113,
+          163,
+          66,
+          119,
+          156
+        ],
+        "jump": [
+          203,
+          199,
+          54,
+          88,
+          133,
+          196,
+          232,
+          232
+        ],
+        "float": [
+          48,
+          90,
+          46,
+          37,
+          52,
+          88,
+          43,
+          34
+        ]
+      },
+      "NE": {
+        "idle": [
+          120,
+          93,
+          111,
+          82
+        ],
+        "walk": [
+          116,
+          125,
+          152,
+          91,
+          100,
+          126
+        ],
+        "run": [
+          116,
+          147,
+          149,
+          119,
+          95,
+          102
+        ],
+        "jump": [
+          350,
+          270,
+          65,
+          112,
+          179,
+          318,
+          306,
+          306
+        ],
+        "float": [
+          48,
+          108,
+          53,
+          33,
+          53,
+          101,
+          47,
+          30
+        ]
+      },
+      "N": {
+        "idle": [
+          138,
+          100,
+          74,
+          107
+        ],
+        "walk": [
+          134,
+          128,
+          129,
+          125,
+          160,
+          100
+        ],
+        "run": [
+          96,
+          104,
+          139,
+          105,
+          136,
+          149
+        ],
+        "jump": [
+          344,
+          268,
+          64,
+          109,
+          181,
+          319,
+          292,
+          292
+        ],
+        "float": [
+          39,
+          109,
+          31,
+          46,
+          49,
+          100,
+          24,
+          37
+        ]
+      },
+      "NW": {
+        "idle": [
+          120,
+          93,
+          111,
+          82
+        ],
+        "walk": [
+          116,
+          125,
+          152,
+          91,
+          100,
+          126
+        ],
+        "run": [
+          116,
+          147,
+          149,
+          119,
+          95,
+          102
+        ],
+        "jump": [
+          350,
+          270,
+          65,
+          112,
+          179,
+          318,
+          306,
+          306
+        ],
+        "float": [
+          48,
+          108,
+          53,
+          33,
+          53,
+          101,
+          47,
+          30
+        ]
+      },
+      "W": {
+        "idle": [
+          106,
+          82,
+          104,
+          80
+        ],
+        "walk": [
+          116,
+          97,
+          98,
+          102,
+          109,
+          102
+        ],
+        "run": [
+          104,
+          113,
+          163,
+          66,
+          119,
+          156
+        ],
+        "jump": [
+          203,
+          199,
+          54,
+          88,
+          133,
+          196,
+          232,
+          232
+        ],
+        "float": [
+          48,
+          90,
+          46,
+          37,
+          52,
+          88,
+          43,
+          34
+        ]
+      },
+      "SW": {
+        "idle": [
+          104,
+          82,
+          105,
+          86
+        ],
+        "walk": [
+          97,
+          111,
+          116,
+          120,
+          129,
+          98
+        ],
+        "run": [
+          174,
+          195,
+          156,
+          114,
+          122,
+          98
+        ],
+        "jump": [
+          344,
+          278,
+          65,
+          112,
+          188,
+          309,
+          298,
+          298
+        ],
+        "float": [
+          40,
+          100,
+          51,
+          46,
+          44,
+          104,
+          45,
+          42
+        ]
+      }
+    },
+    "enclosed_transparent_holes": [
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 1,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          6,
+          1
+        ]
+      },
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 3,
+        "sizes": [
+          6,
+          1,
+          1
+        ]
+      },
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 4,
+        "sizes": [
+          6,
+          1,
+          1
+        ]
+      },
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 5,
+        "sizes": [
+          7,
+          3
+        ]
+      },
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 6,
+        "sizes": [
+          7,
+          3
+        ]
+      },
+      {
+        "dir": "S",
+        "clip": "jump",
+        "frame": 7,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 1,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          9,
+          1
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 3,
+        "sizes": [
+          1
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 4,
+        "sizes": [
+          1
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 5,
+        "sizes": [
+          1,
+          1
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 6,
+        "sizes": [
+          1,
+          1
+        ]
+      },
+      {
+        "dir": "SE",
+        "clip": "jump",
+        "frame": 7,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "E",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          1
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "idle",
+        "frame": 4,
+        "sizes": [
+          4
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 1,
+        "sizes": [
+          3
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          8,
+          4
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 3,
+        "sizes": [
+          4,
+          1
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 4,
+        "sizes": [
+          4,
+          1
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 5,
+        "sizes": [
+          6
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 6,
+        "sizes": [
+          6
+        ]
+      },
+      {
+        "dir": "NE",
+        "clip": "jump",
+        "frame": 7,
+        "sizes": [
+          3
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 1,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          6,
+          3
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 3,
+        "sizes": [
+          7,
+          5
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 4,
+        "sizes": [
+          7,
+          5
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 5,
+        "sizes": [
+          8,
+          6
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 6,
+        "sizes": [
+          8,
+          6
+        ]
+      },
+      {
+        "dir": "N",
+        "clip": "jump",
+        "frame": 7,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "idle",
+        "frame": 4,
+        "sizes": [
+          4
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 1,
+        "sizes": [
+          3
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          8,
+          4
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 3,
+        "sizes": [
+          4,
+          1
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 4,
+        "sizes": [
+          4,
+          1
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 5,
+        "sizes": [
+          6
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 6,
+        "sizes": [
+          6
+        ]
+      },
+      {
+        "dir": "NW",
+        "clip": "jump",
+        "frame": 7,
+        "sizes": [
+          3
+        ]
+      },
+      {
+        "dir": "W",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          1
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 1,
+        "sizes": [
+          5
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 2,
+        "sizes": [
+          9,
+          1
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 3,
+        "sizes": [
+          1
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 4,
+        "sizes": [
+          1
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 5,
+        "sizes": [
+          1,
+          1
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 6,
+        "sizes": [
+          1,
+          1
+        ]
+      },
+      {
+        "dir": "SW",
+        "clip": "jump",
+        "frame": 7,
+        "sizes": [
+          5
+        ]
+      }
+    ],
+    "isolated_opaque_islands": 0,
+    "palette_used_count": 10,
+    "frames": 256,
+    "jump_pose": {
+      "grounded_frames": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "airborne_frames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "pose_table": [
+        {
+          "frame": 0,
+          "pose": "crouch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 1,
+          "pose": "launch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 0
+        },
+        {
+          "frame": 2,
+          "pose": "rise",
+          "phase": "rise",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 3,
+          "pose": "apex",
+          "phase": "apex",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 4,
+          "pose": "fall1",
+          "phase": "fall",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 5,
+          "pose": "fall2",
+          "phase": "fall",
+          "grounded": false,
+          "dy": 0
+        },
+        {
+          "frame": 6,
+          "pose": "land",
+          "phase": "land",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 7,
+          "pose": "recover",
+          "phase": "land",
+          "grounded": true,
+          "dy": 0
+        }
+      ]
+    },
+    "float_pose": {
+      "waterline_row": 15,
+      "pose_table": [
+        {
+          "frame": 0,
+          "source_idle_frame": 0,
+          "bob_px": 0
+        },
+        {
+          "frame": 1,
+          "source_idle_frame": 1,
+          "bob_px": 0
+        },
+        {
+          "frame": 2,
+          "source_idle_frame": 2,
+          "bob_px": -1
+        },
+        {
+          "frame": 3,
+          "source_idle_frame": 3,
+          "bob_px": -1
+        },
+        {
+          "frame": 4,
+          "source_idle_frame": 0,
+          "bob_px": -1
+        },
+        {
+          "frame": 5,
+          "source_idle_frame": 1,
+          "bob_px": -1
+        },
+        {
+          "frame": 6,
+          "source_idle_frame": 2,
+          "bob_px": 0
+        },
+        {
+          "frame": 7,
+          "source_idle_frame": 3,
+          "bob_px": 0
+        }
+      ]
+    }
+  }
+}

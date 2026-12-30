@@ -1,25 +1,30 @@
 //! Static style-board renderer for the authored fantasy props (`terrain::author`).
 //!
-//! No Bevy, no window, no game loop: it builds real terrain chunks around an Emerald Meadow
-//! sample, finds a flat, single-level, 14×6-cell meadow clearing, lays out the authored
+//! No Bevy, no window, no game loop: it builds real terrain chunks around a biome sample,
+//! finds a flat, single-level, 14×6-cell clearing of that biome, lays out the authored
 //! objects on grid-verified footprints (skipping procedural props whose sprites would
-//! overlap the clearing), adds the explorer and y-sorts everything by base line. It also
-//! renders a 1× board at real game scale and a 4× contact sheet of every authored prop on
-//! flat meadow green.
+//! overlap the clearing), adds the explorer and y-sorts everything by base line. The authored
+//! objects are fixed Pixel Crawler–style sprites (`(prop.art)()` — warm-umber outline, pack
+//! palette), so the board shows the authored family sitting beside the pack trees, rocks and
+//! scatter props of whatever biome the board is built from. It also writes a 1× board at real
+//! game scale and a 4× contact sheet of every authored prop on the flat pack-green sheet tone.
 //!
 //! Examples:
 //! ```text
 //! cargo run --release --bin author_preview -- --out target/terrain_previews/author_style_board.png
 //! cargo run --release --bin author_preview -- --out target/terrain_previews/author_style_board.png \
 //!     --sheet target/terrain_previews/author_style_board_sheet.png
-//! cargo run --release --bin author_preview -- --seed 7 --scale 3 --sheet target/terrain_previews/author_sheet.png
+//! cargo run --release --bin author_preview -- --biome savanna --out target/terrain_previews/author_style_board_savanna.png
 //! ```
 //!
 //! `--out <png>` writes the board at `--scale` (default 3) and its 1× sibling
 //! (`<name>_1x.png`, override with `--out-1x`). The board is the 480×270 game-view crop of
 //! the composed 3×2-chunk window, centred on the clearing, so the 1× board is exactly one
-//! virtual screen at real game scale. `--sheet <png>` writes every authored prop at 4× on
-//! `[86, 128, 88]`. Defaults: seed 7, scale 3.
+//! virtual screen at real game scale. `--sheet <png>` writes every authored prop at 4× on the
+//! flat green sheet tone. `--biome <name>` picks the terrain biome used for the board's
+//! ground/procedural props (default `meadow`; also autumn, taiga, snowy, marsh, savanna,
+//! desert, rainforest, highland) — the authored sprites themselves are biome-independent.
+//! Defaults: seed 7, scale 3.
 
 use pixel_water_sim::terrain::art::{
     Facing, SpriteImage, player_frame, player_shadow, prop_sprite,
@@ -35,33 +40,31 @@ use terrain_engine::{Biome, CellKind, PropKind, TerrainEngine, biome_def};
 /// The board is a 3×2-chunk window (768×512 px at 1×).
 const SITE_COLS: i32 = 3;
 const SITE_ROWS: i32 = 2;
-/// The authored layout needs a flat, single-level meadow clearing of 14×6 cells.
+/// The authored layout needs a flat, single-level clearing of 14×6 cells of the chosen biome.
 const CLEARING_W: i32 = 14;
 const CLEARING_H: i32 = 6;
 /// Layout offsets in pixels from the clearing's top-left corner: `(id, dx, dy)`, where
 /// `(dx, dy)` is the prop's base line (horizontal centre, base y). Fence entries repeat to
 /// show the horizontal tiling. Every footprint is checked against the terrain before draw.
 const LAYOUT: &[(&str, i32, i32)] = &[
-    ("hut", 64, 81),
-    ("signpost", 8, 90),
-    ("rune_stone", 120, 64),
-    ("chest_open", 152, 64),
-    ("chest_closed", 104, 92),
-    ("campfire", 150, 92),
+    ("hut", 80, 87),
+    ("signpost", 24, 94),
+    ("rune_stone", 136, 64),
+    ("chest_open", 166, 64),
+    ("chest_closed", 40, 94),
+    ("campfire", 136, 94),
     ("well", 192, 64),
-    ("fence", 168, 92),
-    ("fence", 184, 92),
-    ("fence", 200, 92),
+    ("fence", 184, 94),
+    ("fence", 200, 94),
+    ("fence", 216, 94),
 ];
 /// Explorer base line offset from the clearing's top-left corner (near hut door + chest).
-const EXPLORER_AT: (i32, i32) = (58, 95);
-/// Meadow green used for the contact sheet and as the empty-scene clear colour.
-const MEADOW_BG: [u8; 4] = [86, 128, 88, 255];
+const EXPLORER_AT: (i32, i32) = (70, 93);
 /// Game virtual-screen size; the style board is cropped to this view centred on the clearing.
 const VIEW_W: usize = 480;
 const VIEW_H: usize = 270;
-/// Explorer sprite size (20x28 art; no footprint cells, it is a character).
-const EXPLORER_ART: (u32, u32) = (20, 28);
+/// Explorer sprite size (World Build pack Body_A 20x32 art; no footprint cells).
+const EXPLORER_ART: (u32, u32) = (20, 32);
 
 // ============================================================================
 // CLI
@@ -74,6 +77,7 @@ struct Opts {
     sheet: Option<String>,
     scale: u32,
     radius: i32,
+    biome: Biome,
 }
 
 impl Default for Opts {
@@ -85,12 +89,32 @@ impl Default for Opts {
             sheet: None,
             scale: 3,
             radius: 12,
+            biome: Biome::EmeraldMeadow,
         }
     }
 }
 
+/// Parse a `--biome` slug (case-insensitive).
+fn parse_biome(name: &str) -> Option<Biome> {
+    match name.to_ascii_lowercase().as_str() {
+        "meadow" | "emerald" | "emerald_meadow" => Some(Biome::EmeraldMeadow),
+        "autumn" | "autumn_woodland" => Some(Biome::AutumnWoodland),
+        "taiga" | "boreal" | "boreal_taiga" => Some(Biome::BorealTaiga),
+        "snowy" | "alpine" | "snowy_alpine" => Some(Biome::SnowyAlpine),
+        "marsh" | "gloamfen" | "gloamfen_marsh" => Some(Biome::GloamfenMarsh),
+        "savanna" | "sunlit_savanna" => Some(Biome::SunlitSavanna),
+        "desert" | "sunbaked_desert" => Some(Biome::SunbakedDesert),
+        "rainforest" => Some(Biome::Rainforest),
+        "highland" | "highland_rock" => Some(Biome::HighlandRock),
+        _ => None,
+    }
+}
+
+const BIOME_SLUGS: &str =
+    "meadow, autumn, taiga, snowy, marsh, savanna, desert, rainforest, highland";
+
 fn usage() -> &'static str {
-    "usage: author_preview --out <png> [--out-1x <png>] [--scale 1..=6] [--seed <u64>] [--radius <chunks>] [--sheet <png>]"
+    "usage: author_preview --out <png> [--out-1x <png>] [--scale 1..=6] [--seed <u64>] [--radius <chunks>] [--biome <name>] [--sheet <png>]"
 }
 
 fn parse_args() -> Result<Opts, String> {
@@ -123,6 +147,12 @@ fn parse_args() -> Result<Opts, String> {
                     .parse()
                     .map_err(|_| "bad --radius".to_string())?
             }
+            "--biome" => {
+                let name = next(&mut i, "--biome")?;
+                o.biome = parse_biome(&name).ok_or_else(|| {
+                    format!("unknown --biome '{name}' (choose one of: {BIOME_SLUGS})")
+                })?
+            }
             "-h" | "--help" => {
                 println!("{}", usage());
                 println!(
@@ -130,12 +160,15 @@ fn parse_args() -> Result<Opts, String> {
                 );
                 println!("  --out-1x <png>  override the 1× board path (default: <out>_1x.png)");
                 println!(
-                    "  --sheet <png>   contact sheet of every authored prop at 4× on [86,128,88]"
+                    "  --sheet <png>   contact sheet of every authored prop at 4× on flat pack green [86,112,52]"
                 );
                 println!("  --seed <u64>    terrain seed (default 7)");
                 println!("  --scale <n>     board upscale 1..=6 (default 3)");
                 println!(
-                    "  --radius <n>    chunk radius searched for an Emerald Meadow sample (default 12)"
+                    "  --radius <n>    chunk radius searched for a sample chunk of the biome (default 12)"
+                );
+                println!(
+                    "  --biome <name>  terrain biome for the board: {BIOME_SLUGS} (default meadow)"
                 );
                 std::process::exit(0);
             }
@@ -331,7 +364,7 @@ fn window_cell(chunks: &[terrain_engine::ChunkData], lx: i32, ly: i32) -> terrai
 /// Deterministically search 3×2-chunk windows containing the meadow sample chunk for a
 /// flat, single-level, all-Emerald-Meadow clearing of 14×6 cells. Candidates are scored by
 /// how centrally the clearing sits in the 768×512 board; ties keep the first found.
-fn find_site(engine: &TerrainEngine, sample_cx: i32, sample_cy: i32) -> Option<Site> {
+fn find_site(engine: &TerrainEngine, biome: Biome, sample_cx: i32, sample_cy: i32) -> Option<Site> {
     let mut best: Option<Site> = None;
     let mut chunks: Vec<terrain_engine::ChunkData> =
         Vec::with_capacity((SITE_COLS * SITE_ROWS) as usize);
@@ -352,7 +385,7 @@ fn find_site(engine: &TerrainEngine, sample_cx: i32, sample_cy: i32) -> Option<S
                     'check: for y in ry..ry + CLEARING_H {
                         for x in rx..rx + CLEARING_W {
                             let c = window_cell(&chunks, x, y);
-                            if c.kind != CellKind::Ground || c.biome != Biome::EmeraldMeadow {
+                            if c.kind != CellKind::Ground || c.biome != biome {
                                 ok = false;
                                 break 'check;
                             }
@@ -417,11 +450,12 @@ enum Item {
 }
 
 impl Item {
+    /// Sort key: base line first (higher on screen draws first), then base x for ties.
     fn base(&self) -> (i32, i32) {
         match self {
-            Item::Proc { base_x, base_y, .. } => (*base_x, *base_y),
-            Item::Authored { base_x, base_y, .. } => (*base_x, *base_y),
-            Item::Explorer { base_x, base_y, .. } => (*base_x, *base_y),
+            Item::Proc { base_x, base_y, .. } => (*base_y, *base_x),
+            Item::Authored { base_x, base_y, .. } => (*base_y, *base_x),
+            Item::Explorer { base_x, base_y, .. } => (*base_y, *base_x),
         }
     }
 }
@@ -438,18 +472,26 @@ fn rects_overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> bool {
 }
 
 /// Compose the deterministically chosen meadow site for `seed` into a 768×512 canvas.
-fn compose_site(engine: &TerrainEngine, radius: i32) -> Result<Canvas, String> {
+fn compose_site(engine: &TerrainEngine, radius: i32, biome: Biome) -> Result<Canvas, String> {
     let seed = engine.seed();
-    let sample = engine.find_biome_sample(Biome::EmeraldMeadow, (0, 0), radius).ok_or_else(|| {
-        format!("no Emerald Meadow sample within {radius} chunks of (0,0); try a larger --radius or another --seed")
+    let sample = engine.find_biome_sample(biome, (0, 0), radius).ok_or_else(|| {
+        format!(
+            "no {} sample within {radius} chunks of (0,0); try a larger --radius or another --seed",
+            biome.name()
+        )
     })?;
     println!(
-        "seed {seed}: Emerald Meadow sample chunk ({}, {}), walkable cell at ({:.0}, {:.0})",
-        sample.chunk_x, sample.chunk_y, sample.pos_px.x, sample.pos_px.y
+        "seed {seed}: {} sample chunk ({}, {}), walkable cell at ({:.0}, {:.0})",
+        biome.name(),
+        sample.chunk_x,
+        sample.chunk_y,
+        sample.pos_px.x,
+        sample.pos_px.y
     );
-    let site = find_site(engine, sample.chunk_x, sample.chunk_y).ok_or_else(|| {
+    let site = find_site(engine, biome, sample.chunk_x, sample.chunk_y).ok_or_else(|| {
         format!(
-            "no flat {CLEARING_W}x{CLEARING_H}-cell single-level Emerald Meadow clearing in the 3x2 chunk windows around the sample; try another --seed"
+            "no flat {CLEARING_W}x{CLEARING_H}-cell single-level {} clearing in the 3x2 chunk windows around the sample; try another --seed or --biome",
+            biome.name()
         )
     })?;
     let ox = site.window_cx * 256;
@@ -547,13 +589,16 @@ fn compose_site(engine: &TerrainEngine, radius: i32) -> Result<Canvas, String> {
         for cy in fy0..=fy1 {
             for cx in fx0..=fx1 {
                 let cell = engine.cell(cx, cy);
-                if cell.kind != CellKind::Ground
-                    || cell.biome != Biome::EmeraldMeadow
-                    || cell.level != site.level
+                if cell.kind != CellKind::Ground || cell.biome != biome || cell.level != site.level
                 {
                     return Err(format!(
-                        "layout: {} footprint cell ({cx}, {cy}) is not level-{} Emerald Meadow ground ({:?}, {:?}, level {})",
-                        prop.id, site.level, cell.kind, cell.biome, cell.level
+                        "layout: {} footprint cell ({cx}, {cy}) is not level-{} {} ground ({:?}, {:?}, level {})",
+                        prop.id,
+                        site.level,
+                        biome.name(),
+                        cell.kind,
+                        cell.biome,
+                        cell.level
                     ));
                 }
                 if !reserved.insert((cx, cy)) {
@@ -583,19 +628,17 @@ fn compose_site(engine: &TerrainEngine, radius: i32) -> Result<Canvas, String> {
     let (ex, ey) = (clear_world_x + EXPLORER_AT.0, clear_world_y + EXPLORER_AT.1);
     let (ecx, ecy) = (ex.div_euclid(16), (ey - 1).div_euclid(16));
     let ecell = engine.cell(ecx, ecy);
-    if ecell.kind != CellKind::Ground
-        || ecell.biome != Biome::EmeraldMeadow
-        || ecell.level != site.level
-    {
+    if ecell.kind != CellKind::Ground || ecell.biome != biome || ecell.level != site.level {
         return Err(format!(
-            "layout: explorer base ({ex}, {ey}) is not on level-{} Emerald Meadow ground",
-            site.level
+            "layout: explorer base ({ex}, {ey}) is not on level-{} {} ground",
+            site.level,
+            biome.name()
         ));
     }
     let frame = player_frame(Facing::Down, 0);
     let shadow = player_shadow();
-    // The player shadow is 14×5 with its centre 2 px above the feet row; the same offset
-    // the player sheet and the game use (player_shadow stays on the ground while hopping).
+    // The contact shadow stays on the ground while hopping, matching the game's
+    // grounded-player convention.
     let shadow_art = shadow;
     items.push(Item::Explorer {
         base_x: ex - ox,
@@ -668,7 +711,11 @@ fn compose_site(engine: &TerrainEngine, radius: i32) -> Result<Canvas, String> {
                 shadow,
                 frame,
             } => {
-                canvas.blit_sprite(shadow, *base_x - 7, *base_y - 4);
+                canvas.blit_sprite(
+                    shadow,
+                    *base_x - shadow.width as i32 / 2,
+                    *base_y - shadow.height as i32 + 1,
+                );
                 canvas.draw_sprite(frame, *base_x, *base_y);
             }
         }
@@ -714,24 +761,28 @@ fn compose_site(engine: &TerrainEngine, radius: i32) -> Result<Canvas, String> {
 // Contact sheet
 // ============================================================================
 
+/// Flat pack-green tone behind the contact sheet (sampled from the Pixel Crawler grass palette).
+const SHEET_BG: [u8; 4] = [86, 112, 52, 255];
+
 fn run_sheet(path: &str) -> Result<(), String> {
     const PAD: usize = 8;
-    const CELL_W: usize = 96;
-    const CELL_H: usize = 100;
+    const CELL_W: usize = 104;
+    const CELL_H: usize = 98;
     const COLS: usize = 3;
     const SHEET_SCALE: u32 = 4;
 
     let props = authored_props();
+    let bg = SHEET_BG;
     let rows = (props.len() + COLS - 1) / COLS;
     let w = COLS * CELL_W + (COLS + 1) * PAD;
     let h = rows * CELL_H + (rows + 1) * PAD;
-    let mut sheet = Canvas::new(w, h, MEADOW_BG);
-    // One flat meadow-green board; no tiles, frames or labels baked into the art.
+    let mut sheet = Canvas::new(w, h, bg);
+    // One flat pack-green board; no tiles, frames or labels baked in.
     for (i, prop) in props.iter().enumerate() {
         let col = i % COLS;
         let row = i / COLS;
         let cx = (PAD + col * (CELL_W + PAD) + CELL_W / 2) as i32;
-        let base_y = (PAD + row * (CELL_H + PAD) + 94) as i32;
+        let base_y = (PAD + row * (CELL_H + PAD) + 91) as i32;
         let art = (prop.art)();
         if prop.tags.contains(&"tiles_x") {
             // Show three repeats so the horizontal tiling is visible on the sheet itself.
@@ -761,8 +812,8 @@ fn run_sheet(path: &str) -> Result<(), String> {
     let big = sheet.upscaled(SHEET_SCALE);
     big.save(path)?;
     println!(
-        "wrote {path} ({}x{}) — every authored prop on flat meadow green [86,128,88] at {SHEET_SCALE}x",
-        big.w, big.h
+        "wrote {path} ({}x{}) — every authored prop in fixed Pixel Crawler colours on flat pack green [{}, {}, {}] at {SHEET_SCALE}x",
+        big.w, big.h, bg[0], bg[1], bg[2]
     );
     Ok(())
 }
@@ -783,7 +834,7 @@ fn main() {
     let mut result = Ok(());
     if let Some(out) = &o.out {
         let engine = TerrainEngine::new(o.seed);
-        result = compose_site(&engine, o.radius).and_then(|base| {
+        result = compose_site(&engine, o.radius, o.biome).and_then(|base| {
             let out_1x = o.out_1x.clone().unwrap_or_else(|| default_1x_path(out));
             base.save(&out_1x)?;
             println!("wrote {out_1x} ({}x{}) — 1x game scale", base.w, base.h);

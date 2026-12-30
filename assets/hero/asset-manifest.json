@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/art-direction.md",
+  "sheet": "assets/hero/hero_traversal_sheet.png",
+  "generated_by": "pixel_chars/hero/tools/build_traversal_8dir.py",
+  "source_board": "pixel_chars/hero/raw/hero_traversal_8dir_gemini.png",
+  "coverage": ["idle", "walk", "run", "jump", "float"],
+  "generated_clips": ["jump", "float"],
+  "legacy_4dir": "pixel_chars/hero/legacy_4dir",
+  "assets": [
+    {
+      "id": "hero-traversal-8dir",
+      "role": "player 8-direction traversal master atlas (idle 4 / walk 6 / run 6 / jump 8 / float 8 x S, SE, E, NE, N, NW, W, SW)",
+      "path": "assets/hero/hero_traversal_sheet.png",
+      "metadata": "assets/hero/hero_traversal_sheet.json",
+      "status": "wired-into-player-art",
+      "technical": {
+        "dimensions": "640x256",
+        "cell": "20x32",
+        "grid": "32 frame columns x 8 direction rows (idle 0-3, walk 4-9, run 10-15, jump 16-23, float 24-31; rows S, SE, E, NE, N, NW, W, SW)",
+        "alpha": true,
+        "anchor": "full body: pixel (10,31), ground row 31; float: pixel (10,15), waterline row 15",
+        "frames": "256 (8 directions x 32 frames: 4 idle + 6 walk + 6 run + 8 jump + 8 float)",
+        "filtering": "nearest, no mipmaps, sRGB, straight alpha 0/255",
+        "palette": ["#2B1918", "#5A3528", "#7A4E3C", "#916854", "#A87961", "#BE8C6D", "#D6A17B", "#E5B08A", "#EEBD94", "#F6CFAA"],
+        "timings": {
+          "idle": "4 frames, 220 ms/frame, 880 ms loop",
+          "walk": "6 frames, 9 fps reference, runtime distance-synced 32 px/cycle",
+          "run": "6 frames, 12 fps reference, runtime distance-synced 44 px/cycle",
+          "jump": "8 phases, no loop: takeoff [0,1], rise [2], apex [3], fall [4,5], land [6,7]",
+          "float": "8 frames, 425 ms/frame, 3.4 s loop"
+        }
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "warm-umber 1px outline", "native 20x32 pixel grid"],
+      "source": {
+        "kind": "Gemini-generated 8-direction base-mannequin board (idle/walk/run) + hand-posed jump + float derived from idle",
+        "url_or_tool": "Gemini web; pixel_chars/hero/tools/extract_gemini8_sheet.py; pixel_chars/hero/tools/jump_poses_8dir.py; pixel_chars/hero/tools/float_poses_8dir.py; pixel_chars/hero/tools/build_traversal_8dir.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-30",
+        "license": "project-owned; AI-generated source board supplied by project owner",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/raw/hero_traversal_8dir_gemini.webp / hero_traversal_8dir_gemini.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-idle-8dir",
+      "role": "player idle loop, 8 directions (4 frames each)",
+      "path": "assets/hero/hero_idle_8dir.png",
+      "status": "wired-into-player-art",
+      "technical": {
+        "dimensions": "80x256",
+        "cell": "20x32",
+        "grid": "4 frame columns x 8 direction rows (S, SE, E, NE, N, NW, W, SW)",
+        "alpha": true,
+        "anchor": "pixel (10,31), ground row 31",
+        "frames": 32,
+        "filtering": "nearest, no mipmaps, sRGB",
+        "loop": true,
+        "frame_ms": 220
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "extracted from Gemini 8-direction board; NW/W/SW mirrored from NE/E/SE",
+        "url_or_tool": "pixel_chars/hero/tools/extract_gemini8_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-30",
+        "license": "project-owned; AI-generated source board supplied by project owner",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/strips_8dir/hero_idle_*_native.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-walk-8dir",
+      "role": "player walk loop, 8 directions (6 frames each)",
+      "path": "assets/hero/hero_walk_8dir.png",
+      "status": "wired-into-player-art",
+      "technical": {
+        "dimensions": "120x256",
+        "cell": "20x32",
+        "grid": "6 frame columns x 8 direction rows (S, SE, E, NE, N, NW, W, SW)",
+        "alpha": true,
+        "anchor": "pixel (10,31), ground row 31",
+        "frames": 48,
+        "filtering": "nearest, no mipmaps, sRGB",
+        "loop": true,
+        "fps": 9,
+        "runtime_sync": "distance-synced to WALK_CYCLE_PX = 32 px per 6-frame cycle"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "extracted from Gemini 8-direction board; NW/W/SW mirrored from NE/E/SE",
+        "url_or_tool": "pixel_chars/hero/tools/extract_gemini8_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-30",
+        "license": "project-owned; AI-generated source board supplied by project owner",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/strips_8dir/hero_walk_*_native.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-run-8dir",
+      "role": "player run loop, 8 directions (6 frames each)",
+      "path": "assets/hero/hero_run_8dir.png",
+      "status": "wired-into-player-art",
+      "technical": {
+        "dimensions": "120x256",
+        "cell": "20x32",
+        "grid": "6 frame columns x 8 direction rows (S, SE, E, NE, N, NW, W, SW)",
+        "alpha": true,
+        "anchor": "pixel (10,31), ground row 31",
+        "frames": 48,
+        "filtering": "nearest, no mipmaps, sRGB",
+        "loop": true,
+        "fps": 12,
+        "runtime_sync": "distance-synced to RUN_CYCLE_PX = 44 px per 6-frame cycle"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "extracted from Gemini 8-direction board; NW/W/SW mirrored from NE/E/SE",
+        "url_or_tool": "pixel_chars/hero/tools/extract_gemini8_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-30",
+        "license": "project-owned; AI-generated source board supplied by project owner",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/strips_8dir/hero_run_*_native.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-jump-8dir",
+      "role": "player jump phase sheet, 8 directions (8 phases each)",
+      "path": "assets/hero/hero_jump_8dir.png",
+      "status": "wired-into-player-art",
+      "technical": {
+        "dimensions": "160x256",
+        "cell": "20x32",
+        "grid": "8 phase columns x 8 direction rows (S, SE, E, NE, N, NW, W, SW)",
+        "alpha": true,
+        "anchor": "grounded frames (0,1,6,7): pixel (10,31), ground row 31; airborne frames (2-5): lifted/tucked above row 31",
+        "frames": 64,
+        "filtering": "nearest, no mipmaps, sRGB",
+        "phases": "takeoff [0,1], rise [2], apex [3], fall [4,5], land [6,7]",
+        "poses": "crouch, launch, rise, apex, fall1, fall2, land, recover",
+        "grounded_frames": [0, 1, 6, 7],
+        "airborne_frames": [2, 3, 4, 5]
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "hand-posed rig frames authored from the extracted idle head/shoulders + custom torso/limbs (no walk/run slices)",
+        "url_or_tool": "pixel_chars/hero/tools/jump_poses_8dir.py; pixel_chars/hero/tools/build_traversal_8dir.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-30",
+        "license": "project-owned; derived from the extracted idle frames",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/tools/jump_poses_8dir.py; pixel_chars/hero/strips_8dir/hero_jump_*_native.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-float-8dir",
+      "role": "player water float loop (head + shoulders), 8 directions (8 frames each)",
+      "path": "assets/hero/hero_float_8dir.png",
+      "status": "wired-into-player-art",
+      "technical": {
+        "dimensions": "160x256",
+        "cell": "20x32",
+        "grid": "8 loop columns x 8 direction rows (S, SE, E, NE, N, NW, W, SW)",
+        "alpha": true,
+        "anchor": "pixel (10,15), waterline row 15; rows 16-31 fully transparent",
+        "frames": 64,
+        "filtering": "nearest, no mipmaps, sRGB",
+        "loop": true,
+        "frame_ms": 425,
+        "visible_rows": "0-15"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "no baked water"],
+      "source": {
+        "kind": "derived from the extracted idle frames (head + shoulders only) with a 1px upper-body bob",
+        "url_or_tool": "pixel_chars/hero/tools/float_poses_8dir.py; pixel_chars/hero/tools/build_traversal_8dir.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-30",
+        "license": "project-owned; derived from the extracted idle frames",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/tools/float_poses_8dir.py; pixel_chars/hero/strips_8dir/hero_float_*_native.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}

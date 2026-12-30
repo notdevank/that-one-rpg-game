@@ -661,3 +661,109 @@ impl TerrainEngine {
         map.stats_from_px(start_px)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Face test using an explicit lookback (independent re-implementation of the scan).
+    fn scan_face(raw: &dyn Fn(i32, i32) -> u8, x: i32, y: i32, lookback: i32) -> bool {
+        let mut g = y - lookback;
+        while g <= y {
+            let h = raw(x, g);
+            let l = raw(x, g + 1);
+            if l < h {
+                let d = (h - l) as i32;
+                if y > g && y <= g + d {
+                    return true;
+                }
+                g += d + 1;
+            } else {
+                g += 1;
+            }
+        }
+        false
+    }
+
+    #[test]
+    fn band_scan_is_independent_of_lookback_on_generated_terrain() {
+        let mut checked = 0u64;
+        let mut mismatches = [0u64; 4];
+        let looks = [4i32, 6, 8, 32];
+        for seed in [7u64, 42, 1337, 2025, 31, 9001, 123_456, 5] {
+            let e = TerrainEngine::new(seed);
+            let grid = e.cell_grid(-36, -36, 72, 72);
+            let raw = |x: i32, y: i32| e.raw_level(x, y);
+            for cy in -30..30 {
+                for cx in -30..30 {
+                    let is_face = grid.cell(cx, cy).unwrap().kind != CellKind::Ground;
+                    checked += 1;
+                    for (i, look) in looks.iter().enumerate() {
+                        if scan_face(&raw, cx, cy, *look) != is_face {
+                            mismatches[i] += 1;
+                        }
+                    }
+                }
+            }
+        }
+        println!(
+            "band-scan lookback convergence: {checked} cells over 8 seeds; mismatches vs lookback {looks:?}: {mismatches:?}"
+        );
+        // FACE_LOOKBACK is 16; generated terrain converges for every lookback >= 8.
+        for i in 1..looks.len() {
+            assert_eq!(mismatches[i], 0, "classification differs with lookback {}", looks[i]);
+        }
+        assert_eq!(mismatches[1], 0);
+    }
+
+    #[test]
+    fn face_bands_do_not_overlap_on_a_bumpy_column() {
+        // Reviewer's adversarial column (seed 42, x = -187): raw y=-4..=5 was
+        // [2,2,2,3,1,3,2,0,0,0,0] with a 5-cell stacked face run at y=0..=4.
+        // Band scan from the ground cell at y=-1 (raw 3):
+        //   y=-1..=1 : band top -1, H=3, B=1, depth 2  -> cells 0, 1 are Face
+        //   y=2      : Ground at raw 2
+        //   y=2..=4  : band top 2, H=2, B=0, depth 2   -> cells 3, 4 are Face
+        //   y=5      : Ground at 0
+        // So the old run is split into two bands of depth 2; max run length is 2.
+        let col = |_x: i32, y: i32| -> u8 {
+            match y {
+                i32::MIN..=-2 => 2,
+                -1 => 3,
+                0 => 1,
+                1 => 3,
+                2 => 2,
+                3 => 0,
+                4 => 0,
+                _ => 0,
+            }
+        };
+        let b0 = face_band(&col, -187, 0).expect("cell 0 is face");
+        assert_eq!(
+            (b0.top, b0.high, b0.low, b0.depth, b0.row),
+            (-1, 3, 1, 2, 1)
+        );
+        let b1 = face_band(&col, -187, 1).expect("cell 1 is face");
+        assert_eq!(
+            (b1.top, b1.high, b1.low, b1.depth, b1.row),
+            (-1, 3, 1, 2, 2)
+        );
+        assert!(face_band(&col, -187, 2).is_none(), "cell 2 is the shelf ground");
+        let b3 = face_band(&col, -187, 3).expect("cell 3 is face");
+        assert_eq!(
+            (b3.top, b3.high, b3.low, b3.depth, b3.row),
+            (2, 2, 0, 2, 1)
+        );
+        let b4 = face_band(&col, -187, 4).expect("cell 4 is face");
+        assert_eq!((b4.top, b4.depth, b4.row), (2, 2, 2));
+        assert!(face_band(&col, -187, 5).is_none(), "cell 5 is ground again");
+        // No band can ever cover more than MAX_FACE_RUN cells.
+        for y in -8..8 {
+            if let Some(b) = face_band(&col, -187, y) {
+                assert!(b.depth <= MAX_FACE_RUN, "band depth {} exceeds cap", b.depth);
+                assert!(b.row >= 1 && b.row <= b.depth);
+                assert_eq!(b.depth, b.high - b.low);
+            }
+        }
+    }
+}

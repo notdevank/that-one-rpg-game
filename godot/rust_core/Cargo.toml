@@ -1,0 +1,30 @@
+[package]
+name = "godot_core"
+version = "0.1.0"
+edition = "2024"
+description = "Water simulation core lifted from the Bevy project, exposed to Godot 4.8 as the WaterCore GDExtension class"
+publish = false
+
+[lib]
+name = "godot_core"
+crate-type = ["cdylib", "rlib"]
+
+# Standalone workspace: this crate lives inside the original Bevy repo tree but must not
+# join its workspace (we must not touch the original repo's Cargo files).
+[workspace]
+
+[dependencies]
+godot = { version = "=0.5.6", features = ["api-4-7"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+# Std-only terrain engine of the Bevy smooth-terrain world (path deps outside this
+# workspace; transitive `water_beds` comes along through terrain_smooth).
+terrain_smooth = { path = "../../crates/terrain_smooth" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3

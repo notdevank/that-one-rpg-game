@@ -1,0 +1,17 @@
+Stamp the exact bare athletic base-body character from Image 1 onto ALL 8 greyscale pixel-art mannequin poses in Image 2 (2 rows x 4 columns: Top row = Frames 1-4, Bottom row = Frames 5-8 opposite stride). Use Image 2 ONLY for the pose choreography: exact limb angles, stride direction, arm swing, foot placement, shoulder/hip rotation and subtle walk bounce per frame.
+
+CHARACTER LOCK (Image 1):
+- Adult lean-athletic Body_A build: broad-ish shoulders, toned chest and arms, narrow waist, strong legs; athletic and fit — NEVER chubby, stocky, pot-bellied or chibi/toddler-proportioned.
+- Warm tan skin (#D9A066 lit, #A26543 shade, #763D2B deep, #FACC94 highlight), bright blue eyes, completely bald head, bare hands and bare feet.
+- Bare base body: smooth featureless non-explicit mannequin anatomy; NO clothing, NO underwear, NO bodysuit, NO fabric seams/straps, NO shoes, NO accessories, NO hair, NO body hair, NO genital detail, NO nipples.
+- Keep Image 1's head-to-body ratio, proportions and skin/eye colors 100% consistent across all 8 frames — do not copy the stockier mannequin torso shape from Image 2.
+
+STRICT 2x4 GRID & STYLE LOCK:
+- Output a 4:3 image (2 rows x 4 columns = 8 frames) on a 100% flat solid #FF00FF magenta background.
+- Match Image 2's EXACT coarse virtual pixel grid (180x135 blocks: studio_64 64x64 cells, figure 56-59 virtual pixel blocks tall, head roughly 15-18 blocks wide). Each virtual pixel must be a crisp solid square block — ZERO sub-pixel fine lines, ZERO blur, ZERO anti-aliasing, ZERO magenta halo, ZERO ground shadow, ZERO text, ZERO grid lines.
+- Keep all 8 frames strictly inside their slots with clean magenta separation between rows and columns (no hand, foot or head touching an adjacent frame).
+- Limb guide in Image 2: Bright Silver = character's RIGHT arm/leg & torso side; Deep Slate = character's LEFT arm/leg; Mid Grey = head & waist. Follow the exact left/right limb swap across Top Row (F1-F4) and Bottom Row (F5-F8 opposite stride) pixel-for-pixel.
+- Camera & Facing: 3/4 top-down facing South (toward the camera), same 3/4 front view as Image 1.
+- NATURAL LIVING MOTION: head, torso, pelvis, arms and legs move together as one connected living skeleton following Image 2's 1-2px weight-transfer bob. Do not freeze the torso or let the head jitter; keep the face calm with no neck gaps.
+- FACE: front view only, both eyes visible in every frame. Studio_64 jewel eyes: 2x3 colored anime-style eye with deep navy upper iris, bright blue iris (#2181B2), crisp 1px white specular catchlight, warm dark 1px lash. ZERO mouth line, ZERO heavy eyebrows. Bare hands and bare feet stay crisp and readable.
+- Pixel craft: 1px closed warm-umber outline (#342218), 4-5 flat cel-shaded skin planes with hard stepped boundaries (top-left warm light), zero gradients, zero dithering, zero noise.

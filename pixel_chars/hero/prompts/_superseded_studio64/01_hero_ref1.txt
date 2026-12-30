@@ -1,0 +1,20 @@
+Upgrade the bare pixel-art figure in Image 1 into the definitive base-body character reference for our pixel-art RPG, preserving its exact athletic Body_A build, proportions, pose, palette and identity while raising the pixel craft to studio_64 quality.
+
+KEEP FROM IMAGE 1 (do not redesign):
+- Body: the same lean, toned, athletic adult build — broad-ish shoulders, defined chest and arms, narrow waist, strong thighs and calves, long limbs. Athletic and fit; NEVER chubby, stocky, pot-bellied, or chibi/toddler-proportioned.
+- Identity: warm tan skin, bright blue eyes, completely bald head, bare feet; neutral, calm adult face.
+- Pose: the same standing front view, arms relaxed at the sides, feet planted, full body head-to-toe.
+- This is a clean, tasteful, non-explicit artist's base-body mannequin: smooth featureless anatomy, NO genital detail, NO nipples, NO body hair.
+
+UPGRADE TO STUDIO_64 PIXEL CRAFT:
+- 64x64 virtual-pixel character card, figure 56-59 virtual pixel blocks tall (head roughly 15-18 blocks wide); crisp solid square pixel blocks.
+- 1px closed warm-umber outline (#342218) around the whole silhouette; inner separation with darker skin tones only.
+- 4-5 flat cel-shaded skin planes with hard stepped boundaries (top-left warm key light): highlight #FACC94, lit #D9A066, mid #BA8054, shade #A26543, deep #763D2B. No gradients, no dithering, no noisy pixels.
+- Expressive jewel pixel eyes: 2x3 colored anime-style eye with deep navy upper iris, bright blue iris (#2181B2), crisp 1px white specular catchlight, warm dark 1px lash. Keep both eyes clearly visible and symmetrical; ZERO mouth line, ZERO heavy eyebrows.
+- Slightly more defined athletic muscle planes on chest, shoulders, abs and thighs, still smooth and stylized.
+
+STRICT RULES:
+- Completely bare base body: NO clothing, NO underwear, NO bodysuit, NO fabric seams, straps, bandages, armor, jewelry, shoes, hair, hats or accessories. The entire body from neck to feet is plain tan skin.
+- 100% flat solid pure magenta (#FF00FF) background.
+- ZERO ground shadow, ZERO anti-aliasing, ZERO blur, ZERO text, labels, borders or grid lines.
+- Keep the whole figure centered and fully inside the canvas with clean magenta margin on all sides.

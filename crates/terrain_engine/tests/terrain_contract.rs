@@ -8,7 +8,7 @@
 //! Run with `cargo test -p terrain_engine --release -- --nocapture` to see the reported
 //! distribution, connectivity and timing numbers.
 
-use std::collections::{BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashSet};
 
 use terrain_engine::hash::{SplitMix64, hash2, hash3};
 use terrain_engine::noise::{fbm, perlin2, value1};
@@ -26,29 +26,6 @@ fn px_cell(p: Px) -> (i32, i32) {
 
 fn center(cx: i32, cy: i32) -> Px {
     Px::new(cx as f32 * 16.0 + 8.0, cy as f32 * 16.0 + 8.0)
-}
-
-/// Scan a window around the spawn for a cell predicate.
-fn find_cell<F: Fn(&Cell, &CellGrid) -> bool>(
-    engine: &TerrainEngine,
-    radius: i32,
-    pred: F,
-) -> Option<((i32, i32), Cell, CellGrid)> {
-    let sp = engine.find_spawn();
-    let (sx, sy) = px_cell(sp);
-    let x0 = sx - radius;
-    let y0 = sy - radius;
-    let grid = engine.cell_grid(x0, y0, radius * 2, radius * 2);
-    for cy in y0..y0 + radius * 2 {
-        for cx in x0..x0 + radius * 2 {
-            if let Some(c) = grid.cell(cx, cy) {
-                if pred(c, &grid) {
-                    return Some(((cx, cy), *c, grid));
-                }
-            }
-        }
-    }
-    None
 }
 
 // ============================================================================
@@ -284,15 +261,26 @@ fn negative_coordinates_work_like_positive_ones() {
             assert_ne!(c.pixels, e.build_chunk(-cx, cy).pixels);
         }
     }
-    // Traversal queries work at negative pixel coordinates too (centre -> 2 px east).
+    // Traversal queries work at negative pixel coordinates too: a 2 px step east stays
+    // inside the same cell, so it is a Walk on ground or ramp (same y -> same z) and
+    // Blocked only when that cell is a Face.
     let p = center(-37, -19);
     let out = e.try_step(p, Px::new(p.x + 2.0, p.y));
-    assert!(matches!(out, StepOutcome::Walk | StepOutcome::Drop { .. }) || out == StepOutcome::Blocked);
-    // Points inside a walkable cell must at least walk on the same surface.
     let cell = e.cell(-37, -19);
-    if cell.kind == CellKind::Ground {
-        assert_eq!(e.try_step(p, Px::new(p.x + 2.0, p.y)), StepOutcome::Walk);
-        assert_eq!(e.ground_z_at_px(p.x, p.y), cell.level as f32 * TIER_PX);
+    if cell.kind == CellKind::Face {
+        assert_eq!(out, StepOutcome::Blocked);
+        assert_eq!(e.try_step(p, Px::new(p.x + 1.0, p.y)), StepOutcome::Blocked);
+        // A face is never a valid source either.
+        assert_eq!(
+            e.try_step(Px::new(p.x, p.y + 1.0), Px::new(p.x + 1.0, p.y + 1.0)),
+            StepOutcome::Blocked
+        );
+    } else {
+        assert_eq!(out, StepOutcome::Walk, "2 px within one cell must walk");
+        assert_eq!(e.ground_z_at_px(p.x, p.y), e.ground_z_at_px(p.x + 2.0, p.y));
+        if cell.kind == CellKind::Ground {
+            assert_eq!(e.ground_z_at_px(p.x, p.y), cell.level as f32 * TIER_PX);
+        }
     }
 }
 
@@ -468,12 +456,23 @@ fn all_nine_biomes_appear_with_a_sane_distribution() {
 // 5. Structure: levels, faces, ramps against the raw oracle
 // ============================================================================
 
+/// Independent oracle for the face-band rule: a north→south band scan from
+/// `y - FACE_LOOKBACK` over the engine's raw levels returns the band covering `(x, y)`
+/// as `(top, H, B_first_low, depth, row)`, or `None` when the cell is Ground. Only ground
+/// cells own bands, so bands never overlap.
 fn raw_face_band(e: &TerrainEngine, x: i32, y: i32) -> Option<(i32, u8, u8, u8, u8)> {
-    for k in 1..=3i32 {
-        let h = e.raw_level(x, y - k);
-        let l = e.raw_level(x, y - k + 1);
-        if h >= l + k as u8 {
-            return Some((y - k, h, l, h - l, k as u8));
+    let mut g = y - FACE_LOOKBACK;
+    while g <= y {
+        let h = e.raw_level(x, g);
+        let l = e.raw_level(x, g + 1);
+        if l < h {
+            let d = (h - l) as i32;
+            if y > g && y <= g + d {
+                return Some((g, h, l, d as u8, (y - g) as u8));
+            }
+            g += d + 1;
+        } else {
+            g += 1;
         }
     }
     None
@@ -481,11 +480,14 @@ fn raw_face_band(e: &TerrainEngine, x: i32, y: i32) -> Option<(i32, u8, u8, u8, 
 
 #[test]
 fn face_and_ramp_structure_is_valid_over_a_sweep() {
+    assert_eq!(MAX_FACE_RUN, 3, "the documented face-run cap is one band of MAX_LEVEL tiers");
+    assert_eq!(MAX_FACE_RUN as u8, MAX_LEVEL);
     let mut face_cells = 0u64;
     let mut ramp_cells = 0u64;
+    let mut steep_ramps = 0u64;
     let mut worst_run = 0u8;
-    let mut ramp_depths = [0u64; 5];
-    let mut face_depths = [0u64; 5];
+    let mut ramp_depths = [0u64; 6];
+    let mut face_depths = [0u64; 6];
     for &seed in &[7u64, 42, 1337, 2024, 1, 2, 3, 99] {
         let e = TerrainEngine::new(seed);
         let sp = e.find_spawn();
@@ -505,76 +507,105 @@ fn face_and_ramp_structure_is_valid_over_a_sweep() {
                         assert_eq!(c.band_depth, 0);
                         assert_eq!(c.row, 0);
                         assert_eq!(c.band_top_y, cy);
+                        assert!(
+                            raw_face_band(&e, cx, cy).is_none(),
+                            "ground ({cx},{cy}) inside a band (seed {seed})"
+                        );
                     }
                     CellKind::Face | CellKind::Ramp => {
-                        assert_eq!(c.row as i32, cy - c.band_top_y, "row = cy - top");
+                        // 1. The cell is covered by exactly the oracle's band.
+                        let (top, h, b_first, d, row) = raw_face_band(&e, cx, cy).unwrap_or_else(|| {
+                            panic!("{:?} ({cx},{cy}) has no band (seed {seed})", c.kind)
+                        });
+                        assert_eq!(c.band_top_y, top, "band top at ({cx},{cy})");
+                        assert_eq!(c.level, h, "high level at ({cx},{cy})");
+                        assert_eq!(c.band_depth, d, "band depth at ({cx},{cy})");
+                        assert_eq!(c.row, row, "row = cy - top at ({cx},{cy})");
                         assert!(c.row >= 1 && c.row <= c.band_depth);
-                        assert!(c.band_depth <= MAX_FACE_RUN);
+                        assert!(c.band_depth <= MAX_FACE_RUN, "band deeper than MAX_FACE_RUN");
                         assert!(c.low_level < c.level);
-                        assert!(c.band_depth >= c.level - c.low_level);
-                        worst_run = worst_run.max(c.band_depth);
+                        assert_eq!(c.band_depth, c.level - b_first, "d = H - B_first");
+                        // 2. The band's top cell is Ground at H, the cell after the band
+                        //    is Ground; every band cell shares the same kind and context.
+                        let top_cell = *grid.cell(cx, top).expect("band top in grid");
+                        assert_eq!(top_cell.kind, CellKind::Ground, "band top must be ground at ({cx},{cy})");
+                        assert_eq!(top_cell.level, c.level, "band top level = H");
+                        let south_y = top + d as i32 + 1;
+                        let south = *grid.cell(cx, south_y).expect("south ground in grid");
+                        assert_eq!(south.kind, CellKind::Ground, "cell after the band must be ground");
+                        // (A band can also cut a trench into a plateau: its south ground
+                        // may sit at or above H. Only ramps require a lower south end.)
                         if c.kind == CellKind::Ramp {
-                            // A ramp's band context is the whole climbable run: the cell
-                            // above it is ground at the high level, the cell below it is
-                            // ground at the low level.
-                            let top = *grid.cell(cx, c.band_top_y).expect("top ground in grid");
-                            assert_eq!(top.kind, CellKind::Ground, "ramp top must be ground at ({cx},{cy})");
-                            assert_eq!(top.level, c.level, "ramp top level = high level");
-                            let south_y = c.band_top_y + c.band_depth as i32 + 1;
-                            let south = *grid.cell(cx, south_y).expect("south ground in grid");
-                            assert_eq!(south.kind, CellKind::Ground, "ramp bottom must be ground");
-                            assert_eq!(south.level, c.low_level, "ramp south ground level = low level");
+                            assert!(south.level < c.level, "ramp south ground must be lower than H");
                         }
+                        for j in 1..=d as i32 {
+                            let bc = *grid.cell(cx, top + j).unwrap();
+                            assert_eq!(bc.kind, c.kind, "band cell ({cx},{}) has a different kind", top + j);
+                            assert_eq!(bc.band_top_y, top);
+                            assert_eq!(bc.band_depth, d);
+                            assert_eq!(bc.level, c.level);
+                            assert_eq!(bc.row as i32, j);
+                            assert_eq!(bc.low_level, c.low_level);
+                        }
+                        worst_run = worst_run.max(c.band_depth);
                         if c.kind == CellKind::Face {
                             face_cells += 1;
                             face_depths[c.band_depth as usize] += 1;
-                            // Face rule against the raw oracle (smallest owning band).
-                            let (top_y, h, l, d, k) = raw_face_band(&e, cx, cy)
-                                .unwrap_or_else(|| panic!("face ({cx},{cy}) has no raw band (seed {seed})"));
-                            assert_eq!((top_y, h, l), (c.band_top_y, c.level, c.low_level));
-                            assert_eq!((d, k), (c.band_depth, c.row));
+                            assert_eq!(c.low_level, b_first, "face low_level = first low boundary B");
                             assert!(!c.is_walkable());
                         } else {
                             ramp_cells += 1;
                             ramp_depths[c.band_depth as usize] += 1;
-                            // Climbable: not steeper than one tier per cell.
+                            // Ramp low_level is the level of the ground south of the band.
+                            assert_eq!(c.low_level, south.level, "ramp low_level = south ground level");
+                            let drop = (c.level - south.level) as u32;
+                            // Climbable slope: at most 1.5 tiers per band cell.
                             assert!(
-                                c.level - c.low_level <= c.band_depth,
-                                "ramp ({cx},{cy}) steeper than 45°"
+                                2 * drop <= 3 * c.band_depth as u32,
+                                "ramp ({cx},{cy}) steeper than 1.5 tiers/cell"
                             );
-                            // Every cell of the ramp run has the same band context.
-                            for j in 1..=c.band_depth as i32 {
-                                let rc = *grid.cell(cx, c.band_top_y + j).unwrap();
-                                assert_eq!(rc.kind, CellKind::Ramp, "ramp run cell ({cx},{})", c.band_top_y + j);
-                                assert_eq!(rc.band_top_y, c.band_top_y);
-                                assert_eq!(rc.band_depth, c.band_depth);
-                                assert_eq!(rc.level, c.level);
-                                assert_eq!(rc.low_level, c.low_level);
-                                assert_eq!(rc.row as i32, j);
+                            if drop > c.band_depth as u32 {
+                                steep_ramps += 1;
                             }
-                            // The world-space candidate pattern: (x - offset) mod 9 < 2.
-                            let off = e.ramp_phase(c.band_top_y, c.band_depth, c.low_level);
+                            // The world-space candidate pattern: (x - phase) mod 9 < 2.
+                            let off = e.ramp_phase(top, c.band_depth, south.level);
                             assert!(
                                 (cx - off).rem_euclid(RAMP_PERIOD) < RAMP_WIDTH,
                                 "ramp ({cx},{cy}) violates the candidate pattern"
                             );
-                            // The north/south ground cells make the ramp climbable in traversal.
-                            let boundary_top = (c.band_top_y + 1) as f32 * 16.0;
-                            let boundary_bottom =
-                                (c.band_top_y + c.band_depth as i32 + 1) as f32 * 16.0;
+                            // 1 px steps along the whole ramp are Walk both ways, and no
+                            // single 1 px step changes z by more than the 4 px tolerance.
                             let x = cx as f32 * 16.0 + 8.0;
+                            let y_top = (top + 1) as f32 * 16.0;
+                            let y_bottom = south_y as f32 * 16.0;
+                            let mut y = y_top + 0.5;
+                            let mut prev = grid.ground_z_at_px(x, y);
+                            while y < y_bottom - 0.5 {
+                                let z = grid.ground_z_at_px(x, y + 1.0);
+                                assert!((z - prev).abs() <= 4.0, "ramp z step > 4 px at ({cx},{cy})");
+                                assert_eq!(
+                                    grid.try_step(Px::new(x, y), Px::new(x, y + 1.0)),
+                                    StepOutcome::Walk
+                                );
+                                assert_eq!(
+                                    grid.try_step(Px::new(x, y + 1.0), Px::new(x, y)),
+                                    StepOutcome::Walk
+                                );
+                                prev = z;
+                                y += 1.0;
+                            }
                             assert_eq!(
-                                grid.try_step(Px::new(x, boundary_top - 0.5), Px::new(x, boundary_top + 0.5)),
+                                grid.try_step(Px::new(x, y_top - 0.5), Px::new(x, y_top + 0.5)),
                                 StepOutcome::Walk
                             );
                             assert_eq!(
-                                grid.try_step(Px::new(x, boundary_bottom - 0.5), Px::new(x, boundary_bottom + 0.5)),
+                                grid.try_step(Px::new(x, y_bottom - 0.5), Px::new(x, y_bottom + 0.5)),
                                 StepOutcome::Walk
                             );
                         }
                     }
                 }
-                // Face runs never exceed MAX_FACE_RUN and are a single contiguous column.
+                // A maximal face run is exactly one band of depth ≤ MAX_FACE_RUN.
                 if c.kind == CellKind::Face {
                     let north_face = grid.cell(cx, cy - 1).map_or(false, |n| n.kind == CellKind::Face);
                     if !north_face {
@@ -582,6 +613,10 @@ fn face_and_ramp_structure_is_valid_over_a_sweep() {
                         while grid.cell(cx, cy + len).map_or(false, |n| n.kind == CellKind::Face) {
                             len += 1;
                         }
+                        assert_eq!(
+                            len as u8, c.band_depth,
+                            "face run at ({cx},{cy}) is not exactly one band"
+                        );
                         assert!(
                             len as u8 <= MAX_FACE_RUN,
                             "face run of {len} cells at ({cx},{cy}) exceeds MAX_FACE_RUN"
@@ -592,12 +627,99 @@ fn face_and_ramp_structure_is_valid_over_a_sweep() {
         }
     }
     println!(
-        "structure sweep: {face_cells} face cells, {ramp_cells} ramp cells, longest run {worst_run}; face depths {face_depths:?}; ramp depths {ramp_depths:?}"
+        "structure sweep: {face_cells} face cells, {ramp_cells} ramp cells ({steep_ramps} steeper than 1 tier/cell), longest band/run {worst_run}; face depths {face_depths:?}; ramp depths {ramp_depths:?}"
     );
     assert!(face_cells > 500, "expected plenty of cliff faces, got {face_cells}");
     assert!(ramp_cells > 100, "expected plenty of ramps, got {ramp_cells}");
     assert!(ramp_depths[2] > 0, "expected some multi-cell ramps");
     assert!(worst_run >= 2, "expected some tall cliffs");
+    assert!(worst_run <= MAX_FACE_RUN);
+}
+
+#[test]
+fn face_runs_never_exceed_max_face_run_over_a_large_column_sweep() {
+    // Sweep every column in a 160×160-cell window around spawn for 16 seeds (plus the
+    // 5-run regression column of seed 42): count maximal Face runs and assert that none
+    // is longer than MAX_FACE_RUN (= 3) and that every run is one complete band.
+    let seeds = [
+        7u64, 42, 1337, 2025, 31, 9001, 123_456, 5, 33, 1, 2, 3, 99, 77, 10, 13,
+    ];
+    let mut runs = 0u64;
+    let mut cells = 0u64;
+    let mut worst = 0u8;
+    let mut worst_at = (0u64, 0, 0);
+    for &seed in &seeds {
+        let e = TerrainEngine::new(seed);
+        let sp = e.find_spawn();
+        let (sx, sy) = px_cell(sp);
+        let half = 80;
+        let grid = e.cell_grid(sx - half, sy - half, half * 2, half * 2);
+        for cy in sy - half..sy + half {
+            for cx in sx - half..sx + half {
+                let c = *grid.cell(cx, cy).unwrap();
+                cells += 1;
+                if c.kind != CellKind::Face {
+                    continue;
+                }
+                let north_face = grid.cell(cx, cy - 1).map_or(false, |n| n.kind == CellKind::Face);
+                if north_face {
+                    continue;
+                }
+                runs += 1;
+                let mut len = 0i32;
+                while grid.cell(cx, cy + len).map_or(false, |n| n.kind == CellKind::Face) {
+                    len += 1;
+                }
+                // Every face run is one band: length = depth of the top cell's band.
+                assert_eq!(len as u8, c.band_depth, "run at ({cx},{cy}) seed {seed} is not one band");
+                assert!(
+                    len as u8 <= MAX_FACE_RUN,
+                    "seed {seed}: face run of {len} cells at ({cx},{cy}) exceeds MAX_FACE_RUN"
+                );
+                if len as u8 > worst {
+                    worst = len as u8;
+                    worst_at = (seed, cx, cy);
+                }
+            }
+        }
+    }
+    println!(
+        "face-run sweep: {} cells over {} seeds (160x160 around each spawn), {runs} maximal Face runs, max run length {worst} at {worst_at:?}",
+        cells, seeds.len()
+    );
+    assert!(runs > 5000, "expected thousands of maximal runs, got {runs}");
+    assert_eq!(worst, MAX_FACE_RUN, "the sweep should show that 3-cell runs do occur");
+
+    // Regression from the adversarial review: seed 42, column x = -187 used to contain a
+    // 5-cell maximal Face run at y = 0..=4 (raw 3,1,3,2,0,0,0). It must be gone, and the
+    // whole column must honour the cap.
+    let e = TerrainEngine::new(42);
+    let grid = e.cell_grid(-192, -16, 16, 40);
+    let mut col = String::new();
+    let mut raws = String::new();
+    for y in -8..16 {
+        let c = *grid.cell(-187, y).unwrap();
+        let ch = match c.kind {
+            CellKind::Ground => char::from_digit(c.level as u32, 10).unwrap(),
+            CellKind::Face => 'F',
+            CellKind::Ramp => 'R',
+        };
+        col.push(ch);
+        raws.push(char::from_digit(e.raw_level(-187, y) as u32, 10).unwrap());
+    }
+    println!("seed 42 x=-187 kinds y=-8..16: {col} | raw: {raws}");
+    let mut run = 0i32;
+    for y in -8..16 {
+        if grid.cell(-187, y).unwrap().kind == CellKind::Face {
+            run += 1;
+            assert!(run <= MAX_FACE_RUN as i32, "seed 42 x=-187 still has a run > {MAX_FACE_RUN}");
+        } else {
+            run = 0;
+        }
+    }
+    // The old 5-run covered y = 0..=4; that exact span cannot be all Face any more.
+    let five = (0..=4).all(|y| grid.cell(-187, y).unwrap().kind == CellKind::Face);
+    assert!(!five, "seed 42 x=-187: the old 5-cell face run y=0..=4 is back");
 }
 
 // ============================================================================
@@ -879,124 +1001,160 @@ fn traversal_rules_walk_ramp_cliff_block_drop_and_high_target() {
 }
 
 // ============================================================================
-// 7. Connectivity sweep (>= 20 seeds)
+// 7. Directed connectivity sweep (real traversal, >= 20 seeds)
 // ============================================================================
 
-/// Flood-fill walkable Ground+Ramp cells (4-neighbourhood) from the spawn cell inside a
-/// window around spawn. Returns (reachable, walkable, ratio, largest interior unreachable
-/// component, unreachable components that touch the window edge).
-fn connectivity_stats(e: &TerrainEngine, half: i32) -> (usize, usize, f64, usize, usize) {
+/// Summary of a directed reachability query from the spawn cell inside a window.
+#[derive(Clone, Copy, Debug)]
+struct DirectedStats {
+    reachable: usize,
+    walkable: usize,
+    ratio: f64,
+    ramps: usize,
+    levels: u32,
+    max_interior_island: usize,
+    clipped_components: usize,
+}
+
+/// Directed reachability (real traversal: drops one-way, ramps both ways, higher ground
+/// never climbable) from the spawn cell inside a `(2·half)²`-cell window around it.
+/// Unreachable walkable components that touch the window border are reported separately:
+/// they may continue outside the window (their ramp can be beyond it) and are counted as
+/// "clipped"; components fully inside the window are real islands.
+fn directed_stats(e: &TerrainEngine, half: i32) -> (DirectedStats, Px) {
     let sp = e.find_spawn();
     let (sx, sy) = px_cell(sp);
-    let x0 = sx - half;
-    let y0 = sy - half;
-    let size = half * 2;
-    let grid = e.cell_grid(x0, y0, size, size);
-    let mut walkable = 0usize;
-    for cy in y0..y0 + size {
-        for cx in x0..x0 + size {
-            if grid.cell(cx, cy).map_or(false, |c| c.is_walkable()) {
-                walkable += 1;
-            }
-        }
-    }
-    let start_cell = grid.cell(sx, sy).unwrap();
-    assert!(start_cell.is_walkable(), "spawn must be walkable");
-    let mut seen: HashSet<(i32, i32)> = HashSet::new();
-    let mut queue = VecDeque::new();
-    seen.insert((sx, sy));
-    queue.push_back((sx, sy));
-    while let Some((cx, cy)) = queue.pop_front() {
-        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-            let (nx, ny) = (cx + dx, cy + dy);
-            if !grid.in_core(nx, ny) || seen.contains(&(nx, ny)) {
-                continue;
-            }
-            if grid.cell(nx, ny).map_or(false, |c| c.is_walkable()) {
-                seen.insert((nx, ny));
-                queue.push_back((nx, ny));
-            }
-        }
-    }
-    // Components of unreachable walkable cells. A component that touches the window
-    // border may simply continue outside the window (its ramp can be beyond it); interior
-    // pockets are real islands and must stay tiny.
-    let unreachable: HashSet<(i32, i32)> = (y0..y0 + size)
-        .flat_map(|cy| (x0..x0 + size).map(move |cx| (cx, cy)))
-        .filter(|&(cx, cy)| {
-            grid.cell(cx, cy).map_or(false, |c| c.is_walkable()) && !seen.contains(&(cx, cy))
-        })
+    let (x0, y0, side) = (sx - half, sy - half, half * 2);
+    let map = e.reach_map(x0, y0, side, side);
+    let start = map.cell(sx, sy).copied().expect("spawn cell inside the window");
+    assert!(start.is_walkable(), "spawn must be on walkable ground");
+    let stats = map.stats_from((sx, sy));
+    let reach: HashSet<(i32, i32)> = map.reachable_cells((sx, sy)).into_iter().collect();
+    let unreachable: HashSet<(i32, i32)> = map
+        .walkable_cells()
+        .iter()
+        .copied()
+        .filter(|c| !reach.contains(c))
         .collect();
-    let mut done: HashSet<(i32, i32)> = HashSet::new();
-    let mut largest_interior = 0usize;
+    let mut seen: HashSet<(i32, i32)> = HashSet::new();
+    let mut max_interior_island = 0usize;
     let mut clipped_components = 0usize;
-    for &start in &unreachable {
-        if done.contains(&start) {
+    for &cell in &unreachable {
+        if !seen.insert(cell) {
             continue;
         }
-        let mut stack = vec![start];
-        done.insert(start);
-        let mut comp_size = 0usize;
+        let mut stack = vec![cell];
+        let mut n = 0usize;
         let mut touches_edge = false;
         while let Some((cx, cy)) = stack.pop() {
-            comp_size += 1;
-            if cx == x0 || cx == x0 + size - 1 || cy == y0 || cy == y0 + size - 1 {
+            n += 1;
+            if cx == x0 || cy == y0 || cx == x0 + side - 1 || cy == y0 + side - 1 {
                 touches_edge = true;
             }
             for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                let n = (cx + dx, cy + dy);
-                if unreachable.contains(&n) && done.insert(n) {
-                    stack.push(n);
+                let q = (cx + dx, cy + dy);
+                if unreachable.contains(&q) && seen.insert(q) {
+                    stack.push(q);
                 }
             }
         }
         if touches_edge {
             clipped_components += 1;
         } else {
-            largest_interior = largest_interior.max(comp_size);
+            max_interior_island = max_interior_island.max(n);
         }
     }
-    let ratio = seen.len() as f64 / walkable.max(1) as f64;
-    (seen.len(), walkable, ratio, largest_interior, clipped_components)
+    let ds = DirectedStats {
+        reachable: stats.reachable,
+        walkable: stats.walkable,
+        ratio: stats.ratio() as f64,
+        ramps: stats.ramps,
+        levels: stats.distinct_levels(),
+        max_interior_island,
+        clipped_components,
+    };
+    (ds, sp)
 }
 
+/// The nine seeds the runtime can boot or cycle to with `N` plus seed 33 (which used to
+/// spawn in a 10-cell cliff pit).
+const RUNTIME_SEEDS: [u64; 9] = [7, 42, 1337, 2025, 31, 9001, 123_456, 5, 33];
+/// Minimum directed-reachable cell count for a spawn inside a 96×96-cell window.
+/// Measured minimum over 28 seeds: 5244 (the threshold leaves headroom; trapped pit
+/// spawns reach < 50 cells and are rejected by `find_spawn` itself).
+const SPAWN_REACH_MIN_96: usize = 4000;
+/// Largest allowed unreachable walkable component that does NOT touch the window border.
+/// Measured maximum over 28 seeds: 43 cells; 64 is the documented bound.
+const INTERIOR_ISLAND_MAX: usize = 64;
+/// Lowest accepted reachable/walkable ratio in the 96×96 window. The ratio is honest but
+/// window-limited: a large plateau whose only ramps lie outside the window is counted
+/// unreachable even though it is reachable in the open world (measured minimum 0.604 for
+/// seed 2). The real "no trapped region" guarantees are the reachable-count floor and the
+/// interior-island bound; this ratio floor only catches catastrophic regressions.
+const WINDOW_RATIO_FLOOR: f64 = 0.55;
+
 #[test]
-fn connectivity_sweep_over_24_seeds_has_no_unreachable_walkable_regions() {
-    // 96x96-cell window (6x6 chunks) around the spawn cell. A 64x64 window gave false
-    // alarms on seeds whose plateau is cut by the window edge (its ramp lies outside);
-    // at 96x96 the ratios are stable across all sweep seeds.
-    let mut worst = 1.0f64;
-    let mut worst_seed = 0;
-    let mut worst_interior = 0usize;
-    for &seed in &SWEEP_SEEDS {
+fn directed_connectivity_sweep_from_spawn() {
+    // Report the nine runtime / extra seeds in full.
+    for &seed in &RUNTIME_SEEDS {
         let e = TerrainEngine::new(seed);
-        let (reachable, walkable, ratio, largest_interior, clipped) = connectivity_stats(&e, 48);
+        let t = std::time::Instant::now();
+        let (ds, sp) = directed_stats(&e, 48);
         println!(
-            "connectivity seed {seed:>6}: reachable {reachable:>5}/{walkable:<5} = {ratio:.4}; largest interior island {largest_interior} cell(s), {clipped} clipped-at-window-edge component(s) (96x96 cells around spawn)"
+            "directed reach seed {seed:>6}: spawn ({:>4},{:>4}) reachable {}/{} = {:.4}; reachable ramps {}, ground levels {}, largest interior island {} cell(s), {} clipped edge component(s) — {:.0} ms",
+            cell_x(sp.x), cell_y(sp.y), ds.reachable, ds.walkable, ds.ratio, ds.ramps, ds.levels, ds.max_interior_island, ds.clipped_components,
+            t.elapsed().as_secs_f64() * 1000.0
         );
-        assert!(walkable > 5000, "window too small: {walkable}");
+        assert!(ds.walkable > 7000, "window too small: {}", ds.walkable);
         assert!(
-            ratio >= 0.99,
-            "seed {seed}: {:.1}% of walkable cells are unreachable ({reachable}/{walkable})",
-            (1.0 - ratio) * 100.0
+            ds.reachable >= SPAWN_REACH_MIN_96,
+            "seed {seed}: spawn component only reaches {} cells in a 96×96 window",
+            ds.reachable
         );
+        assert!(ds.ramps >= 1, "seed {seed}: no ramp is reachable from spawn");
+        assert!(ds.levels >= 2, "seed {seed}: spawn component has only one ground level");
         assert!(
-            largest_interior <= 24,
-            "seed {seed}: unreachable island of {largest_interior} cells inside the window"
+            ds.max_interior_island <= INTERIOR_ISLAND_MAX,
+            "seed {seed}: unreachable island of {} cells inside the window",
+            ds.max_interior_island
         );
-        if ratio < worst {
-            worst = ratio;
-            worst_seed = seed;
+        assert!(ds.ratio >= WINDOW_RATIO_FLOOR, "seed {seed}: reachable ratio {:.3} below floor", ds.ratio);
+    }
+
+    // Full sweep: runtime seeds ∪ 24-seed list (deduplicated) = 28 seeds.
+    let mut all: Vec<u64> = RUNTIME_SEEDS.to_vec();
+    for s in SWEEP_SEEDS {
+        if !all.contains(&s) {
+            all.push(s);
         }
-        worst_interior = worst_interior.max(largest_interior);
+    }
+    let mut min_ratio = (1.0f64, 0u64);
+    let mut min_reach = (usize::MAX, 0u64);
+    let mut max_island = (0usize, 0u64);
+    let mut max_reachable_ramps = 0usize;
+    for &seed in &all {
+        let e = TerrainEngine::new(seed);
+        let (ds, _) = directed_stats(&e, 48);
+        assert!(ds.reachable >= SPAWN_REACH_MIN_96, "seed {seed}: reachable {}", ds.reachable);
+        assert!(ds.ramps >= 1, "seed {seed}: no reachable ramp");
+        assert!(ds.levels >= 2, "seed {seed}: single-level spawn component");
+        assert!(ds.max_interior_island <= INTERIOR_ISLAND_MAX, "seed {seed}: interior island {}", ds.max_interior_island);
+        assert!(ds.ratio >= WINDOW_RATIO_FLOOR, "seed {seed}: ratio {:.3}", ds.ratio);
+        if ds.ratio < min_ratio.0 {
+            min_ratio = (ds.ratio, seed);
+        }
+        if ds.reachable < min_reach.0 {
+            min_reach = (ds.reachable, seed);
+        }
+        if ds.max_interior_island > max_island.0 {
+            max_island = (ds.max_interior_island, seed);
+        }
+        max_reachable_ramps = max_reachable_ramps.max(ds.ramps);
     }
     println!(
-        "connectivity worst over {} seeds: {:.4} (seed {worst_seed}); largest interior unreachable island {worst_interior} cell(s) — flood-fill over walkable Ground+Ramp cells, 96x96-cell window around spawn",
-        SWEEP_SEEDS.len(),
-        worst
+        "directed connectivity sweep: {} seeds, 96×96-cell window around spawn: min reachable {} cells (seed {}), min ratio {:.4} (seed {}; window-limited when a plateau's ramp lies outside the window), largest interior unreachable island {} cell(s) (seed {}). Thresholds: reachable ≥ {SPAWN_REACH_MIN_96}, interior island ≤ {INTERIOR_ISLAND_MAX}, ratio ≥ {WINDOW_RATIO_FLOOR}.",
+        all.len(), min_reach.0, min_reach.1, min_ratio.0, min_ratio.1, max_island.0, max_island.1
     );
-    assert!(worst >= 0.99);
-    assert!(worst_interior <= 24);
 }
 
 // ============================================================================
@@ -1030,7 +1188,6 @@ fn painter_output_is_opaque_and_biome_specific() {
         assert!(set.len() >= 14, "{} chunk looks flat ({} colours)", biome.name(), set.len());
 
         let def = biome_def(biome);
-        let ground_colors: HashSet<[u8; 3]> = def.ground.iter().map(|c| *c).collect();
         let ground_colors: HashSet<[u8; 3]> = def.ground.iter().map(|c| *c).collect();
         // Faces and ramps take the palette of the ground cell at the top of their cliff,
         // which can be a neighbouring biome inside a mixed chunk, so count against the
@@ -1167,7 +1324,8 @@ fn props_follow_the_jittered_placement_contract() {
 
 #[test]
 fn spawn_and_biome_samples_are_walkable_and_deterministic() {
-    for seed in SWEEP_SEEDS {
+    // --- spawns: every seed gets a large directed-reachable component with verticality ---
+    for seed in RUNTIME_SEEDS.into_iter().chain(SWEEP_SEEDS) {
         let e = TerrainEngine::new(seed);
         let sp = e.find_spawn();
         assert_eq!(sp, e.find_spawn(), "spawn must be deterministic");
@@ -1175,38 +1333,94 @@ fn spawn_and_biome_samples_are_walkable_and_deterministic() {
         assert_eq!(cell.kind, CellKind::Ground, "spawn cell must be ground for seed {seed}");
         let (ccx, ccy) = px_cell(sp);
         assert!((-9..=24).contains(&ccx) && (-9..=24).contains(&ccy), "spawn drifted: {sp:?}");
-        // Spawn should be near the chunk (0,0) centre, not at a world corner.
-        assert!((sp.x - 136.0).abs() < 260.0 && (sp.y - 136.0).abs() < 260.0);
+        // Independent check of the spawn component in a 64×64-cell window.
+        let map = e.reach_map(ccx - 32, ccy - 32, 64, 64);
+        let stats = map.stats_from((ccx, ccy));
+        assert!(
+            stats.reachable >= terrain_engine::SPAWN_REACH_MIN,
+            "seed {seed}: spawn ({ccx},{ccy}) only reaches {} cells in a 64×64 window",
+            stats.reachable
+        );
+        assert!(stats.ramps >= 1, "seed {seed}: spawn component has no ramp");
+        assert!(stats.distinct_levels() >= 2, "seed {seed}: spawn component has one ground level");
+        // The spawn component must be spread out, not a small enclosed shelf.
+        assert!(stats.ratio() > 0.5, "seed {seed}: spawn reach ratio {:.3}", stats.ratio());
     }
 
-    let e = TerrainEngine::new(7);
+    // --- B-key biome samples: never trapped, deterministic, and mostly the biome ---
+    let mut worst = (u32::MAX, 0u64, "");
+    let mut samples_checked = 0;
     let t = std::time::Instant::now();
+    for seed in RUNTIME_SEEDS {
+        let e = TerrainEngine::new(seed);
+        for biome in Biome::ALL {
+            let s = e
+                .find_biome_sample(biome, (0, 0), 400)
+                .unwrap_or_else(|| panic!("no sample for {} within 400 chunks (seed {seed})", biome.name()));
+            let pos = s.pos_px;
+            let cell = e.cell_at_px(pos.x, pos.y);
+            assert_eq!(cell.kind, CellKind::Ground, "{} sample must be on ground", biome.name());
+            assert_eq!(cell.biome, biome, "{} sample pos must be in the biome", biome.name());
+            assert_eq!(e.biome_at(s.chunk_x * 16 + 8, s.chunk_y * 16 + 8), biome);
+            assert!(
+                s.biome_cells >= 100,
+                "{} sample chunk only has {} biome cells",
+                biome.name(),
+                s.biome_cells
+            );
+            assert!(s.ramps > 0 && s.faces > 0, "{} sample should show cliffs/ramps", biome.name());
+            assert!(s.max_depth >= 1);
+            // Directed reachability of the landing in a 32×32-cell window around the chunk.
+            let stats = e.reachable_stats(
+                pos,
+                s.chunk_x * 16 + 8 - 16,
+                s.chunk_y * 16 + 8 - 16,
+                32,
+                32,
+            );
+            assert_eq!(
+                stats.reachable as u32, s.reachable_cells,
+                "sample.reachable_cells must equal an independent directed query"
+            );
+            assert!(
+                stats.reachable >= terrain_engine::BIOME_SAMPLE_REACH_MIN,
+                "seed {seed} {}: landing only reaches {} cells — trapped sample!",
+                biome.name(),
+                stats.reachable
+            );
+            // The landing component should contain a ramp (verticality is usable, not
+            // just visible on a shelf behind walls).
+            assert!(
+                stats.ramps >= 1,
+                "seed {seed} {}: sample component has no reachable ramp ({} reachable cells)",
+                biome.name(),
+                stats.reachable
+            );
+            if s.reachable_cells < worst.0 {
+                worst = (s.reachable_cells, seed, biome.name());
+            }
+            samples_checked += 1;
+        }
+    }
+    println!(
+        "spawn checks passed on {} seeds; B samples: {samples_checked} (9 biomes × 9 runtime seeds) all non-trapped, worst landing component {} reachable cells (seed {}, {}); search+checks took {:.0} ms",
+        RUNTIME_SEEDS.len() + SWEEP_SEEDS.len(),
+        worst.0, worst.1, worst.2,
+        t.elapsed().as_secs_f64() * 1000.0
+    );
+
+    // Determinism of the sample search (and the B-key targets) for one seed.
+    let e = TerrainEngine::new(7);
     for biome in Biome::ALL {
         let s1 = e.find_biome_sample(biome, (0, 0), 400);
         let s2 = e.find_biome_sample(biome, (0, 0), 400);
         assert_eq!(s1, s2, "sample search must be deterministic for {}", biome.name());
-        let s = s1.unwrap_or_else(|| panic!("no sample for {} within 400 chunks", biome.name()));
-        let pos = s.pos_px;
-        let cell = e.cell_at_px(pos.x, pos.y);
-        assert_eq!(cell.kind, CellKind::Ground, "{} sample must be on ground", biome.name());
-        assert_eq!(cell.biome, biome, "{} sample pos must be in the biome", biome.name());
-        // The sample chunk's centre cell has the biome, and the chunk is dominated by it
-        // (or at least strongly represented when the biome is rare).
-        assert_eq!(e.biome_at(s.chunk_x * 16 + 8, s.chunk_y * 16 + 8), biome);
-        assert!(
-            s.biome_cells >= 60,
-            "{} sample chunk only has {} biome cells",
-            biome.name(),
-            s.biome_cells
-        );
-        assert!(s.ramps > 0 && s.faces > 0, "{} sample should show cliffs/ramps", biome.name());
-        assert!(s.max_depth >= 1);
+        let s = s1.unwrap();
         println!(
-            "sample {:16} chunk ({:4},{:4}) pos ({:6.0},{:6.0}) biome_cells {} ramps {} faces {} depth {}",
-            biome.name(), s.chunk_x, s.chunk_y, pos.x, pos.y, s.biome_cells, s.ramps, s.faces, s.max_depth
+            "sample {:16} chunk ({:4},{:4}) pos ({:6.0},{:6.0}) biome_cells {} reachable_cells {} ramps {} faces {} depth {}",
+            biome.name(), s.chunk_x, s.chunk_y, s.pos_px.x, s.pos_px.y, s.biome_cells, s.reachable_cells, s.ramps, s.faces, s.max_depth
         );
     }
-    println!("all 9 biome sample searches (twice each) took {:.0} ms", t.elapsed().as_secs_f64() * 1000.0);
 }
 
 // ============================================================================

@@ -1,0 +1,1702 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/grass_gen/build_library.py",
+  "generated_on": "2026-12-27",
+  "art_direction": "G1 Sunlit Meadow Grass \u2014 project-owned 16-bit 3/4 top-down pixel style",
+  "atlas": {
+    "file": "assets/grass/grass_atlas.png",
+    "width": 512,
+    "height": 88,
+    "padding": 2
+  },
+  "counts": {
+    "sprites": 60,
+    "biomes": 10,
+    "variants_per_biome": 6,
+    "ground_stamp_sets": {
+      "LEAVES": 4,
+      "TICKS": 6,
+      "SMALL": 8,
+      "MEDIUM": 8,
+      "HERO": 4,
+      "FLOWERS": 4
+    },
+    "ground_stamp_pixels": 840
+  },
+  "biomes": [
+    {
+      "dir": "meadow",
+      "biome": "EmeraldMeadow",
+      "name": "Emerald Meadow",
+      "ramp": [
+        "#1e3e2c",
+        "#2a5a30",
+        "#428030",
+        "#70a634",
+        "#aed056"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.5895495630163333,
+        "min_sat": 0.5161290322580645,
+        "max_sat": 0.6867469879518072,
+        "hue_shift": -69.52868852459017,
+        "hue_shift_abs": 69.52868852459017,
+        "val_span": 0.5725490196078431
+      }
+    },
+    {
+      "dir": "autumn",
+      "biome": "AutumnWoodland",
+      "name": "Autumn Woodland",
+      "ramp": [
+        "#402a1e",
+        "#624022",
+        "#8c622a",
+        "#b88c38",
+        "#e4be64"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.6282733814349538,
+        "min_sat": 0.53125,
+        "max_sat": 0.7000000000000001,
+        "hue_shift": 21.011029411764696,
+        "hue_shift_abs": 21.011029411764696,
+        "val_span": 0.6431372549019608
+      }
+    },
+    {
+      "dir": "taiga",
+      "biome": "BorealTaiga",
+      "name": "Boreal Taiga",
+      "ramp": [
+        "#16302e",
+        "#20463e",
+        "#32624c",
+        "#54885c",
+        "#92b87a"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.45872583816135154,
+        "min_sat": 0.3369565217391304,
+        "max_sat": 0.5428571428571429,
+        "hue_shift": -78.61042183622828,
+        "hue_shift_abs": 78.61042183622828,
+        "val_span": 0.5333333333333333
+      }
+    },
+    {
+      "dir": "snowy",
+      "biome": "SnowyAlpine",
+      "name": "Snowy Alpine",
+      "ramp": [
+        "#384652",
+        "#50606a",
+        "#6c7e7c",
+        "#94a696",
+        "#d0dcd4"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.1736385043883977,
+        "min_sat": 0.054545454545454605,
+        "max_sat": 0.3170731707317074,
+        "hue_shift": -67.69230769230762,
+        "hue_shift_abs": 67.69230769230762,
+        "val_span": 0.5411764705882354
+      }
+    },
+    {
+      "dir": "marsh",
+      "biome": "GloamfenMarsh",
+      "name": "Gloamfen Marsh",
+      "ramp": [
+        "#1a2e28",
+        "#264230",
+        "#3a5c34",
+        "#608040",
+        "#9cb662"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.45106922063443805,
+        "min_sat": 0.4242424242424243,
+        "max_sat": 0.5,
+        "hue_shift": -83.42857142857144,
+        "hue_shift_abs": 83.42857142857144,
+        "val_span": 0.5333333333333333
+      }
+    },
+    {
+      "dir": "savanna",
+      "biome": "SunlitSavanna",
+      "name": "Sunlit Savanna",
+      "ramp": [
+        "#4a341e",
+        "#705222",
+        "#9a762e",
+        "#c6a242",
+        "#eed47c"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.6275960261254379,
+        "min_sat": 0.4789915966386555,
+        "max_sat": 0.7012987012987012,
+        "hue_shift": 16.31578947368422,
+        "hue_shift_abs": 16.31578947368422,
+        "val_span": 0.6431372549019607
+      }
+    },
+    {
+      "dir": "desert",
+      "biome": "SunbakedDesert",
+      "name": "Sunbaked Desert",
+      "ramp": [
+        "#403a26",
+        "#625a30",
+        "#887e3c",
+        "#b2a656",
+        "#e2d68a"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.4763024149204277,
+        "min_sat": 0.3893805309734513,
+        "max_sat": 0.5588235294117647,
+        "hue_shift": 5.664335664335681,
+        "hue_shift_abs": 5.664335664335681,
+        "val_span": 0.6352941176470588
+      }
+    },
+    {
+      "dir": "rainforest",
+      "biome": "Rainforest",
+      "name": "Rainforest",
+      "ramp": [
+        "#102c22",
+        "#18482e",
+        "#266a3a",
+        "#489442",
+        "#8ac25c"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.604873397384582,
+        "min_sat": 0.5257731958762887,
+        "max_sat": 0.6666666666666666,
+        "hue_shift": -65.63025210084035,
+        "hue_shift_abs": 65.63025210084035,
+        "val_span": 0.588235294117647
+      }
+    },
+    {
+      "dir": "highland",
+      "biome": "HighlandRock",
+      "name": "Highland Rock",
+      "ramp": [
+        "#2e3830",
+        "#425240",
+        "#5c7052",
+        "#849668",
+        "#bac48e"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.2496235274597644,
+        "min_sat": 0.17857142857142858,
+        "max_sat": 0.3066666666666667,
+        "hue_shift": -60.88888888888886,
+        "hue_shift_abs": 60.88888888888886,
+        "val_span": 0.5490196078431373
+      }
+    },
+    {
+      "dir": "coastal",
+      "biome": "Coastal",
+      "name": "Coastal",
+      "ramp": [
+        "#203e34",
+        "#2e5a42",
+        "#487c4c",
+        "#749e58",
+        "#b6ca7e"
+      ],
+      "ramp_stats": {
+        "mean_sat": 0.4422780587572845,
+        "min_sat": 0.3762376237623762,
+        "max_sat": 0.48888888888888893,
+        "hue_shift": -84.21052631578948,
+        "hue_shift_abs": 84.21052631578948,
+        "val_span": 0.5490196078431372
+      }
+    }
+  ],
+  "variants": [
+    {
+      "index": 0,
+      "archetype": "short",
+      "role": "low meadow tuft (front-of-field filler)"
+    },
+    {
+      "index": 1,
+      "archetype": "lush",
+      "role": "mid-size lush clump (default hero tuft)"
+    },
+    {
+      "index": 2,
+      "archetype": "tall",
+      "role": "tall slender fan for meadow depth"
+    },
+    {
+      "index": 3,
+      "archetype": "seed",
+      "role": "tall seed-head clump (oat-like kernels)"
+    },
+    {
+      "index": 4,
+      "archetype": "clover",
+      "role": "low clover rosette patch with tiny flowers"
+    },
+    {
+      "index": 5,
+      "archetype": "wide",
+      "role": "wide low clump for foreground / edges"
+    }
+  ],
+  "assets": [
+    {
+      "id": "grass_meadow_short",
+      "path": "assets/grass/sprites/meadow/grass_meadow_short.png",
+      "biome": "EmeraldMeadow",
+      "variant": 0,
+      "archetype": "short",
+      "width": 15,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 409,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_meadow_lush",
+      "path": "assets/grass/sprites/meadow/grass_meadow_lush.png",
+      "biome": "EmeraldMeadow",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 20,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 473,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_meadow_tall",
+      "path": "assets/grass/sprites/meadow/grass_meadow_tall.png",
+      "biome": "EmeraldMeadow",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 20,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 429,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_meadow_seed",
+      "path": "assets/grass/sprites/meadow/grass_meadow_seed.png",
+      "biome": "EmeraldMeadow",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 24,
+      "height": 35,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 53,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_meadow_clover",
+      "path": "assets/grass/sprites/meadow/grass_meadow_clover.png",
+      "biome": "EmeraldMeadow",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 27,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 153,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_meadow_wide",
+      "path": "assets/grass/sprites/meadow/grass_meadow_wide.png",
+      "biome": "EmeraldMeadow",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 26,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 434,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_autumn_short",
+      "path": "assets/grass/sprites/autumn/grass_autumn_short.png",
+      "biome": "AutumnWoodland",
+      "variant": 0,
+      "archetype": "short",
+      "width": 16,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 337,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_autumn_lush",
+      "path": "assets/grass/sprites/autumn/grass_autumn_lush.png",
+      "biome": "AutumnWoodland",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 19,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 90,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_autumn_tall",
+      "path": "assets/grass/sprites/autumn/grass_autumn_tall.png",
+      "biome": "AutumnWoodland",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 20,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 258,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_autumn_seed",
+      "path": "assets/grass/sprites/autumn/grass_autumn_seed.png",
+      "biome": "AutumnWoodland",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 23,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 183,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_autumn_clover",
+      "path": "assets/grass/sprites/autumn/grass_autumn_clover.png",
+      "biome": "AutumnWoodland",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 28,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 33,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_autumn_wide",
+      "path": "assets/grass/sprites/autumn/grass_autumn_wide.png",
+      "biome": "AutumnWoodland",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 29,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 254,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_taiga_short",
+      "path": "assets/grass/sprites/taiga/grass_taiga_short.png",
+      "biome": "BorealTaiga",
+      "variant": 0,
+      "archetype": "short",
+      "width": 16,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 355,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_taiga_lush",
+      "path": "assets/grass/sprites/taiga/grass_taiga_lush.png",
+      "biome": "BorealTaiga",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 19,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 111,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_taiga_tall",
+      "path": "assets/grass/sprites/taiga/grass_taiga_tall.png",
+      "biome": "BorealTaiga",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 19,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 324,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_taiga_seed",
+      "path": "assets/grass/sprites/taiga/grass_taiga_seed.png",
+      "biome": "BorealTaiga",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 24,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 105,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_taiga_clover",
+      "path": "assets/grass/sprites/taiga/grass_taiga_clover.png",
+      "biome": "BorealTaiga",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 28,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 211,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_taiga_wide",
+      "path": "assets/grass/sprites/taiga/grass_taiga_wide.png",
+      "biome": "BorealTaiga",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 27,
+      "height": 23,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 204,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_snowy_short",
+      "path": "assets/grass/sprites/snowy/grass_snowy_short.png",
+      "biome": "SnowyAlpine",
+      "variant": 0,
+      "archetype": "short",
+      "width": 15,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 8,
+      "atlas_x": 426,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_snowy_lush",
+      "path": "assets/grass/sprites/snowy/grass_snowy_lush.png",
+      "biome": "SnowyAlpine",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 19,
+      "height": 23,
+      "base_offset_y": 4,
+      "colors": 8,
+      "atlas_x": 233,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_snowy_tall",
+      "path": "assets/grass/sprites/snowy/grass_snowy_tall.png",
+      "biome": "SnowyAlpine",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 19,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 7,
+      "atlas_x": 345,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_snowy_seed",
+      "path": "assets/grass/sprites/snowy/grass_snowy_seed.png",
+      "biome": "SnowyAlpine",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 23,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 10,
+      "atlas_x": 208,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_snowy_clover",
+      "path": "assets/grass/sprites/snowy/grass_snowy_clover.png",
+      "biome": "SnowyAlpine",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 28,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 14,
+      "atlas_x": 63,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_snowy_wide",
+      "path": "assets/grass/sprites/snowy/grass_snowy_wide.png",
+      "biome": "SnowyAlpine",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 27,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 8,
+      "atlas_x": 376,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_marsh_short",
+      "path": "assets/grass/sprites/marsh/grass_marsh_short.png",
+      "biome": "GloamfenMarsh",
+      "variant": 0,
+      "archetype": "short",
+      "width": 17,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 299,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_marsh_lush",
+      "path": "assets/grass/sprites/marsh/grass_marsh_lush.png",
+      "biome": "GloamfenMarsh",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 19,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 132,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_marsh_tall",
+      "path": "assets/grass/sprites/marsh/grass_marsh_tall.png",
+      "biome": "GloamfenMarsh",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 20,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 280,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_marsh_seed",
+      "path": "assets/grass/sprites/marsh/grass_marsh_seed.png",
+      "biome": "GloamfenMarsh",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 23,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 233,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_marsh_clover",
+      "path": "assets/grass/sprites/marsh/grass_marsh_clover.png",
+      "biome": "GloamfenMarsh",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 29,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 2,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_marsh_wide",
+      "path": "assets/grass/sprites/marsh/grass_marsh_wide.png",
+      "biome": "GloamfenMarsh",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 28,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 316,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_savanna_short",
+      "path": "assets/grass/sprites/savanna/grass_savanna_short.png",
+      "biome": "SunlitSavanna",
+      "variant": 0,
+      "archetype": "short",
+      "width": 16,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 373,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_savanna_lush",
+      "path": "assets/grass/sprites/savanna/grass_savanna_lush.png",
+      "biome": "SunlitSavanna",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 20,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 2,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_savanna_tall",
+      "path": "assets/grass/sprites/savanna/grass_savanna_tall.png",
+      "biome": "SunlitSavanna",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 19,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 366,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_savanna_seed",
+      "path": "assets/grass/sprites/savanna/grass_savanna_seed.png",
+      "biome": "SunlitSavanna",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 24,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 131,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_savanna_clover",
+      "path": "assets/grass/sprites/savanna/grass_savanna_clover.png",
+      "biome": "SunlitSavanna",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 27,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 182,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_savanna_wide",
+      "path": "assets/grass/sprites/savanna/grass_savanna_wide.png",
+      "biome": "SunlitSavanna",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 28,
+      "height": 23,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 174,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_desert_short",
+      "path": "assets/grass/sprites/desert/grass_desert_short.png",
+      "biome": "SunbakedDesert",
+      "variant": 0,
+      "archetype": "short",
+      "width": 15,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 443,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_desert_lush",
+      "path": "assets/grass/sprites/desert/grass_desert_lush.png",
+      "biome": "SunbakedDesert",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 20,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 24,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_desert_tall",
+      "path": "assets/grass/sprites/desert/grass_desert_tall.png",
+      "biome": "SunbakedDesert",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 20,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 451,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_desert_seed",
+      "path": "assets/grass/sprites/desert/grass_desert_seed.png",
+      "biome": "SunbakedDesert",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 24,
+      "height": 35,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 79,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_desert_clover",
+      "path": "assets/grass/sprites/desert/grass_desert_clover.png",
+      "biome": "SunbakedDesert",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 27,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 241,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_desert_wide",
+      "path": "assets/grass/sprites/desert/grass_desert_wide.png",
+      "biome": "SunbakedDesert",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 29,
+      "height": 21,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 462,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_rainforest_short",
+      "path": "assets/grass/sprites/rainforest/grass_rainforest_short.png",
+      "biome": "Rainforest",
+      "variant": 0,
+      "archetype": "short",
+      "width": 15,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 460,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_rainforest_lush",
+      "path": "assets/grass/sprites/rainforest/grass_rainforest_lush.png",
+      "biome": "Rainforest",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 20,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 46,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_rainforest_tall",
+      "path": "assets/grass/sprites/rainforest/grass_rainforest_tall.png",
+      "biome": "Rainforest",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 20,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 302,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_rainforest_seed",
+      "path": "assets/grass/sprites/rainforest/grass_rainforest_seed.png",
+      "biome": "Rainforest",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 24,
+      "height": 36,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 2,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_rainforest_clover",
+      "path": "assets/grass/sprites/rainforest/grass_rainforest_clover.png",
+      "biome": "Rainforest",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 27,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 270,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_rainforest_wide",
+      "path": "assets/grass/sprites/rainforest/grass_rainforest_wide.png",
+      "biome": "Rainforest",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 29,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 285,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_highland_short",
+      "path": "assets/grass/sprites/highland/grass_highland_short.png",
+      "biome": "HighlandRock",
+      "variant": 0,
+      "archetype": "short",
+      "width": 17,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 318,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_highland_lush",
+      "path": "assets/grass/sprites/highland/grass_highland_lush.png",
+      "biome": "HighlandRock",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 20,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 68,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_highland_tall",
+      "path": "assets/grass/sprites/highland/grass_highland_tall.png",
+      "biome": "HighlandRock",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 19,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 387,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_highland_seed",
+      "path": "assets/grass/sprites/highland/grass_highland_seed.png",
+      "biome": "HighlandRock",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 24,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 157,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_highland_clover",
+      "path": "assets/grass/sprites/highland/grass_highland_clover.png",
+      "biome": "HighlandRock",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 28,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 93,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_highland_wide",
+      "path": "assets/grass/sprites/highland/grass_highland_wide.png",
+      "biome": "HighlandRock",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 27,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 405,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_coastal_short",
+      "path": "assets/grass/sprites/coastal/grass_coastal_short.png",
+      "biome": "Coastal",
+      "variant": 0,
+      "archetype": "short",
+      "width": 16,
+      "height": 18,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 391,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_coastal_lush",
+      "path": "assets/grass/sprites/coastal/grass_coastal_lush.png",
+      "biome": "Coastal",
+      "variant": 1,
+      "archetype": "lush",
+      "width": 19,
+      "height": 24,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 153,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_coastal_tall",
+      "path": "assets/grass/sprites/coastal/grass_coastal_tall.png",
+      "biome": "Coastal",
+      "variant": 2,
+      "archetype": "tall",
+      "width": 19,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 408,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_coastal_seed",
+      "path": "assets/grass/sprites/coastal/grass_coastal_seed.png",
+      "biome": "Coastal",
+      "variant": 3,
+      "archetype": "seed",
+      "width": 23,
+      "height": 36,
+      "base_offset_y": 4,
+      "colors": 9,
+      "atlas_x": 28,
+      "atlas_y": 2,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_coastal_clover",
+      "path": "assets/grass/sprites/coastal/grass_coastal_clover.png",
+      "biome": "Coastal",
+      "variant": 4,
+      "archetype": "clover",
+      "width": 28,
+      "height": 19,
+      "base_offset_y": 4,
+      "colors": 12,
+      "atlas_x": 123,
+      "atlas_y": 66,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    },
+    {
+      "id": "grass_coastal_wide",
+      "path": "assets/grass/sprites/coastal/grass_coastal_wide.png",
+      "biome": "Coastal",
+      "variant": 5,
+      "archetype": "wide",
+      "width": 28,
+      "height": 22,
+      "base_offset_y": 4,
+      "colors": 6,
+      "atlas_x": 346,
+      "atlas_y": 40,
+      "source": {
+        "kind": "project_owned_g1_pixel_engine",
+        "tools": [
+          "tools/grass_gen/build_library.py",
+          "tools/grass_gen/grass_engine.py",
+          "tools/grass_gen/grass_sprites.py",
+          "tools/grass_gen/grass_palettes.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+[package]
+name = "terrain_smooth"
+version = "0.1.0"
+edition = "2024"
+description = "Continuous heightfield terrain + height-projected pixel-art painter for a 3/4 top-down fantasy RPG (no cell grid)."
+publish = false
+
+[dependencies]
+water_beds = { path = "../water_beds" }

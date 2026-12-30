@@ -1,0 +1,13 @@
+[configuration]
+
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = "4.2"
+reloadable = true
+
+[libraries]
+
+; Dev and editor runs use the optimized release library (fast world tile bakes).
+; Build it with: bash godot/rust_core/build.sh release
+linux.debug.x86_64 = "res://bin/libgodot_core.release.so"
+linux.editor.x86_64 = "res://bin/libgodot_core.release.so"
+linux.release.x86_64 = "res://bin/libgodot_core.release.so"

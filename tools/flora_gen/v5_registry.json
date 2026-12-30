@@ -1,0 +1,1769 @@
+[
+ {
+  "id": "alpine_dead_rime",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "alpine_fir_mid",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_fir",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "alpine_fir_twin",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_fir",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "alpine_frost_birch",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "frost_birch",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "alpine_juniper_rime",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "juniper",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "alpine_krummholz_low",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "krummholz",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "alpine_scots_wind",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "alpine_pine",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "alpine_spruce_giant",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_spruce",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "alpine_spruce_medium",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_spruce",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "alpine_spruce_sapling",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_spruce",
+  "height_class": "sapling",
+  "tags": []
+ },
+ {
+  "id": "alpine_spruce_small",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_spruce",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "alpine_spruce_tall",
+  "category": "trees",
+  "biome": "SnowyAlpine",
+  "prop_kind": "SnowPine",
+  "species": "snow_spruce",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "autumn_aspen_twin",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "aspen",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "autumn_beech_crooked",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "beech",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "autumn_beech_tall",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "beech",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "autumn_birch_small",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "birch",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "autumn_birch_tall",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "birch",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "autumn_dead_snag",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "autumn_maple_giant",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "maple",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "autumn_maple_mid",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "maple",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "autumn_maple_sapling",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "maple",
+  "height_class": "sapling",
+  "tags": []
+ },
+ {
+  "id": "autumn_oak_mid",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "oak",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "autumn_oak_small",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "oak",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "autumn_oak_tall",
+  "category": "trees",
+  "biome": "AutumnWoodland",
+  "prop_kind": "AutumnOak",
+  "species": "oak",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "bush_alpine_snow_low",
+  "category": "bushes",
+  "biome": "SnowyAlpine",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_alpine_snow_tall",
+  "category": "bushes",
+  "biome": "SnowyAlpine",
+  "prop_kind": "Bush",
+  "species": "bush_tall",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_autumn_amber",
+  "category": "bushes",
+  "biome": "AutumnWoodland",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_autumn_crimson",
+  "category": "bushes",
+  "biome": "AutumnWoodland",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_autumn_gold",
+  "category": "bushes",
+  "biome": "AutumnWoodland",
+  "prop_kind": "Bush",
+  "species": "bush_tall",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_coastal_seagrape",
+  "category": "bushes",
+  "biome": "Coastal",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_desert_bloom",
+  "category": "bushes",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Bush",
+  "species": "bush_scrub",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_desert_sage",
+  "category": "bushes",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Bush",
+  "species": "bush_scrub",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_highland_heather",
+  "category": "bushes",
+  "biome": "HighlandRock",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_jungle_berry",
+  "category": "bushes",
+  "biome": "Rainforest",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_jungle_hibiscus",
+  "category": "bushes",
+  "biome": "Rainforest",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_jungle_jade",
+  "category": "bushes",
+  "biome": "Rainforest",
+  "prop_kind": "Bush",
+  "species": "bush_tall",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_marsh_bramble",
+  "category": "bushes",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_marsh_moss",
+  "category": "bushes",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_meadow_blossom",
+  "category": "bushes",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_meadow_blue_berry",
+  "category": "bushes",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_meadow_red_berry",
+  "category": "bushes",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_meadow_round",
+  "category": "bushes",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_meadow_wide",
+  "category": "bushes",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_savanna_olive",
+  "category": "bushes",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_savanna_scrub",
+  "category": "bushes",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Bush",
+  "species": "bush_scrub",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_taiga_heather",
+  "category": "bushes",
+  "biome": "BorealTaiga",
+  "prop_kind": "Bush",
+  "species": "bush_wide",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_taiga_larch",
+  "category": "bushes",
+  "biome": "BorealTaiga",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "bush_taiga_spruce",
+  "category": "bushes",
+  "biome": "BorealTaiga",
+  "prop_kind": "Bush",
+  "species": "bush_round",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_agave_desert",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "agave",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_agave_savanna",
+  "category": "succulents",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Cactus",
+  "species": "agave",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_barrel_bloom",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "barrel",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_barrel_plain",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "barrel",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_prickly_bloom",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "prickly",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_prickly_low",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "prickly",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_saguaro_mid",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "saguaro",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_saguaro_short",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "saguaro",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "cactus_saguaro_tall",
+  "category": "succulents",
+  "biome": "SunbakedDesert",
+  "prop_kind": "Cactus",
+  "species": "saguaro",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "coastal_cypress_wind_l",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "Pine",
+  "species": "monterey_cypress",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "coastal_cypress_wind_r",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "Pine",
+  "species": "monterey_cypress",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "coastal_driftwood_dead",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "DeadTree",
+  "species": "driftwood",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "coastal_palm_bent_l",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "JungleTree",
+  "species": "coconut_palm",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "coastal_palm_bent_r",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "JungleTree",
+  "species": "coconut_palm",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "coastal_palm_squat",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "JungleTree",
+  "species": "coconut_palm",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "coastal_palm_tall",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "JungleTree",
+  "species": "coconut_palm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "coastal_palm_twin",
+  "category": "trees",
+  "biome": "Coastal",
+  "prop_kind": "JungleTree",
+  "species": "coconut_palm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "desert_dead_small",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "desert_dead_snag",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "desert_fanpalm_low",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "fan_palm",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "desert_joshua_mid",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "joshua",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "desert_joshua_small",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "joshua",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "desert_joshua_tall",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "joshua",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "desert_palm_mid_l",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "date_palm",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "desert_palm_mid_r",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "date_palm",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "desert_palm_small",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "date_palm",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "desert_palm_tall",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "date_palm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "desert_palm_twin",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "date_palm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "desert_tamarisk_low",
+  "category": "trees",
+  "biome": "SunbakedDesert",
+  "prop_kind": "DeadTree",
+  "species": "tamarisk",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "fern_jungle_jade",
+  "category": "foliage",
+  "biome": "Rainforest",
+  "prop_kind": "GrassTuft",
+  "species": "fern",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "fern_jungle_wide",
+  "category": "foliage",
+  "biome": "Rainforest",
+  "prop_kind": "GrassTuft",
+  "species": "fern",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "fern_marsh",
+  "category": "foliage",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "GrassTuft",
+  "species": "fern",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "fern_meadow",
+  "category": "foliage",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "GrassTuft",
+  "species": "fern",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "fern_taiga",
+  "category": "foliage",
+  "biome": "BorealTaiga",
+  "prop_kind": "GrassTuft",
+  "species": "fern",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_alpine_edelweiss",
+  "category": "flowers",
+  "biome": "SnowyAlpine",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_autumn_aster",
+  "category": "flowers",
+  "biome": "AutumnWoodland",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_autumn_marigold",
+  "category": "flowers",
+  "biome": "AutumnWoodland",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_coastal_lily",
+  "category": "flowers",
+  "biome": "Coastal",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_desert_bloom",
+  "category": "flowers",
+  "biome": "SunbakedDesert",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_highland_heather",
+  "category": "flowers",
+  "biome": "HighlandRock",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_jungle_coral",
+  "category": "flowers",
+  "biome": "Rainforest",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_jungle_orchid",
+  "category": "flowers",
+  "biome": "Rainforest",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_marsh_iris",
+  "category": "flowers",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_marsh_lotus",
+  "category": "flowers",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_meadow_daisy",
+  "category": "flowers",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_meadow_gold",
+  "category": "flowers",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_meadow_lavender",
+  "category": "flowers",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_meadow_poppy",
+  "category": "flowers",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_savanna_sun",
+  "category": "flowers",
+  "biome": "SunlitSavanna",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "flower_taiga_bell",
+  "category": "flowers",
+  "biome": "BorealTaiga",
+  "prop_kind": "FlowerClump",
+  "species": "wildflower",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "glowcap_cyan_cluster",
+  "category": "fungi",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Glowcap",
+  "species": "glowcap_cyan",
+  "height_class": "ground",
+  "tags": [
+   "emissive"
+  ]
+ },
+ {
+  "id": "glowcap_cyan_pair",
+  "category": "fungi",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Glowcap",
+  "species": "glowcap_cyan",
+  "height_class": "ground",
+  "tags": [
+   "emissive"
+  ]
+ },
+ {
+  "id": "glowcap_cyan_single",
+  "category": "fungi",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Glowcap",
+  "species": "glowcap_cyan",
+  "height_class": "ground",
+  "tags": [
+   "emissive"
+  ]
+ },
+ {
+  "id": "glowcap_teal_cluster",
+  "category": "fungi",
+  "biome": "Rainforest",
+  "prop_kind": "Glowcap",
+  "species": "glowcap_teal",
+  "height_class": "ground",
+  "tags": [
+   "emissive"
+  ]
+ },
+ {
+  "id": "glowcap_teal_pair",
+  "category": "fungi",
+  "biome": "Rainforest",
+  "prop_kind": "Glowcap",
+  "species": "glowcap_teal",
+  "height_class": "ground",
+  "tags": [
+   "emissive"
+  ]
+ },
+ {
+  "id": "glowcap_teal_single",
+  "category": "fungi",
+  "biome": "Rainforest",
+  "prop_kind": "Glowcap",
+  "species": "glowcap_teal",
+  "height_class": "ground",
+  "tags": [
+   "emissive"
+  ]
+ },
+ {
+  "id": "grass_autumn_dry",
+  "category": "foliage",
+  "biome": "AutumnWoodland",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_coastal_sea",
+  "category": "foliage",
+  "biome": "Coastal",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_desert_dune",
+  "category": "foliage",
+  "biome": "SunbakedDesert",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_highland_tussock",
+  "category": "foliage",
+  "biome": "HighlandRock",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_meadow_short",
+  "category": "foliage",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_meadow_tall",
+  "category": "foliage",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_savanna_short",
+  "category": "foliage",
+  "biome": "SunlitSavanna",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_savanna_tall",
+  "category": "foliage",
+  "biome": "SunlitSavanna",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "grass_taiga_pine",
+  "category": "foliage",
+  "biome": "BorealTaiga",
+  "prop_kind": "GrassTuft",
+  "species": "grass",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "highland_birch_dwarf",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "stone_birch",
+  "height_class": "sapling",
+  "tags": []
+ },
+ {
+  "id": "highland_dead_lightning",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "highland_fir_mid",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "crag_fir",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "highland_fir_tall",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "crag_fir",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "highland_juniper_low_l",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "juniper",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "highland_juniper_low_r",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "juniper",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "highland_juniper_mid",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "juniper",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "highland_pine_mid",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "scots_pine",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "highland_pine_small",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "scots_pine",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "highland_pine_tall",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "scots_pine",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "highland_rowan_mid",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "rowan",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "highland_rowan_small",
+  "category": "trees",
+  "biome": "HighlandRock",
+  "prop_kind": "Pine",
+  "species": "rowan",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "jungle_banana_mid",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "banana",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "jungle_banana_small",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "banana",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "jungle_fig_giant",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "strangler_fig",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "jungle_fig_mid",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "strangler_fig",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "jungle_kapok_giant",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "kapok",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "jungle_kapok_medium",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "kapok",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "jungle_kapok_tall",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "kapok",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "jungle_mahogany_mid",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "mahogany",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "jungle_mahogany_tall",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "mahogany",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "jungle_palm_mid",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "tropical_palm",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "jungle_palm_tall",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "tropical_palm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "jungle_palm_twin",
+  "category": "trees",
+  "biome": "Rainforest",
+  "prop_kind": "JungleTree",
+  "species": "tropical_palm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "marsh_alder_crooked",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "alder",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "marsh_cypress_mid",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "cypress",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "marsh_cypress_small",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "cypress",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "marsh_cypress_tall",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "cypress",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "marsh_dead_giant",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "marsh_dead_small",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "marsh_dead_tall",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "marsh_mangrove_low",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "mangrove",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "marsh_mangrove_mid",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "mangrove",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "marsh_willow_giant",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "willow",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "marsh_willow_medium",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "willow",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "marsh_willow_small",
+  "category": "trees",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "DeadTree",
+  "species": "willow",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "meadow_birch_small",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "birch",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "meadow_birch_tall",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "birch",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "meadow_birch_twin",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "birch",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "meadow_blossom_cream",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "blossom",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "meadow_blossom_pink",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "blossom",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "meadow_elm_tall",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "elm",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "meadow_oak_giant",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "oak",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "meadow_oak_medium",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "oak",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "meadow_oak_sapling",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "oak",
+  "height_class": "sapling",
+  "tags": []
+ },
+ {
+  "id": "meadow_oak_small",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "oak",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "meadow_oak_tall",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "oak",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "meadow_oak_twin",
+  "category": "trees",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Oak",
+  "species": "oak",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "mushroom_amber_cluster",
+  "category": "fungi",
+  "biome": "BorealTaiga",
+  "prop_kind": "Glowcap",
+  "species": "mushroom_amber",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "mushroom_amber_pair",
+  "category": "fungi",
+  "biome": "AutumnWoodland",
+  "prop_kind": "Glowcap",
+  "species": "mushroom_amber",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "mushroom_red_cluster",
+  "category": "fungi",
+  "biome": "AutumnWoodland",
+  "prop_kind": "Glowcap",
+  "species": "mushroom_red",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "mushroom_red_pair",
+  "category": "fungi",
+  "biome": "EmeraldMeadow",
+  "prop_kind": "Glowcap",
+  "species": "mushroom_red",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "mushroom_violet_cluster",
+  "category": "fungi",
+  "biome": "Rainforest",
+  "prop_kind": "Glowcap",
+  "species": "mushroom_violet",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "mushroom_violet_pair",
+  "category": "fungi",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Glowcap",
+  "species": "mushroom_violet",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "reeds_coastal_gold",
+  "category": "foliage",
+  "biome": "Coastal",
+  "prop_kind": "Reeds",
+  "species": "cattail_reeds",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "reeds_jungle_tall",
+  "category": "foliage",
+  "biome": "Rainforest",
+  "prop_kind": "Reeds",
+  "species": "cattail_reeds",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "reeds_marsh_dense",
+  "category": "foliage",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Reeds",
+  "species": "cattail_reeds",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "reeds_marsh_twin",
+  "category": "foliage",
+  "biome": "GloamfenMarsh",
+  "prop_kind": "Reeds",
+  "species": "cattail_reeds",
+  "height_class": "ground",
+  "tags": []
+ },
+ {
+  "id": "savanna_acacia_giant",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "acacia",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "savanna_acacia_medium",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "acacia",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "savanna_acacia_sapling",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "acacia",
+  "height_class": "sapling",
+  "tags": []
+ },
+ {
+  "id": "savanna_acacia_small",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "acacia",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "savanna_acacia_tall",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "acacia",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "savanna_baobab_giant",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "baobab",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "savanna_baobab_mid",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "baobab",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "savanna_baobab_small",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "baobab",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "savanna_dead_bleached",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "savanna_fever_mid",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "fever_tree",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "savanna_marula_mid",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "marula",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "savanna_scrub_low",
+  "category": "trees",
+  "biome": "SunlitSavanna",
+  "prop_kind": "Acacia",
+  "species": "scrub",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "taiga_dead_snag",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "DeadTree",
+  "species": "dead",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "taiga_fir_giant",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "fir",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "taiga_fir_medium",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "fir",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "taiga_fir_twin",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "fir",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "taiga_larch_tall",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "larch",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "taiga_scots_mid",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "scots_pine",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "taiga_scots_tall",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "scots_pine",
+  "height_class": "tall",
+  "tags": []
+ },
+ {
+  "id": "taiga_spruce_giant",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "spruce",
+  "height_class": "giant",
+  "tags": []
+ },
+ {
+  "id": "taiga_spruce_medium",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "spruce",
+  "height_class": "medium",
+  "tags": []
+ },
+ {
+  "id": "taiga_spruce_sapling",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "spruce",
+  "height_class": "sapling",
+  "tags": []
+ },
+ {
+  "id": "taiga_spruce_small",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "spruce",
+  "height_class": "small",
+  "tags": []
+ },
+ {
+  "id": "taiga_spruce_tall",
+  "category": "trees",
+  "biome": "BorealTaiga",
+  "prop_kind": "Pine",
+  "species": "spruce",
+  "height_class": "tall",
+  "tags": []
+ }
+]

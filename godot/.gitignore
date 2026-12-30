@@ -1,0 +1,5 @@
+.godot/
+bin/*.so
+rust_core/target/
+tools/ref_dump/target/
+__pycache__/

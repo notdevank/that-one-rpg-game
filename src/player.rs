@@ -5,6 +5,8 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
 
+use crate::player_art;
+use crate::world_fx::PlayerShadowOccluder;
 use crate::water::{
     BEACH_SURGE_MAX_PX_PER_SEC, BEACH_WAVE_FREQ, BEACH_WAVE_SHOAL_POW, BEACH_WAVE_SPEED,
     COLOR_ABYSS, COLOR_DEEP, COLOR_FOAM, COLOR_MID, COLOR_SHALLOW, COLOR_SHOAL,
@@ -16,6 +18,9 @@ use crate::water::{
 
 const SPRITE_W: usize = 20;
 const SPRITE_H: usize = 28;
+/// Explorer cast-shadow silhouette fed to the world shadow mask (body height, footprint radius).
+const PLAYER_SHADOW_BODY_HEIGHT: f32 = 24.0;
+const PLAYER_SHADOW_FOOT_RADIUS: f32 = 7.0;
 
 const WALK_SPEED_PX: f32 = 68.0;
 const SPRINT_SPEED_PX: f32 = 104.0;
@@ -143,13 +148,60 @@ struct MovementTrail {
 #[derive(Component)]
 pub struct PlayerSprite;
 
+/// Grounded contact shadow that follows the explorer across the ground while the player
+/// sprite itself lifts with jumps. Pre-drawn in three sizes (`player_art::shadow_frame`).
+#[derive(Component)]
+pub struct PlayerShadowSprite;
+
+/// Contact-shadow image handles: 0 = grounded (18×6), 1 = mid-air (14×5), 2 = high air (10×4).
+#[derive(Resource)]
+struct PlayerShadowAssets {
+    frames: [Handle<Image>; 3],
+}
+
+/// Contact-shadow size step for the explorer's jump/lift height in virtual pixels.
+#[inline]
+pub fn player_shadow_level(jump_z: f32) -> usize {
+    if jump_z > 7.5 {
+        2
+    } else if jump_z > 2.5 {
+        1
+    } else {
+        0
+    }
+}
+
+/// A fully swimming explorer is mostly below the surface, where the water shader draws the
+/// swimmer's scanline reflection and broken foam ring instead of a hard ground contact shadow.
+#[inline]
+pub fn player_shadow_hidden(swimming: bool) -> bool {
+    swimming
+}
+
+/// Ground-anchored contact shadow position in the water canvas's local view coordinates
+/// (whole virtual pixels, one pixel below the feet so it hugs the ground line).
+#[inline]
+fn player_shadow_local(view_pos: Vec2) -> Vec2 {
+    Vec2::new(
+        view_pos.x.round() - VIEW_WIDTH as f32 * 0.5,
+        VIEW_HEIGHT as f32 * 0.5 - view_pos.y.round() - 1.0,
+    )
+}
+
 pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
+        app.init_resource::<PlayerShadowOccluder>();
         app.add_systems(PostStartup, spawn_player).add_systems(
             Update,
-            (move_and_splash_player, render_player_sprite, update_movement_trails).chain(),
+            (
+                move_and_splash_player,
+                render_player_sprite,
+                render_player_shadow,
+                update_movement_trails,
+            )
+                .chain(),
         );
     }
 }
@@ -215,6 +267,16 @@ fn spawn_player(
         &[255, 255, 255, 255],
         "player_trail_px_nearest",
     ));
+    // Grounded / mid-air / high-air contact shadows (shared soft shadow art, 18x6 / 14x5 / 10x4).
+    let shadow_frames = [0u8, 1, 2].map(|level| {
+        let art = player_art::shadow_frame(level);
+        images.add(make_nearest_image(
+            art.width,
+            art.height,
+            &art.pixels,
+            "player_shadow_nearest",
+        ))
+    });
 
     let start_pos = sim.scene_kind.player_start();
     let state = PlayerState {
@@ -242,9 +304,17 @@ fn spawn_player(
 
     let local_x = start_pos.x.round() - VIEW_WIDTH as f32 * 0.5;
     let local_y = VIEW_HEIGHT as f32 * 0.5 - start_pos.y.round() + (SPRITE_H as f32 * 0.5);
-
+    // Shadow sits at the explorer's feet (z 1.05): above fish/critters/water particles, below
+    // the movement trails (1.1), afterimages (1.25) and the player sprite (1.5).
+    let shadow_local = player_shadow_local(start_pos);
+    let shadow_handle = shadow_frames[0].clone();
     if let Ok(canvas_entity) = canvas_q.single() {
         commands.entity(canvas_entity).with_children(|parent| {
+            parent.spawn((
+                PlayerShadowSprite,
+                Sprite::from_image(shadow_handle.clone()),
+                Transform::from_xyz(shadow_local.x, shadow_local.y, 1.05),
+            ));
             parent.spawn((
                 PlayerSprite,
                 Sprite::from_image(image_handle),
@@ -252,6 +322,11 @@ fn spawn_player(
             ));
         });
     } else {
+        commands.spawn((
+            PlayerShadowSprite,
+            Sprite::from_image(shadow_handle),
+            Transform::from_xyz(shadow_local.x, shadow_local.y, 1.05),
+        ));
         commands.spawn((
             PlayerSprite,
             Sprite::from_image(image_handle),
@@ -262,6 +337,9 @@ fn spawn_player(
     commands.insert_resource(TrailAssets {
         px_tex,
         rng: 0x2A7F_9C31_5D8E_4B17,
+    });
+    commands.insert_resource(PlayerShadowAssets {
+        frames: shadow_frames,
     });
     commands.insert_resource(state);
 }
@@ -745,6 +823,48 @@ fn update_movement_trails(
     }
 }
 
+fn render_player_shadow(
+    player: Res<PlayerState>,
+    assets: Res<PlayerShadowAssets>,
+    mut occluder: ResMut<PlayerShadowOccluder>,
+    mut shadow_q: Query<(&mut Transform, &mut Sprite, &mut Visibility), With<PlayerShadowSprite>>,
+) {
+    let hidden = player_shadow_hidden(player.swimming);
+    // Feed the explorer's silhouette into the offscreen world shadow mask so the player casts
+    // the same sun/moon-driven soft dithered shadow as trees and rocks. While swimming the
+    // occluder is switched off and the water shader draws the swimmer reflection/ring instead.
+    if hidden {
+        occluder.height = 0.0;
+        occluder.radius = 0.0;
+    } else {
+        occluder.x = player.pos.x;
+        occluder.y = player.pos.y;
+        occluder.height = PLAYER_SHADOW_BODY_HEIGHT;
+        occluder.radius = PLAYER_SHADOW_FOOT_RADIUS;
+    }
+
+    let Ok((mut tf, mut sprite, mut vis)) = shadow_q.single_mut() else {
+        return;
+    };
+    // The contact sprite stays below the explorer as a close grounding shadow (and as the
+    // fallback when world FX is toggled off); it hides while swimming.
+    *vis = if hidden {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
+    };
+    // The contact shadow stays glued to the ground under the explorer and never lifts with
+    // the jump; it only steps down through the pre-drawn sizes as the jump height grows.
+    let local = player_shadow_local(player.pos);
+    tf.translation.x = local.x;
+    tf.translation.y = local.y;
+    let level = player_shadow_level(player.jump_z.max(0.0));
+    let handle = &assets.frames[level];
+    if sprite.image != *handle {
+        sprite.image = handle.clone();
+    }
+}
+
 fn render_player_sprite(
     time: Res<Time>,
     player: Res<PlayerState>,
@@ -1158,6 +1278,173 @@ fn draw_character_pixels(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn player_shadow_steps_with_jump_height_and_hides_while_swimming() {
+        assert_eq!(player_shadow_level(0.0), 0);
+        assert_eq!(player_shadow_level(2.5), 0);
+        assert_eq!(player_shadow_level(2.6), 1);
+        assert_eq!(player_shadow_level(7.5), 1);
+        assert_eq!(player_shadow_level(7.6), 2);
+        assert_eq!(player_shadow_level(30.0), 2);
+        assert!(!player_shadow_hidden(false));
+        assert!(player_shadow_hidden(true));
+
+        // Grounded shadow stays under the feet and snaps to whole virtual pixels, one pixel
+        // below the ground line (same anchor as the sprite's bottom edge).
+        let at = |x: f32, y: f32| player_shadow_local(Vec2::new(x, y));
+        assert_eq!(at(240.0, 236.0), Vec2::new(0.0, -102.0));
+        assert_eq!(at(240.4, 236.6), Vec2::new(0.0, -103.0));
+        assert_eq!(at(100.0, 100.0), Vec2::new(-140.0, 34.0));
+
+        // The three real shadow frames get smaller with height and carry soft alpha pixels.
+        let frames: Vec<_> = (0..3).map(|level| player_art::shadow_frame(level)).collect();
+        assert_eq!((frames[0].width, frames[0].height), (18, 6));
+        assert_eq!((frames[1].width, frames[1].height), (14, 5));
+        assert_eq!((frames[2].width, frames[2].height), (10, 4));
+        for frame in &frames {
+            assert!(
+                frame.pixels.chunks_exact(4).any(|px| px[3] > 0),
+                "shadow frame must contain visible pixels"
+            );
+            assert!(
+                frame.pixels.chunks_exact(4).all(|px| px[3] == 0 || (px[3] < 255 && px[0] < 40)),
+                "shadow frame must stay soft dark alpha-only art"
+            );
+        }
+    }
+
+    #[test]
+    fn headless_player_plugin_spawns_visible_shadow_and_follows_jump_and_swim() {
+        use crate::water::{
+            CharReflectionUniform, FishStartleQueue, SIM_HEIGHT, SIM_WIDTH, WaterParticleQueue,
+            WaterSceneKind, WaterSim,
+        };
+        use bevy::input::InputPlugin;
+        use bevy::time::TimeUpdateStrategy;
+        use std::time::Duration;
+
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default(), InputPlugin))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(16)))
+            .init_asset::<Image>()
+            .insert_resource(WaterSim::new_with_scene(
+                WaterSceneKind::Beach,
+                VIEW_WIDTH,
+                VIEW_HEIGHT,
+                SIM_WIDTH,
+                SIM_HEIGHT,
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+            ))
+            .init_resource::<CharReflectionUniform>()
+            .init_resource::<WaterParticleQueue>()
+            .init_resource::<FishStartleQueue>()
+            .add_plugins(PlayerPlugin);
+        app.world_mut().spawn((WaterCanvasSprite, Transform::default()));
+        app.update();
+
+        // The plugin must spawn the shadow as a real visible sprite under the canvas, anchored
+        // at the explorer's feet with the grounded 18x6 shadow art.
+        let start = WaterSceneKind::Beach.player_start();
+        {
+            let mut q = app.world_mut().query_filtered::<
+                (&Transform, &Sprite, &Visibility),
+                With<PlayerShadowSprite>,
+            >();
+            let (tf, sprite, vis) = q.single(app.world()).expect("player shadow entity spawned");
+            assert_eq!(*vis, Visibility::Inherited);
+            assert_eq!(tf.translation.x, start.x.round() - VIEW_WIDTH as f32 * 0.5);
+            assert_eq!(tf.translation.y, VIEW_HEIGHT as f32 * 0.5 - start.y.round() - 1.0);
+            assert_eq!(tf.translation.z, 1.05);
+            let img = app
+                .world()
+                .resource::<Assets<Image>>()
+                .get(&sprite.image)
+                .expect("shadow image asset");
+            assert_eq!((img.width(), img.height()), (18, 6));
+            let visible_px = img
+                .data
+                .as_ref()
+                .unwrap()
+                .chunks_exact(4)
+                .filter(|px| px[3] > 0)
+                .count();
+            assert!(visible_px > 20, "shadow image should have visible pixels, got {visible_px}");
+        }
+        // The explorer silhouette is published to the world shadow mask at the feet.
+        {
+            let occ = *app.world().resource::<PlayerShadowOccluder>();
+            assert_eq!((occ.x, occ.y), (start.x, start.y));
+            assert_eq!(occ.height, PLAYER_SHADOW_BODY_HEIGHT);
+            assert_eq!(occ.radius, PLAYER_SHADOW_FOOT_RADIUS);
+        }
+
+        // Moving + jumping: the shadow stays on the ground and steps down to the high-air frame.
+        let moved = Vec2::new(start.x + 20.0, start.y + 10.0);
+        {
+            let mut p = app.world_mut().resource_mut::<PlayerState>();
+            p.pos = moved;
+            p.jump_z = 10.0;
+            p.jump_vel = 0.0;
+        }
+        app.update();
+        {
+            let mut q = app.world_mut().query_filtered::<
+                (&Transform, &Sprite, &Visibility),
+                With<PlayerShadowSprite>,
+            >();
+            let (tf, sprite, vis) = q.single(app.world()).unwrap();
+            assert_eq!(*vis, Visibility::Inherited);
+            assert_eq!(tf.translation.x, moved.x.round() - VIEW_WIDTH as f32 * 0.5);
+            assert_eq!(tf.translation.y, VIEW_HEIGHT as f32 * 0.5 - moved.y.round() - 1.0);
+            let img = app.world().resource::<Assets<Image>>().get(&sprite.image).unwrap();
+            assert_eq!(
+                (img.width(), img.height()),
+                (10, 4),
+                "jump_z 10 should swap to the high-air 10x4 shadow"
+            );
+            let occ = *app.world().resource::<PlayerShadowOccluder>();
+            assert_eq!((occ.x, occ.y), (moved.x, moved.y));
+            assert!(occ.height > 0.5, "cast shadow stays on while jumping");
+        }
+
+        // Standing in deep water (swimming) hides the shadow; the shader draws the swimmer
+        // reflection and waterline ring instead.
+        let swim_pt = {
+            let sim = app.world().resource::<WaterSim>();
+            let mut found = None;
+            'outer: for y in (0..VIEW_HEIGHT).step_by(3) {
+                for x in (0..VIEW_WIDTH).step_by(3) {
+                    let idx = sim.vidx(x, y);
+                    if !sim.view_solid[idx] && sim.view_depth[idx] > 0.65 {
+                        found = Some(Vec2::new(x as f32 + 0.5, y as f32 + 0.5));
+                        break 'outer;
+                    }
+                }
+            }
+            found.expect("beach should have deep water")
+        };
+        {
+            let mut p = app.world_mut().resource_mut::<PlayerState>();
+            p.pos = swim_pt;
+            p.prev_pos = swim_pt;
+            p.jump_z = 0.0;
+            p.jump_vel = 0.0;
+        }
+        app.update();
+        {
+            let mut q = app
+                .world_mut()
+                .query_filtered::<&Visibility, With<PlayerShadowSprite>>();
+            assert_eq!(*q.single(app.world()).unwrap(), Visibility::Hidden);
+            let occ = *app.world().resource::<PlayerShadowOccluder>();
+            assert_eq!((occ.height, occ.radius), (0.0, 0.0), "swimming disables the cast shadow");
+        }
+    }
 
     #[test]
     fn water_posture_transitions_match_depth_bands() {

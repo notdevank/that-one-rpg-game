@@ -1,0 +1,782 @@
+{
+"alpine_dead_rime": [
+61,
+101
+],
+"alpine_fir_mid": [
+104,
+101
+],
+"alpine_fir_twin": [
+117,
+121
+],
+"alpine_frost_birch": [
+48,
+76
+],
+"alpine_juniper_rime": [
+73,
+68
+],
+"alpine_krummholz_low": [
+77,
+62
+],
+"alpine_scots_wind": [
+98,
+98
+],
+"alpine_spruce_giant": [
+118,
+143
+],
+"alpine_spruce_medium": [
+94,
+105
+],
+"alpine_spruce_sapling": [
+60,
+62
+],
+"alpine_spruce_small": [
+78,
+80
+],
+"alpine_spruce_tall": [
+102,
+126
+],
+"autumn_aspen_twin": [
+61,
+77
+],
+"autumn_beech_crooked": [
+90,
+77
+],
+"autumn_beech_tall": [
+101,
+100
+],
+"autumn_birch_small": [
+46,
+69
+],
+"autumn_birch_tall": [
+56,
+102
+],
+"autumn_dead_snag": [
+66,
+105
+],
+"autumn_maple_giant": [
+93,
+130
+],
+"autumn_maple_mid": [
+65,
+90
+],
+"autumn_maple_sapling": [
+44,
+60
+],
+"autumn_oak_mid": [
+89,
+93
+],
+"autumn_oak_small": [
+69,
+74
+],
+"autumn_oak_tall": [
+105,
+112
+],
+"bush_alpine_snow_low": [
+46,
+30
+],
+"bush_alpine_snow_tall": [
+38,
+42
+],
+"bush_autumn_amber": [
+37,
+33
+],
+"bush_autumn_crimson": [
+47,
+29
+],
+"bush_autumn_gold": [
+33,
+44
+],
+"bush_coastal_seagrape": [
+48,
+30
+],
+"bush_desert_bloom": [
+37,
+28
+],
+"bush_desert_sage": [
+35,
+29
+],
+"bush_highland_heather": [
+50,
+30
+],
+"bush_jungle_berry": [
+34,
+37
+],
+"bush_jungle_hibiscus": [
+50,
+31
+],
+"bush_jungle_jade": [
+34,
+44
+],
+"bush_marsh_bramble": [
+37,
+35
+],
+"bush_marsh_moss": [
+48,
+32
+],
+"bush_meadow_blossom": [
+38,
+33
+],
+"bush_meadow_blue_berry": [
+38,
+33
+],
+"bush_meadow_red_berry": [
+47,
+32
+],
+"bush_meadow_round": [
+35,
+33
+],
+"bush_meadow_wide": [
+51,
+31
+],
+"bush_savanna_olive": [
+49,
+32
+],
+"bush_savanna_scrub": [
+36,
+28
+],
+"bush_taiga_heather": [
+48,
+30
+],
+"bush_taiga_larch": [
+36,
+31
+],
+"bush_taiga_spruce": [
+39,
+33
+],
+"cactus_agave_desert": [
+37,
+35
+],
+"cactus_agave_savanna": [
+39,
+35
+],
+"cactus_barrel_bloom": [
+27,
+30
+],
+"cactus_barrel_plain": [
+25,
+27
+],
+"cactus_prickly_bloom": [
+32,
+38
+],
+"cactus_prickly_low": [
+33,
+36
+],
+"cactus_saguaro_mid": [
+37,
+54
+],
+"cactus_saguaro_short": [
+24,
+44
+],
+"cactus_saguaro_tall": [
+39,
+66
+],
+"coastal_cypress_wind_l": [
+101,
+89
+],
+"coastal_cypress_wind_r": [
+100,
+93
+],
+"coastal_driftwood_dead": [
+50,
+73
+],
+"coastal_palm_bent_l": [
+100,
+91
+],
+"coastal_palm_bent_r": [
+104,
+94
+],
+"coastal_palm_squat": [
+84,
+66
+],
+"coastal_palm_tall": [
+114,
+111
+],
+"coastal_palm_twin": [
+102,
+102
+],
+"desert_dead_small": [
+46,
+69
+],
+"desert_dead_snag": [
+64,
+98
+],
+"desert_fanpalm_low": [
+84,
+61
+],
+"desert_joshua_mid": [
+86,
+85
+],
+"desert_joshua_small": [
+52,
+63
+],
+"desert_joshua_tall": [
+100,
+102
+],
+"desert_palm_mid_l": [
+103,
+97
+],
+"desert_palm_mid_r": [
+103,
+99
+],
+"desert_palm_small": [
+89,
+76
+],
+"desert_palm_tall": [
+118,
+120
+],
+"desert_palm_twin": [
+104,
+106
+],
+"desert_tamarisk_low": [
+75,
+71
+],
+"fern_jungle_jade": [
+45,
+31
+],
+"fern_jungle_wide": [
+44,
+34
+],
+"fern_marsh": [
+42,
+32
+],
+"fern_meadow": [
+37,
+29
+],
+"fern_taiga": [
+37,
+29
+],
+"flower_alpine_edelweiss": [
+22,
+27
+],
+"flower_autumn_aster": [
+22,
+28
+],
+"flower_autumn_marigold": [
+21,
+27
+],
+"flower_coastal_lily": [
+18,
+27
+],
+"flower_desert_bloom": [
+25,
+26
+],
+"flower_highland_heather": [
+22,
+33
+],
+"flower_jungle_coral": [
+22,
+27
+],
+"flower_jungle_orchid": [
+19,
+33
+],
+"flower_marsh_iris": [
+22,
+33
+],
+"flower_marsh_lotus": [
+22,
+25
+],
+"flower_meadow_daisy": [
+21,
+28
+],
+"flower_meadow_gold": [
+20,
+26
+],
+"flower_meadow_lavender": [
+19,
+34
+],
+"flower_meadow_poppy": [
+22,
+28
+],
+"flower_savanna_sun": [
+23,
+28
+],
+"flower_taiga_bell": [
+23,
+30
+],
+"glowcap_cyan_cluster": [
+42,
+35
+],
+"glowcap_cyan_pair": [
+30,
+33
+],
+"glowcap_cyan_single": [
+21,
+28
+],
+"glowcap_teal_cluster": [
+43,
+35
+],
+"glowcap_teal_pair": [
+31,
+32
+],
+"glowcap_teal_single": [
+20,
+29
+],
+"grass_autumn_dry": [
+27,
+35
+],
+"grass_coastal_sea": [
+34,
+36
+],
+"grass_desert_dune": [
+25,
+34
+],
+"grass_highland_tussock": [
+27,
+28
+],
+"grass_meadow_short": [
+23,
+28
+],
+"grass_meadow_tall": [
+32,
+35
+],
+"grass_savanna_short": [
+25,
+27
+],
+"grass_savanna_tall": [
+34,
+38
+],
+"grass_taiga_pine": [
+25,
+26
+],
+"highland_birch_dwarf": [
+49,
+55
+],
+"highland_dead_lightning": [
+56,
+105
+],
+"highland_fir_mid": [
+98,
+94
+],
+"highland_fir_tall": [
+91,
+116
+],
+"highland_juniper_low_l": [
+79,
+71
+],
+"highland_juniper_low_r": [
+78,
+74
+],
+"highland_juniper_mid": [
+92,
+94
+],
+"highland_pine_mid": [
+92,
+98
+],
+"highland_pine_small": [
+69,
+72
+],
+"highland_pine_tall": [
+100,
+117
+],
+"highland_rowan_mid": [
+67,
+86
+],
+"highland_rowan_small": [
+54,
+70
+],
+"jungle_banana_mid": [
+67,
+73
+],
+"jungle_banana_small": [
+49,
+58
+],
+"jungle_fig_giant": [
+129,
+126
+],
+"jungle_fig_mid": [
+118,
+96
+],
+"jungle_kapok_giant": [
+120,
+136
+],
+"jungle_kapok_medium": [
+122,
+103
+],
+"jungle_kapok_tall": [
+120,
+121
+],
+"jungle_mahogany_mid": [
+67,
+90
+],
+"jungle_mahogany_tall": [
+83,
+116
+],
+"jungle_palm_mid": [
+102,
+91
+],
+"jungle_palm_tall": [
+117,
+118
+],
+"jungle_palm_twin": [
+107,
+106
+],
+"marsh_alder_crooked": [
+68,
+93
+],
+"marsh_cypress_mid": [
+61,
+106
+],
+"marsh_cypress_small": [
+45,
+78
+],
+"marsh_cypress_tall": [
+74,
+126
+],
+"marsh_dead_giant": [
+74,
+127
+],
+"marsh_dead_small": [
+48,
+74
+],
+"marsh_dead_tall": [
+65,
+108
+],
+"marsh_mangrove_low": [
+107,
+67
+],
+"marsh_mangrove_mid": [
+121,
+82
+],
+"marsh_willow_giant": [
+119,
+114
+],
+"marsh_willow_medium": [
+107,
+94
+],
+"marsh_willow_small": [
+92,
+77
+],
+"meadow_birch_small": [
+48,
+67
+],
+"meadow_birch_tall": [
+57,
+104
+],
+"meadow_birch_twin": [
+62,
+77
+],
+"meadow_blossom_cream": [
+71,
+86
+],
+"meadow_blossom_pink": [
+57,
+68
+],
+"meadow_elm_tall": [
+96,
+114
+],
+"meadow_oak_giant": [
+120,
+135
+],
+"meadow_oak_medium": [
+85,
+91
+],
+"meadow_oak_sapling": [
+56,
+59
+],
+"meadow_oak_small": [
+68,
+74
+],
+"meadow_oak_tall": [
+104,
+114
+],
+"meadow_oak_twin": [
+106,
+102
+],
+"mushroom_amber_cluster": [
+40,
+29
+],
+"mushroom_amber_pair": [
+30,
+26
+],
+"mushroom_red_cluster": [
+42,
+29
+],
+"mushroom_red_pair": [
+30,
+27
+],
+"mushroom_violet_cluster": [
+39,
+30
+],
+"mushroom_violet_pair": [
+31,
+27
+],
+"reeds_coastal_gold": [
+33,
+44
+],
+"reeds_jungle_tall": [
+34,
+51
+],
+"reeds_marsh_dense": [
+38,
+51
+],
+"reeds_marsh_twin": [
+31,
+43
+],
+"savanna_acacia_giant": [
+122,
+93
+],
+"savanna_acacia_medium": [
+98,
+67
+],
+"savanna_acacia_sapling": [
+65,
+58
+],
+"savanna_acacia_small": [
+87,
+55
+],
+"savanna_acacia_tall": [
+120,
+83
+],
+"savanna_baobab_giant": [
+121,
+114
+],
+"savanna_baobab_mid": [
+93,
+93
+],
+"savanna_baobab_small": [
+77,
+74
+],
+"savanna_dead_bleached": [
+56,
+101
+],
+"savanna_fever_mid": [
+89,
+79
+],
+"savanna_marula_mid": [
+104,
+77
+],
+"savanna_scrub_low": [
+47,
+58
+],
+"taiga_dead_snag": [
+55,
+106
+],
+"taiga_fir_giant": [
+122,
+131
+],
+"taiga_fir_medium": [
+99,
+98
+],
+"taiga_fir_twin": [
+118,
+121
+],
+"taiga_larch_tall": [
+62,
+120
+],
+"taiga_scots_mid": [
+87,
+92
+],
+"taiga_scots_tall": [
+99,
+119
+],
+"taiga_spruce_giant": [
+109,
+143
+],
+"taiga_spruce_medium": [
+90,
+101
+],
+"taiga_spruce_sapling": [
+53,
+59
+],
+"taiga_spruce_small": [
+77,
+78
+],
+"taiga_spruce_tall": [
+104,
+127
+]
+}

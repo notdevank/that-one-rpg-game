@@ -1,0 +1,5534 @@
+{
+  "schema_version": 9,
+  "generated_by": "tools/flora_gen/build_library_v9.py",
+  "artcraft_tools": [
+    "v6_engine.py",
+    "v6_leaves.py",
+    "v6_trees.py",
+    "grass_palettes.py",
+    "v9_leaves.py",
+    "v9_trees.py",
+    "v6_flora.py (retained 79 flora)"
+  ],
+  "atlas": {
+    "path": "assets/flora/flora_atlas.png",
+    "width": 4064,
+    "height": 944
+  },
+  "counts": {
+    "total": 195,
+    "trees": 116,
+    "flora_and_bushes": 79
+  },
+  "assets": [
+    {
+      "id": "alpine_dead_rime",
+      "path": "assets/flora/trees/snowyalpine/alpine_dead_rime.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 117,
+      "height": 197,
+      "base_offset_y": 7,
+      "colors": 18,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 960,
+      "atlas_y": 261
+    },
+    {
+      "id": "alpine_fir_mid",
+      "path": "assets/flora/trees/snowyalpine/alpine_fir_mid.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_fir",
+      "height_class": "medium",
+      "tags": [],
+      "width": 136,
+      "height": 145,
+      "base_offset_y": 6,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 354,
+      "atlas_y": 642
+    },
+    {
+      "id": "alpine_fir_twin",
+      "path": "assets/flora/trees/snowyalpine/alpine_fir_twin.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_fir",
+      "height_class": "tall",
+      "tags": [],
+      "width": 161,
+      "height": 165,
+      "base_offset_y": 7,
+      "colors": 28,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2381,
+      "atlas_y": 467
+    },
+    {
+      "id": "alpine_frost_birch",
+      "path": "assets/flora/trees/snowyalpine/alpine_frost_birch.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "frost_birch",
+      "height_class": "medium",
+      "tags": [],
+      "width": 143,
+      "height": 172,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 299,
+      "atlas_y": 467
+    },
+    {
+      "id": "alpine_juniper_rime",
+      "path": "assets/flora/trees/snowyalpine/alpine_juniper_rime.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "juniper",
+      "height_class": "small",
+      "tags": [],
+      "width": 174,
+      "height": 117,
+      "base_offset_y": 9,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 356,
+      "atlas_y": 791
+    },
+    {
+      "id": "alpine_krummholz_low",
+      "path": "assets/flora/trees/snowyalpine/alpine_krummholz_low.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "krummholz",
+      "height_class": "small",
+      "tags": [],
+      "width": 202,
+      "height": 120,
+      "base_offset_y": 10,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3782,
+      "atlas_y": 642
+    },
+    {
+      "id": "alpine_scots_wind",
+      "path": "assets/flora/trees/snowyalpine/alpine_scots_wind.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "alpine_pine",
+      "height_class": "medium",
+      "tags": [],
+      "width": 163,
+      "height": 170,
+      "base_offset_y": 6,
+      "colors": 28,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1087,
+      "atlas_y": 467
+    },
+    {
+      "id": "alpine_spruce_giant",
+      "path": "assets/flora/trees/snowyalpine/alpine_spruce_giant.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_spruce",
+      "height_class": "giant",
+      "tags": [],
+      "width": 170,
+      "height": 212,
+      "base_offset_y": 8,
+      "colors": 28,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2423,
+      "atlas_y": 2
+    },
+    {
+      "id": "alpine_spruce_medium",
+      "path": "assets/flora/trees/snowyalpine/alpine_spruce_medium.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_spruce",
+      "height_class": "medium",
+      "tags": [],
+      "width": 119,
+      "height": 141,
+      "base_offset_y": 6,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1455,
+      "atlas_y": 642
+    },
+    {
+      "id": "alpine_spruce_sapling",
+      "path": "assets/flora/trees/snowyalpine/alpine_spruce_sapling.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_spruce",
+      "height_class": "sapling",
+      "tags": [],
+      "width": 65,
+      "height": 67,
+      "base_offset_y": 4,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1617,
+      "atlas_y": 791
+    },
+    {
+      "id": "alpine_spruce_small",
+      "path": "assets/flora/trees/snowyalpine/alpine_spruce_small.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_spruce",
+      "height_class": "small",
+      "tags": [],
+      "width": 98,
+      "height": 111,
+      "base_offset_y": 5,
+      "colors": 28,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 895,
+      "atlas_y": 791
+    },
+    {
+      "id": "alpine_spruce_tall",
+      "path": "assets/flora/trees/snowyalpine/alpine_spruce_tall.png",
+      "category": "trees",
+      "biome": "SnowyAlpine",
+      "prop_kind": "SnowPine",
+      "species": "snow_spruce",
+      "height_class": "tall",
+      "tags": [],
+      "width": 136,
+      "height": 173,
+      "base_offset_y": 7,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3894,
+      "atlas_y": 261
+    },
+    {
+      "id": "autumn_aspen_twin",
+      "path": "assets/flora/trees/autumnwoodland/autumn_aspen_twin.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "aspen",
+      "height_class": "medium",
+      "tags": [],
+      "width": 170,
+      "height": 169,
+      "base_offset_y": 7,
+      "colors": 30,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1252,
+      "atlas_y": 467
+    },
+    {
+      "id": "autumn_beech_crooked",
+      "path": "assets/flora/trees/autumnwoodland/autumn_beech_crooked.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "beech",
+      "height_class": "medium",
+      "tags": [],
+      "width": 178,
+      "height": 185,
+      "base_offset_y": 7,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2071,
+      "atlas_y": 261
+    },
+    {
+      "id": "autumn_beech_tall",
+      "path": "assets/flora/trees/autumnwoodland/autumn_beech_tall.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "beech",
+      "height_class": "tall",
+      "tags": [],
+      "width": 187,
+      "height": 219,
+      "base_offset_y": 8,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1887,
+      "atlas_y": 2
+    },
+    {
+      "id": "autumn_birch_small",
+      "path": "assets/flora/trees/autumnwoodland/autumn_birch_small.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "birch",
+      "height_class": "small",
+      "tags": [],
+      "width": 124,
+      "height": 136,
+      "base_offset_y": 6,
+      "colors": 24,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2081,
+      "atlas_y": 642
+    },
+    {
+      "id": "autumn_birch_tall",
+      "path": "assets/flora/trees/autumnwoodland/autumn_birch_tall.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "birch",
+      "height_class": "tall",
+      "tags": [],
+      "width": 157,
+      "height": 223,
+      "base_offset_y": 7,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1493,
+      "atlas_y": 2
+    },
+    {
+      "id": "autumn_dead_snag",
+      "path": "assets/flora/trees/autumnwoodland/autumn_dead_snag.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 110,
+      "height": 200,
+      "base_offset_y": 7,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 848,
+      "atlas_y": 261
+    },
+    {
+      "id": "autumn_maple_giant",
+      "path": "assets/flora/trees/autumnwoodland/autumn_maple_giant.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "maple",
+      "height_class": "giant",
+      "tags": [],
+      "width": 207,
+      "height": 240,
+      "base_offset_y": 8,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1077,
+      "atlas_y": 2
+    },
+    {
+      "id": "autumn_maple_mid",
+      "path": "assets/flora/trees/autumnwoodland/autumn_maple_mid.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "maple",
+      "height_class": "medium",
+      "tags": [],
+      "width": 148,
+      "height": 174,
+      "base_offset_y": 6,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3564,
+      "atlas_y": 261
+    },
+    {
+      "id": "autumn_maple_sapling",
+      "path": "assets/flora/trees/autumnwoodland/autumn_maple_sapling.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "maple",
+      "height_class": "sapling",
+      "tags": [],
+      "width": 67,
+      "height": 89,
+      "base_offset_y": 5,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1471,
+      "atlas_y": 791
+    },
+    {
+      "id": "autumn_oak_mid",
+      "path": "assets/flora/trees/autumnwoodland/autumn_oak_mid.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "oak",
+      "height_class": "medium",
+      "tags": [],
+      "width": 155,
+      "height": 169,
+      "base_offset_y": 7,
+      "colors": 24,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1424,
+      "atlas_y": 467
+    },
+    {
+      "id": "autumn_oak_small",
+      "path": "assets/flora/trees/autumnwoodland/autumn_oak_small.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "oak",
+      "height_class": "small",
+      "tags": [],
+      "width": 121,
+      "height": 129,
+      "base_offset_y": 5,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3006,
+      "atlas_y": 642
+    },
+    {
+      "id": "autumn_oak_tall",
+      "path": "assets/flora/trees/autumnwoodland/autumn_oak_tall.png",
+      "category": "trees",
+      "biome": "AutumnWoodland",
+      "prop_kind": "AutumnOak",
+      "species": "oak",
+      "height_class": "tall",
+      "tags": [],
+      "width": 183,
+      "height": 201,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 549,
+      "atlas_y": 261
+    },
+    {
+      "id": "bush_alpine_snow_low",
+      "path": "assets/flora/bushes/bush_alpine_snow_low.png",
+      "category": "bushes",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 49,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 13,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3374,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_alpine_snow_tall",
+      "path": "assets/flora/bushes/bush_alpine_snow_tall.png",
+      "category": "bushes",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 33,
+      "height": 42,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2007,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_autumn_amber",
+      "path": "assets/flora/bushes/bush_autumn_amber.png",
+      "category": "bushes",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 32,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2455,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_autumn_crimson",
+      "path": "assets/flora/bushes/bush_autumn_crimson.png",
+      "category": "bushes",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 46,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3425,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_autumn_gold",
+      "path": "assets/flora/bushes/bush_autumn_gold.png",
+      "category": "bushes",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 35,
+      "height": 44,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1840,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_coastal_seagrape",
+      "path": "assets/flora/bushes/bush_coastal_seagrape.png",
+      "category": "bushes",
+      "biome": "Coastal",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 50,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3473,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_desert_bloom",
+      "path": "assets/flora/bushes/bush_desert_bloom.png",
+      "category": "bushes",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 36,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 12,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3525,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_desert_sage",
+      "path": "assets/flora/bushes/bush_desert_sage.png",
+      "category": "bushes",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3563,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_highland_heather",
+      "path": "assets/flora/bushes/bush_highland_heather.png",
+      "category": "bushes",
+      "biome": "HighlandRock",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 49,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 12,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3599,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_jungle_berry",
+      "path": "assets/flora/bushes/bush_jungle_berry.png",
+      "category": "bushes",
+      "biome": "Rainforest",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 10,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2489,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_jungle_hibiscus",
+      "path": "assets/flora/bushes/bush_jungle_hibiscus.png",
+      "category": "bushes",
+      "biome": "Rainforest",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 48,
+      "height": 32,
+      "base_offset_y": 4,
+      "colors": 12,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2834,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_jungle_jade",
+      "path": "assets/flora/bushes/bush_jungle_jade.png",
+      "category": "bushes",
+      "biome": "Rainforest",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 43,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1938,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_marsh_bramble",
+      "path": "assets/flora/bushes/bush_marsh_bramble.png",
+      "category": "bushes",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 36,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2525,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_marsh_moss",
+      "path": "assets/flora/bushes/bush_marsh_moss.png",
+      "category": "bushes",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 47,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3133,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_meadow_blossom",
+      "path": "assets/flora/bushes/bush_meadow_blossom.png",
+      "category": "bushes",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 35,
+      "height": 33,
+      "base_offset_y": 4,
+      "colors": 12,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2657,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_meadow_blue_berry",
+      "path": "assets/flora/bushes/bush_meadow_blue_berry.png",
+      "category": "bushes",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 38,
+      "height": 36,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2112,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_meadow_red_berry",
+      "path": "assets/flora/bushes/bush_meadow_red_berry.png",
+      "category": "bushes",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 48,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3182,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_meadow_round",
+      "path": "assets/flora/bushes/bush_meadow_round.png",
+      "category": "bushes",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 37,
+      "height": 33,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2694,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_meadow_wide",
+      "path": "assets/flora/bushes/bush_meadow_wide.png",
+      "category": "bushes",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 49,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2999,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_savanna_olive",
+      "path": "assets/flora/bushes/bush_savanna_olive.png",
+      "category": "bushes",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 45,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3232,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_savanna_scrub",
+      "path": "assets/flora/bushes/bush_savanna_scrub.png",
+      "category": "bushes",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 36,
+      "height": 27,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2,
+      "atlas_y": 912
+    },
+    {
+      "id": "bush_taiga_heather",
+      "path": "assets/flora/bushes/bush_taiga_heather.png",
+      "category": "bushes",
+      "biome": "BorealTaiga",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 51,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3650,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_taiga_larch",
+      "path": "assets/flora/bushes/bush_taiga_larch.png",
+      "category": "bushes",
+      "biome": "BorealTaiga",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3050,
+      "atlas_y": 791
+    },
+    {
+      "id": "bush_taiga_spruce",
+      "path": "assets/flora/bushes/bush_taiga_spruce.png",
+      "category": "bushes",
+      "biome": "BorealTaiga",
+      "prop_kind": "Bush",
+      "height_class": "ground",
+      "tags": [],
+      "width": 36,
+      "height": 32,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2884,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_agave_desert",
+      "path": "assets/flora/succulents/cactus_agave_desert.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 37,
+      "height": 35,
+      "base_offset_y": 5,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2223,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_agave_savanna",
+      "path": "assets/flora/succulents/cactus_agave_savanna.png",
+      "category": "succulents",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 39,
+      "height": 35,
+      "base_offset_y": 5,
+      "colors": 8,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2262,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_barrel_bloom",
+      "path": "assets/flora/succulents/cactus_barrel_bloom.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 27,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 12,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3279,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_barrel_plain",
+      "path": "assets/flora/succulents/cactus_barrel_plain.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 25,
+      "height": 27,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 40,
+      "atlas_y": 912
+    },
+    {
+      "id": "cactus_prickly_bloom",
+      "path": "assets/flora/succulents/cactus_prickly_bloom.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 32,
+      "height": 38,
+      "base_offset_y": 4,
+      "colors": 13,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2042,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_prickly_low",
+      "path": "assets/flora/succulents/cactus_prickly_low.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 33,
+      "height": 36,
+      "base_offset_y": 4,
+      "colors": 7,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2152,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_saguaro_mid",
+      "path": "assets/flora/succulents/cactus_saguaro_mid.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 37,
+      "height": 54,
+      "base_offset_y": 4,
+      "colors": 7,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1725,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_saguaro_short",
+      "path": "assets/flora/succulents/cactus_saguaro_short.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 24,
+      "height": 44,
+      "base_offset_y": 4,
+      "colors": 7,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1877,
+      "atlas_y": 791
+    },
+    {
+      "id": "cactus_saguaro_tall",
+      "path": "assets/flora/succulents/cactus_saguaro_tall.png",
+      "category": "succulents",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Cactus",
+      "height_class": "ground",
+      "tags": [],
+      "width": 39,
+      "height": 66,
+      "base_offset_y": 5,
+      "colors": 7,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1684,
+      "atlas_y": 791
+    },
+    {
+      "id": "coastal_cypress_wind_l",
+      "path": "assets/flora/trees/coastal/coastal_cypress_wind_l.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "Pine",
+      "species": "monterey_cypress",
+      "height_class": "medium",
+      "tags": [],
+      "width": 212,
+      "height": 145,
+      "base_offset_y": 10,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 492,
+      "atlas_y": 642
+    },
+    {
+      "id": "coastal_cypress_wind_r",
+      "path": "assets/flora/trees/coastal/coastal_cypress_wind_r.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "Pine",
+      "species": "monterey_cypress",
+      "height_class": "medium",
+      "tags": [],
+      "width": 216,
+      "height": 147,
+      "base_offset_y": 10,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2,
+      "atlas_y": 642
+    },
+    {
+      "id": "coastal_driftwood_dead",
+      "path": "assets/flora/trees/coastal/coastal_driftwood_dead.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "DeadTree",
+      "species": "driftwood",
+      "height_class": "small",
+      "tags": [],
+      "width": 84,
+      "height": 27,
+      "base_offset_y": 6,
+      "colors": 13,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 67,
+      "atlas_y": 912
+    },
+    {
+      "id": "coastal_palm_bent_l",
+      "path": "assets/flora/trees/coastal/coastal_palm_bent_l.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "JungleTree",
+      "species": "coconut_palm",
+      "height_class": "medium",
+      "tags": [],
+      "width": 149,
+      "height": 163,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3062,
+      "atlas_y": 467
+    },
+    {
+      "id": "coastal_palm_bent_r",
+      "path": "assets/flora/trees/coastal/coastal_palm_bent_r.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "JungleTree",
+      "species": "coconut_palm",
+      "height_class": "medium",
+      "tags": [],
+      "width": 157,
+      "height": 164,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2903,
+      "atlas_y": 467
+    },
+    {
+      "id": "coastal_palm_squat",
+      "path": "assets/flora/trees/coastal/coastal_palm_squat.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "JungleTree",
+      "species": "coconut_palm",
+      "height_class": "small",
+      "tags": [],
+      "width": 144,
+      "height": 121,
+      "base_offset_y": 6,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3636,
+      "atlas_y": 642
+    },
+    {
+      "id": "coastal_palm_tall",
+      "path": "assets/flora/trees/coastal/coastal_palm_tall.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "JungleTree",
+      "species": "coconut_palm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 167,
+      "height": 203,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 173,
+      "atlas_y": 261
+    },
+    {
+      "id": "coastal_palm_twin",
+      "path": "assets/flora/trees/coastal/coastal_palm_twin.png",
+      "category": "trees",
+      "biome": "Coastal",
+      "prop_kind": "JungleTree",
+      "species": "coconut_palm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 200,
+      "height": 179,
+      "base_offset_y": 8,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2411,
+      "atlas_y": 261
+    },
+    {
+      "id": "desert_dead_small",
+      "path": "assets/flora/trees/sunbakeddesert/desert_dead_small.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "small",
+      "tags": [],
+      "width": 88,
+      "height": 123,
+      "base_offset_y": 5,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3400,
+      "atlas_y": 642
+    },
+    {
+      "id": "desert_dead_snag",
+      "path": "assets/flora/trees/sunbakeddesert/desert_dead_snag.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 110,
+      "height": 202,
+      "base_offset_y": 7,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 437,
+      "atlas_y": 261
+    },
+    {
+      "id": "desert_fanpalm_low",
+      "path": "assets/flora/trees/sunbakeddesert/desert_fanpalm_low.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "fan_palm",
+      "height_class": "small",
+      "tags": [],
+      "width": 140,
+      "height": 132,
+      "base_offset_y": 7,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2612,
+      "atlas_y": 642
+    },
+    {
+      "id": "desert_joshua_mid",
+      "path": "assets/flora/trees/sunbakeddesert/desert_joshua_mid.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "joshua",
+      "height_class": "medium",
+      "tags": [],
+      "width": 105,
+      "height": 140,
+      "base_offset_y": 6,
+      "colors": 22,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1704,
+      "atlas_y": 642
+    },
+    {
+      "id": "desert_joshua_small",
+      "path": "assets/flora/trees/sunbakeddesert/desert_joshua_small.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "joshua",
+      "height_class": "small",
+      "tags": [],
+      "width": 74,
+      "height": 111,
+      "base_offset_y": 6,
+      "colors": 21,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 995,
+      "atlas_y": 791
+    },
+    {
+      "id": "desert_joshua_tall",
+      "path": "assets/flora/trees/sunbakeddesert/desert_joshua_tall.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "joshua",
+      "height_class": "tall",
+      "tags": [],
+      "width": 122,
+      "height": 158,
+      "base_offset_y": 7,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3540,
+      "atlas_y": 467
+    },
+    {
+      "id": "desert_palm_mid_l",
+      "path": "assets/flora/trees/sunbakeddesert/desert_palm_mid_l.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "date_palm",
+      "height_class": "medium",
+      "tags": [],
+      "width": 145,
+      "height": 158,
+      "base_offset_y": 6,
+      "colors": 22,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3664,
+      "atlas_y": 467
+    },
+    {
+      "id": "desert_palm_mid_r",
+      "path": "assets/flora/trees/sunbakeddesert/desert_palm_mid_r.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "date_palm",
+      "height_class": "medium",
+      "tags": [],
+      "width": 148,
+      "height": 168,
+      "base_offset_y": 6,
+      "colors": 22,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1581,
+      "atlas_y": 467
+    },
+    {
+      "id": "desert_palm_small",
+      "path": "assets/flora/trees/sunbakeddesert/desert_palm_small.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "date_palm",
+      "height_class": "small",
+      "tags": [],
+      "width": 119,
+      "height": 128,
+      "base_offset_y": 5,
+      "colors": 22,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3129,
+      "atlas_y": 642
+    },
+    {
+      "id": "desert_palm_tall",
+      "path": "assets/flora/trees/sunbakeddesert/desert_palm_tall.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "date_palm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 164,
+      "height": 204,
+      "base_offset_y": 7,
+      "colors": 22,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3882,
+      "atlas_y": 2
+    },
+    {
+      "id": "desert_palm_twin",
+      "path": "assets/flora/trees/sunbakeddesert/desert_palm_twin.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "date_palm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 193,
+      "height": 173,
+      "base_offset_y": 7,
+      "colors": 22,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2,
+      "atlas_y": 467
+    },
+    {
+      "id": "desert_tamarisk_low",
+      "path": "assets/flora/trees/sunbakeddesert/desert_tamarisk_low.png",
+      "category": "trees",
+      "biome": "SunbakedDesert",
+      "prop_kind": "DeadTree",
+      "species": "tamarisk",
+      "height_class": "small",
+      "tags": [],
+      "width": 180,
+      "height": 119,
+      "base_offset_y": 9,
+      "colors": 18,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2,
+      "atlas_y": 791
+    },
+    {
+      "id": "fern_jungle_jade",
+      "path": "assets/flora/foliage/fern_jungle_jade.png",
+      "category": "foliage",
+      "biome": "Rainforest",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 45,
+      "height": 31,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3086,
+      "atlas_y": 791
+    },
+    {
+      "id": "fern_jungle_wide",
+      "path": "assets/flora/foliage/fern_jungle_wide.png",
+      "category": "foliage",
+      "biome": "Rainforest",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 44,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2563,
+      "atlas_y": 791
+    },
+    {
+      "id": "fern_marsh",
+      "path": "assets/flora/foliage/fern_marsh.png",
+      "category": "foliage",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 42,
+      "height": 32,
+      "base_offset_y": 5,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2922,
+      "atlas_y": 791
+    },
+    {
+      "id": "fern_meadow",
+      "path": "assets/flora/foliage/fern_meadow.png",
+      "category": "foliage",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 37,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3703,
+      "atlas_y": 791
+    },
+    {
+      "id": "fern_taiga",
+      "path": "assets/flora/foliage/fern_taiga.png",
+      "category": "foliage",
+      "biome": "BorealTaiga",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 37,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3742,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_alpine_edelweiss",
+      "path": "assets/flora/flowers/flower_alpine_edelweiss.png",
+      "category": "flowers",
+      "biome": "SnowyAlpine",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 27,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 153,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_autumn_aster",
+      "path": "assets/flora/flowers/flower_autumn_aster.png",
+      "category": "flowers",
+      "biome": "AutumnWoodland",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 28,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3889,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_autumn_marigold",
+      "path": "assets/flora/flowers/flower_autumn_marigold.png",
+      "category": "flowers",
+      "biome": "AutumnWoodland",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 21,
+      "height": 27,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 177,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_coastal_lily",
+      "path": "assets/flora/flowers/flower_coastal_lily.png",
+      "category": "flowers",
+      "biome": "Coastal",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 18,
+      "height": 27,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 200,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_desert_bloom",
+      "path": "assets/flora/flowers/flower_desert_bloom.png",
+      "category": "flowers",
+      "biome": "SunbakedDesert",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 25,
+      "height": 26,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 336,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_highland_heather",
+      "path": "assets/flora/flowers/flower_highland_heather.png",
+      "category": "flowers",
+      "biome": "HighlandRock",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 33,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2733,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_jungle_coral",
+      "path": "assets/flora/flowers/flower_jungle_coral.png",
+      "category": "flowers",
+      "biome": "Rainforest",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 27,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 220,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_jungle_orchid",
+      "path": "assets/flora/flowers/flower_jungle_orchid.png",
+      "category": "flowers",
+      "biome": "Rainforest",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 19,
+      "height": 33,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2757,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_marsh_iris",
+      "path": "assets/flora/flowers/flower_marsh_iris.png",
+      "category": "flowers",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 33,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2778,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_marsh_lotus",
+      "path": "assets/flora/flowers/flower_marsh_lotus.png",
+      "category": "flowers",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 25,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 444,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_meadow_daisy",
+      "path": "assets/flora/flowers/flower_meadow_daisy.png",
+      "category": "flowers",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 21,
+      "height": 28,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3913,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_meadow_gold",
+      "path": "assets/flora/flowers/flower_meadow_gold.png",
+      "category": "flowers",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 20,
+      "height": 26,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 363,
+      "atlas_y": 912
+    },
+    {
+      "id": "flower_meadow_lavender",
+      "path": "assets/flora/flowers/flower_meadow_lavender.png",
+      "category": "flowers",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 19,
+      "height": 34,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2609,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_meadow_poppy",
+      "path": "assets/flora/flowers/flower_meadow_poppy.png",
+      "category": "flowers",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 22,
+      "height": 28,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3936,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_savanna_sun",
+      "path": "assets/flora/flowers/flower_savanna_sun.png",
+      "category": "flowers",
+      "biome": "SunlitSavanna",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 23,
+      "height": 28,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3960,
+      "atlas_y": 791
+    },
+    {
+      "id": "flower_taiga_bell",
+      "path": "assets/flora/flowers/flower_taiga_bell.png",
+      "category": "flowers",
+      "biome": "BorealTaiga",
+      "prop_kind": "FlowerClump",
+      "height_class": "ground",
+      "tags": [],
+      "width": 23,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3308,
+      "atlas_y": 791
+    },
+    {
+      "id": "glowcap_cyan_cluster",
+      "path": "assets/flora/fungi/glowcap_cyan_cluster.png",
+      "category": "fungi",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [
+        "emissive"
+      ],
+      "width": 42,
+      "height": 35,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2303,
+      "atlas_y": 791
+    },
+    {
+      "id": "glowcap_cyan_pair",
+      "path": "assets/flora/fungi/glowcap_cyan_pair.png",
+      "category": "fungi",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [
+        "emissive"
+      ],
+      "width": 30,
+      "height": 33,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2802,
+      "atlas_y": 791
+    },
+    {
+      "id": "glowcap_cyan_single",
+      "path": "assets/flora/fungi/glowcap_cyan_single.png",
+      "category": "fungi",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [
+        "emissive"
+      ],
+      "width": 21,
+      "height": 28,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3985,
+      "atlas_y": 791
+    },
+    {
+      "id": "glowcap_teal_cluster",
+      "path": "assets/flora/fungi/glowcap_teal_cluster.png",
+      "category": "fungi",
+      "biome": "Rainforest",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [
+        "emissive"
+      ],
+      "width": 43,
+      "height": 35,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2347,
+      "atlas_y": 791
+    },
+    {
+      "id": "glowcap_teal_pair",
+      "path": "assets/flora/fungi/glowcap_teal_pair.png",
+      "category": "fungi",
+      "biome": "Rainforest",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [
+        "emissive"
+      ],
+      "width": 31,
+      "height": 32,
+      "base_offset_y": 4,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2966,
+      "atlas_y": 791
+    },
+    {
+      "id": "glowcap_teal_single",
+      "path": "assets/flora/fungi/glowcap_teal_single.png",
+      "category": "fungi",
+      "biome": "Rainforest",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [
+        "emissive"
+      ],
+      "width": 20,
+      "height": 29,
+      "base_offset_y": 5,
+      "colors": 11,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3781,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_autumn_dry",
+      "path": "assets/flora/foliage/grass_autumn_dry.png",
+      "category": "foliage",
+      "biome": "AutumnWoodland",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 27,
+      "height": 35,
+      "base_offset_y": 5,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2392,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_coastal_sea",
+      "path": "assets/flora/foliage/grass_coastal_sea.png",
+      "category": "foliage",
+      "biome": "Coastal",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 36,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2187,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_desert_dune",
+      "path": "assets/flora/foliage/grass_desert_dune.png",
+      "category": "foliage",
+      "biome": "SunbakedDesert",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 25,
+      "height": 34,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2630,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_highland_tussock",
+      "path": "assets/flora/foliage/grass_highland_tussock.png",
+      "category": "foliage",
+      "biome": "HighlandRock",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 27,
+      "height": 28,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 4008,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_meadow_short",
+      "path": "assets/flora/foliage/grass_meadow_short.png",
+      "category": "foliage",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 23,
+      "height": 28,
+      "base_offset_y": 5,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 4037,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_meadow_tall",
+      "path": "assets/flora/foliage/grass_meadow_tall.png",
+      "category": "foliage",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 32,
+      "height": 35,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2421,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_savanna_short",
+      "path": "assets/flora/foliage/grass_savanna_short.png",
+      "category": "foliage",
+      "biome": "SunlitSavanna",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 25,
+      "height": 27,
+      "base_offset_y": 5,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 244,
+      "atlas_y": 912
+    },
+    {
+      "id": "grass_savanna_tall",
+      "path": "assets/flora/foliage/grass_savanna_tall.png",
+      "category": "foliage",
+      "biome": "SunlitSavanna",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 38,
+      "base_offset_y": 4,
+      "colors": 9,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2076,
+      "atlas_y": 791
+    },
+    {
+      "id": "grass_taiga_pine",
+      "path": "assets/flora/foliage/grass_taiga_pine.png",
+      "category": "foliage",
+      "biome": "BorealTaiga",
+      "prop_kind": "GrassTuft",
+      "height_class": "ground",
+      "tags": [],
+      "width": 25,
+      "height": 26,
+      "base_offset_y": 4,
+      "colors": 6,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 385,
+      "atlas_y": 912
+    },
+    {
+      "id": "highland_birch_dwarf",
+      "path": "assets/flora/trees/highlandrock/highland_birch_dwarf.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "stone_birch",
+      "height_class": "sapling",
+      "tags": [],
+      "width": 105,
+      "height": 96,
+      "base_offset_y": 5,
+      "colors": 24,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1187,
+      "atlas_y": 791
+    },
+    {
+      "id": "highland_dead_lightning",
+      "path": "assets/flora/trees/highlandrock/highland_dead_lightning.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 113,
+      "height": 211,
+      "base_offset_y": 6,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2931,
+      "atlas_y": 2
+    },
+    {
+      "id": "highland_fir_mid",
+      "path": "assets/flora/trees/highlandrock/highland_fir_mid.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "crag_fir",
+      "height_class": "medium",
+      "tags": [],
+      "width": 132,
+      "height": 147,
+      "base_offset_y": 6,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 220,
+      "atlas_y": 642
+    },
+    {
+      "id": "highland_fir_tall",
+      "path": "assets/flora/trees/highlandrock/highland_fir_tall.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "crag_fir",
+      "height_class": "tall",
+      "tags": [],
+      "width": 135,
+      "height": 177,
+      "base_offset_y": 6,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2725,
+      "atlas_y": 261
+    },
+    {
+      "id": "highland_juniper_low_l",
+      "path": "assets/flora/trees/highlandrock/highland_juniper_low_l.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "juniper",
+      "height_class": "small",
+      "tags": [],
+      "width": 172,
+      "height": 117,
+      "base_offset_y": 9,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 532,
+      "atlas_y": 791
+    },
+    {
+      "id": "highland_juniper_low_r",
+      "path": "assets/flora/trees/highlandrock/highland_juniper_low_r.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "juniper",
+      "height_class": "small",
+      "tags": [],
+      "width": 170,
+      "height": 119,
+      "base_offset_y": 9,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 184,
+      "atlas_y": 791
+    },
+    {
+      "id": "highland_juniper_mid",
+      "path": "assets/flora/trees/highlandrock/highland_juniper_mid.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "juniper",
+      "height_class": "medium",
+      "tags": [],
+      "width": 198,
+      "height": 145,
+      "base_offset_y": 10,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 706,
+      "atlas_y": 642
+    },
+    {
+      "id": "highland_pine_mid",
+      "path": "assets/flora/trees/highlandrock/highland_pine_mid.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "scots_pine",
+      "height_class": "medium",
+      "tags": [],
+      "width": 153,
+      "height": 165,
+      "base_offset_y": 6,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2544,
+      "atlas_y": 467
+    },
+    {
+      "id": "highland_pine_small",
+      "path": "assets/flora/trees/highlandrock/highland_pine_small.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "scots_pine",
+      "height_class": "small",
+      "tags": [],
+      "width": 130,
+      "height": 139,
+      "base_offset_y": 5,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1949,
+      "atlas_y": 642
+    },
+    {
+      "id": "highland_pine_tall",
+      "path": "assets/flora/trees/highlandrock/highland_pine_tall.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "scots_pine",
+      "height_class": "tall",
+      "tags": [],
+      "width": 175,
+      "height": 206,
+      "base_offset_y": 7,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3505,
+      "atlas_y": 2
+    },
+    {
+      "id": "highland_rowan_mid",
+      "path": "assets/flora/trees/highlandrock/highland_rowan_mid.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "rowan",
+      "height_class": "medium",
+      "tags": [],
+      "width": 161,
+      "height": 167,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1893,
+      "atlas_y": 467
+    },
+    {
+      "id": "highland_rowan_small",
+      "path": "assets/flora/trees/highlandrock/highland_rowan_small.png",
+      "category": "trees",
+      "biome": "HighlandRock",
+      "prop_kind": "Pine",
+      "species": "rowan",
+      "height_class": "small",
+      "tags": [],
+      "width": 126,
+      "height": 132,
+      "base_offset_y": 6,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2754,
+      "atlas_y": 642
+    },
+    {
+      "id": "jungle_banana_mid",
+      "path": "assets/flora/trees/rainforest/jungle_banana_mid.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "banana",
+      "height_class": "medium",
+      "tags": [],
+      "width": 148,
+      "height": 126,
+      "base_offset_y": 8,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3250,
+      "atlas_y": 642
+    },
+    {
+      "id": "jungle_banana_small",
+      "path": "assets/flora/trees/rainforest/jungle_banana_small.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "banana",
+      "height_class": "small",
+      "tags": [],
+      "width": 114,
+      "height": 101,
+      "base_offset_y": 6,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1071,
+      "atlas_y": 791
+    },
+    {
+      "id": "jungle_fig_giant",
+      "path": "assets/flora/trees/rainforest/jungle_fig_giant.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "strangler_fig",
+      "height_class": "giant",
+      "tags": [],
+      "width": 213,
+      "height": 244,
+      "base_offset_y": 8,
+      "colors": 32,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 668,
+      "atlas_y": 2
+    },
+    {
+      "id": "jungle_fig_mid",
+      "path": "assets/flora/trees/rainforest/jungle_fig_mid.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "strangler_fig",
+      "height_class": "medium",
+      "tags": [],
+      "width": 190,
+      "height": 177,
+      "base_offset_y": 8,
+      "colors": 39,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2862,
+      "atlas_y": 261
+    },
+    {
+      "id": "jungle_kapok_giant",
+      "path": "assets/flora/trees/rainforest/jungle_kapok_giant.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "kapok",
+      "height_class": "giant",
+      "tags": [],
+      "width": 192,
+      "height": 242,
+      "base_offset_y": 8,
+      "colors": 39,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 883,
+      "atlas_y": 2
+    },
+    {
+      "id": "jungle_kapok_medium",
+      "path": "assets/flora/trees/rainforest/jungle_kapok_medium.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "kapok",
+      "height_class": "medium",
+      "tags": [],
+      "width": 178,
+      "height": 174,
+      "base_offset_y": 7,
+      "colors": 35,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3714,
+      "atlas_y": 261
+    },
+    {
+      "id": "jungle_kapok_tall",
+      "path": "assets/flora/trees/rainforest/jungle_kapok_tall.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "kapok",
+      "height_class": "tall",
+      "tags": [],
+      "width": 184,
+      "height": 209,
+      "base_offset_y": 7,
+      "colors": 33,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3319,
+      "atlas_y": 2
+    },
+    {
+      "id": "jungle_mahogany_mid",
+      "path": "assets/flora/trees/rainforest/jungle_mahogany_mid.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "mahogany",
+      "height_class": "medium",
+      "tags": [],
+      "width": 136,
+      "height": 177,
+      "base_offset_y": 7,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3054,
+      "atlas_y": 261
+    },
+    {
+      "id": "jungle_mahogany_tall",
+      "path": "assets/flora/trees/rainforest/jungle_mahogany_tall.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "mahogany",
+      "height_class": "tall",
+      "tags": [],
+      "width": 141,
+      "height": 197,
+      "base_offset_y": 7,
+      "colors": 33,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1079,
+      "atlas_y": 261
+    },
+    {
+      "id": "jungle_palm_mid",
+      "path": "assets/flora/trees/rainforest/jungle_palm_mid.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "tropical_palm",
+      "height_class": "medium",
+      "tags": [],
+      "width": 159,
+      "height": 167,
+      "base_offset_y": 7,
+      "colors": 33,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2056,
+      "atlas_y": 467
+    },
+    {
+      "id": "jungle_palm_tall",
+      "path": "assets/flora/trees/rainforest/jungle_palm_tall.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "tropical_palm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 154,
+      "height": 196,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1222,
+      "atlas_y": 261
+    },
+    {
+      "id": "jungle_palm_twin",
+      "path": "assets/flora/trees/rainforest/jungle_palm_twin.png",
+      "category": "trees",
+      "biome": "Rainforest",
+      "prop_kind": "JungleTree",
+      "species": "tropical_palm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 179,
+      "height": 172,
+      "base_offset_y": 7,
+      "colors": 25,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 444,
+      "atlas_y": 467
+    },
+    {
+      "id": "marsh_alder_crooked",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_alder_crooked.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "alder",
+      "height_class": "medium",
+      "tags": [],
+      "width": 143,
+      "height": 162,
+      "base_offset_y": 6,
+      "colors": 28,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3213,
+      "atlas_y": 467
+    },
+    {
+      "id": "marsh_cypress_mid",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_cypress_mid.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "cypress",
+      "height_class": "medium",
+      "tags": [],
+      "width": 92,
+      "height": 142,
+      "base_offset_y": 6,
+      "colors": 32,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1230,
+      "atlas_y": 642
+    },
+    {
+      "id": "marsh_cypress_small",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_cypress_small.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "cypress",
+      "height_class": "small",
+      "tags": [],
+      "width": 80,
+      "height": 114,
+      "base_offset_y": 5,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 813,
+      "atlas_y": 791
+    },
+    {
+      "id": "marsh_cypress_tall",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_cypress_tall.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "cypress",
+      "height_class": "tall",
+      "tags": [],
+      "width": 110,
+      "height": 178,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2613,
+      "atlas_y": 261
+    },
+    {
+      "id": "marsh_dead_giant",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_dead_giant.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "giant",
+      "tags": [],
+      "width": 119,
+      "height": 257,
+      "base_offset_y": 8,
+      "colors": 21,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2,
+      "atlas_y": 2
+    },
+    {
+      "id": "marsh_dead_small",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_dead_small.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "small",
+      "tags": [],
+      "width": 77,
+      "height": 136,
+      "base_offset_y": 5,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2207,
+      "atlas_y": 642
+    },
+    {
+      "id": "marsh_dead_tall",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_dead_tall.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 87,
+      "height": 193,
+      "base_offset_y": 6,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1561,
+      "atlas_y": 261
+    },
+    {
+      "id": "marsh_mangrove_low",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_mangrove_low.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "mangrove",
+      "height_class": "small",
+      "tags": [],
+      "width": 168,
+      "height": 135,
+      "base_offset_y": 8,
+      "colors": 32,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2442,
+      "atlas_y": 642
+    },
+    {
+      "id": "marsh_mangrove_mid",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_mangrove_mid.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "mangrove",
+      "height_class": "medium",
+      "tags": [],
+      "width": 202,
+      "height": 165,
+      "base_offset_y": 8,
+      "colors": 32,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2699,
+      "atlas_y": 467
+    },
+    {
+      "id": "marsh_willow_giant",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_willow_giant.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "willow",
+      "height_class": "giant",
+      "tags": [],
+      "width": 233,
+      "height": 220,
+      "base_offset_y": 8,
+      "colors": 32,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1652,
+      "atlas_y": 2
+    },
+    {
+      "id": "marsh_willow_medium",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_willow_medium.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "willow",
+      "height_class": "medium",
+      "tags": [],
+      "width": 180,
+      "height": 162,
+      "base_offset_y": 8,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3358,
+      "atlas_y": 467
+    },
+    {
+      "id": "marsh_willow_small",
+      "path": "assets/flora/trees/gloamfenmarsh/marsh_willow_small.png",
+      "category": "trees",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "DeadTree",
+      "species": "willow",
+      "height_class": "small",
+      "tags": [],
+      "width": 144,
+      "height": 123,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3490,
+      "atlas_y": 642
+    },
+    {
+      "id": "meadow_birch_small",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_birch_small.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "birch",
+      "height_class": "small",
+      "tags": [],
+      "width": 129,
+      "height": 142,
+      "base_offset_y": 6,
+      "colors": 28,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1324,
+      "atlas_y": 642
+    },
+    {
+      "id": "meadow_birch_tall",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_birch_tall.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "birch",
+      "height_class": "tall",
+      "tags": [],
+      "width": 155,
+      "height": 214,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2266,
+      "atlas_y": 2
+    },
+    {
+      "id": "meadow_birch_twin",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_birch_twin.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "birch",
+      "height_class": "medium",
+      "tags": [],
+      "width": 170,
+      "height": 172,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 625,
+      "atlas_y": 467
+    },
+    {
+      "id": "meadow_blossom_cream",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_blossom_cream.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "blossom",
+      "height_class": "medium",
+      "tags": [],
+      "width": 158,
+      "height": 172,
+      "base_offset_y": 7,
+      "colors": 33,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 797,
+      "atlas_y": 467
+    },
+    {
+      "id": "meadow_blossom_pink",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_blossom_pink.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "blossom",
+      "height_class": "small",
+      "tags": [],
+      "width": 126,
+      "height": 141,
+      "base_offset_y": 5,
+      "colors": 32,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1576,
+      "atlas_y": 642
+    },
+    {
+      "id": "meadow_elm_tall",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_elm_tall.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "elm",
+      "height_class": "tall",
+      "tags": [],
+      "width": 169,
+      "height": 204,
+      "base_offset_y": 7,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2,
+      "atlas_y": 261
+    },
+    {
+      "id": "meadow_oak_giant",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_oak_giant.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "oak",
+      "height_class": "giant",
+      "tags": [],
+      "width": 205,
+      "height": 234,
+      "base_offset_y": 8,
+      "colors": 25,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1286,
+      "atlas_y": 2
+    },
+    {
+      "id": "meadow_oak_medium",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_oak_medium.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "oak",
+      "height_class": "medium",
+      "tags": [],
+      "width": 160,
+      "height": 168,
+      "base_offset_y": 7,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1731,
+      "atlas_y": 467
+    },
+    {
+      "id": "meadow_oak_sapling",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_oak_sapling.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "oak",
+      "height_class": "sapling",
+      "tags": [],
+      "width": 73,
+      "height": 90,
+      "base_offset_y": 5,
+      "colors": 26,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1396,
+      "atlas_y": 791
+    },
+    {
+      "id": "meadow_oak_small",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_oak_small.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "oak",
+      "height_class": "small",
+      "tags": [],
+      "width": 122,
+      "height": 132,
+      "base_offset_y": 5,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2882,
+      "atlas_y": 642
+    },
+    {
+      "id": "meadow_oak_tall",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_oak_tall.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "oak",
+      "height_class": "tall",
+      "tags": [],
+      "width": 181,
+      "height": 196,
+      "base_offset_y": 8,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1378,
+      "atlas_y": 261
+    },
+    {
+      "id": "meadow_oak_twin",
+      "path": "assets/flora/trees/emeraldmeadow/meadow_oak_twin.png",
+      "category": "trees",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Oak",
+      "species": "oak",
+      "height_class": "tall",
+      "tags": [],
+      "width": 198,
+      "height": 205,
+      "base_offset_y": 8,
+      "colors": 27,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3682,
+      "atlas_y": 2
+    },
+    {
+      "id": "mushroom_amber_cluster",
+      "path": "assets/flora/fungi/mushroom_amber_cluster.png",
+      "category": "fungi",
+      "biome": "BorealTaiga",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [],
+      "width": 40,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3803,
+      "atlas_y": 791
+    },
+    {
+      "id": "mushroom_amber_pair",
+      "path": "assets/flora/fungi/mushroom_amber_pair.png",
+      "category": "fungi",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [],
+      "width": 30,
+      "height": 26,
+      "base_offset_y": 4,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 412,
+      "atlas_y": 912
+    },
+    {
+      "id": "mushroom_red_cluster",
+      "path": "assets/flora/fungi/mushroom_red_cluster.png",
+      "category": "fungi",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [],
+      "width": 42,
+      "height": 29,
+      "base_offset_y": 4,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3845,
+      "atlas_y": 791
+    },
+    {
+      "id": "mushroom_red_pair",
+      "path": "assets/flora/fungi/mushroom_red_pair.png",
+      "category": "fungi",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [],
+      "width": 30,
+      "height": 27,
+      "base_offset_y": 4,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 271,
+      "atlas_y": 912
+    },
+    {
+      "id": "mushroom_violet_cluster",
+      "path": "assets/flora/fungi/mushroom_violet_cluster.png",
+      "category": "fungi",
+      "biome": "Rainforest",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [],
+      "width": 39,
+      "height": 30,
+      "base_offset_y": 4,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3333,
+      "atlas_y": 791
+    },
+    {
+      "id": "mushroom_violet_pair",
+      "path": "assets/flora/fungi/mushroom_violet_pair.png",
+      "category": "fungi",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Glowcap",
+      "height_class": "ground",
+      "tags": [],
+      "width": 31,
+      "height": 27,
+      "base_offset_y": 4,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 303,
+      "atlas_y": 912
+    },
+    {
+      "id": "reeds_coastal_gold",
+      "path": "assets/flora/foliage/reeds_coastal_gold.png",
+      "category": "foliage",
+      "biome": "Coastal",
+      "prop_kind": "Reeds",
+      "height_class": "ground",
+      "tags": [],
+      "width": 33,
+      "height": 44,
+      "base_offset_y": 5,
+      "colors": 10,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1903,
+      "atlas_y": 791
+    },
+    {
+      "id": "reeds_jungle_tall",
+      "path": "assets/flora/foliage/reeds_jungle_tall.png",
+      "category": "foliage",
+      "biome": "Rainforest",
+      "prop_kind": "Reeds",
+      "height_class": "ground",
+      "tags": [],
+      "width": 34,
+      "height": 51,
+      "base_offset_y": 4,
+      "colors": 10,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1764,
+      "atlas_y": 791
+    },
+    {
+      "id": "reeds_marsh_dense",
+      "path": "assets/flora/foliage/reeds_marsh_dense.png",
+      "category": "foliage",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Reeds",
+      "height_class": "ground",
+      "tags": [],
+      "width": 38,
+      "height": 51,
+      "base_offset_y": 5,
+      "colors": 10,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1800,
+      "atlas_y": 791
+    },
+    {
+      "id": "reeds_marsh_twin",
+      "path": "assets/flora/foliage/reeds_marsh_twin.png",
+      "category": "foliage",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Reeds",
+      "height_class": "ground",
+      "tags": [],
+      "width": 31,
+      "height": 43,
+      "base_offset_y": 4,
+      "colors": 10,
+      "source": {
+        "kind": "project_owned_v6_hero_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_trees.py",
+          "v6_flora.py",
+          "v6_leaves.py",
+          "photocraft-cli 0.24.6"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1974,
+      "atlas_y": 791
+    },
+    {
+      "id": "savanna_acacia_giant",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_acacia_giant.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "acacia",
+      "height_class": "giant",
+      "tags": [],
+      "width": 304,
+      "height": 253,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 123,
+      "atlas_y": 2
+    },
+    {
+      "id": "savanna_acacia_medium",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_acacia_medium.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "acacia",
+      "height_class": "medium",
+      "tags": [],
+      "width": 242,
+      "height": 186,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1827,
+      "atlas_y": 261
+    },
+    {
+      "id": "savanna_acacia_sapling",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_acacia_sapling.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "acacia",
+      "height_class": "sapling",
+      "tags": [],
+      "width": 100,
+      "height": 96,
+      "base_offset_y": 5,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1294,
+      "atlas_y": 791
+    },
+    {
+      "id": "savanna_acacia_small",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_acacia_small.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "acacia",
+      "height_class": "small",
+      "tags": [],
+      "width": 197,
+      "height": 143,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 906,
+      "atlas_y": 642
+    },
+    {
+      "id": "savanna_acacia_tall",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_acacia_tall.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "acacia",
+      "height_class": "tall",
+      "tags": [],
+      "width": 271,
+      "height": 211,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3046,
+      "atlas_y": 2
+    },
+    {
+      "id": "savanna_baobab_giant",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_baobab_giant.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "baobab",
+      "height_class": "giant",
+      "tags": [],
+      "width": 237,
+      "height": 249,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 429,
+      "atlas_y": 2
+    },
+    {
+      "id": "savanna_baobab_mid",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_baobab_mid.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "baobab",
+      "height_class": "medium",
+      "tags": [],
+      "width": 170,
+      "height": 177,
+      "base_offset_y": 8,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3192,
+      "atlas_y": 261
+    },
+    {
+      "id": "savanna_baobab_small",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_baobab_small.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "baobab",
+      "height_class": "small",
+      "tags": [],
+      "width": 136,
+      "height": 140,
+      "base_offset_y": 7,
+      "colors": 29,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1811,
+      "atlas_y": 642
+    },
+    {
+      "id": "savanna_dead_bleached",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_dead_bleached.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 112,
+      "height": 201,
+      "base_offset_y": 7,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 734,
+      "atlas_y": 261
+    },
+    {
+      "id": "savanna_fever_mid",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_fever_mid.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "fever_tree",
+      "height_class": "medium",
+      "tags": [],
+      "width": 175,
+      "height": 190,
+      "base_offset_y": 7,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1650,
+      "atlas_y": 261
+    },
+    {
+      "id": "savanna_marula_mid",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_marula_mid.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "marula",
+      "height_class": "medium",
+      "tags": [],
+      "width": 198,
+      "height": 177,
+      "base_offset_y": 8,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3364,
+      "atlas_y": 261
+    },
+    {
+      "id": "savanna_scrub_low",
+      "path": "assets/flora/trees/sunlitsavanna/savanna_scrub_low.png",
+      "category": "trees",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Acacia",
+      "species": "scrub",
+      "height_class": "small",
+      "tags": [],
+      "width": 154,
+      "height": 136,
+      "base_offset_y": 6,
+      "colors": 23,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2286,
+      "atlas_y": 642
+    },
+    {
+      "id": "taiga_dead_snag",
+      "path": "assets/flora/trees/borealtaiga/taiga_dead_snag.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "DeadTree",
+      "species": "dead",
+      "height_class": "tall",
+      "tags": [],
+      "width": 93,
+      "height": 203,
+      "base_offset_y": 6,
+      "colors": 14,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 342,
+      "atlas_y": 261
+    },
+    {
+      "id": "taiga_fir_giant",
+      "path": "assets/flora/trees/borealtaiga/taiga_fir_giant.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "fir",
+      "height_class": "giant",
+      "tags": [],
+      "width": 188,
+      "height": 215,
+      "base_offset_y": 8,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2076,
+      "atlas_y": 2
+    },
+    {
+      "id": "taiga_fir_medium",
+      "path": "assets/flora/trees/borealtaiga/taiga_fir_medium.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "fir",
+      "height_class": "medium",
+      "tags": [],
+      "width": 136,
+      "height": 148,
+      "base_offset_y": 6,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 3811,
+      "atlas_y": 467
+    },
+    {
+      "id": "taiga_fir_twin",
+      "path": "assets/flora/trees/borealtaiga/taiga_fir_twin.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "fir",
+      "height_class": "tall",
+      "tags": [],
+      "width": 162,
+      "height": 166,
+      "base_offset_y": 7,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2217,
+      "atlas_y": 467
+    },
+    {
+      "id": "taiga_larch_tall",
+      "path": "assets/flora/trees/borealtaiga/taiga_larch_tall.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "larch",
+      "height_class": "tall",
+      "tags": [],
+      "width": 100,
+      "height": 173,
+      "base_offset_y": 6,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 197,
+      "atlas_y": 467
+    },
+    {
+      "id": "taiga_scots_mid",
+      "path": "assets/flora/trees/borealtaiga/taiga_scots_mid.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "scots_pine",
+      "height_class": "medium",
+      "tags": [],
+      "width": 158,
+      "height": 182,
+      "base_offset_y": 6,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2251,
+      "atlas_y": 261
+    },
+    {
+      "id": "taiga_scots_tall",
+      "path": "assets/flora/trees/borealtaiga/taiga_scots_tall.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "scots_pine",
+      "height_class": "tall",
+      "tags": [],
+      "width": 173,
+      "height": 212,
+      "base_offset_y": 7,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2595,
+      "atlas_y": 2
+    },
+    {
+      "id": "taiga_spruce_giant",
+      "path": "assets/flora/trees/borealtaiga/taiga_spruce_giant.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "spruce",
+      "height_class": "giant",
+      "tags": [],
+      "width": 159,
+      "height": 212,
+      "base_offset_y": 7,
+      "colors": 20,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 2770,
+      "atlas_y": 2
+    },
+    {
+      "id": "taiga_spruce_medium",
+      "path": "assets/flora/trees/borealtaiga/taiga_spruce_medium.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "spruce",
+      "height_class": "medium",
+      "tags": [],
+      "width": 123,
+      "height": 143,
+      "base_offset_y": 6,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1105,
+      "atlas_y": 642
+    },
+    {
+      "id": "taiga_spruce_sapling",
+      "path": "assets/flora/trees/borealtaiga/taiga_spruce_sapling.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "spruce",
+      "height_class": "sapling",
+      "tags": [],
+      "width": 75,
+      "height": 74,
+      "base_offset_y": 4,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 1540,
+      "atlas_y": 791
+    },
+    {
+      "id": "taiga_spruce_small",
+      "path": "assets/flora/trees/borealtaiga/taiga_spruce_small.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "spruce",
+      "height_class": "small",
+      "tags": [],
+      "width": 105,
+      "height": 115,
+      "base_offset_y": 5,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 706,
+      "atlas_y": 791
+    },
+    {
+      "id": "taiga_spruce_tall",
+      "path": "assets/flora/trees/borealtaiga/taiga_spruce_tall.png",
+      "category": "trees",
+      "biome": "BorealTaiga",
+      "prop_kind": "Pine",
+      "species": "spruce",
+      "height_class": "tall",
+      "tags": [],
+      "width": 128,
+      "height": 171,
+      "base_offset_y": 6,
+      "colors": 19,
+      "source": {
+        "kind": "project_owned_v9_shingled_leaf_pixel_engine",
+        "tools": [
+          "v6_engine.py",
+          "v6_leaves.py",
+          "v6_trees.py",
+          "grass_palettes.py",
+          "v9_leaves.py",
+          "v9_trees.py"
+        ],
+        "license": "project-owned"
+      },
+      "technical_checks_passed": true,
+      "atlas_x": 957,
+      "atlas_y": 467
+    }
+  ]
+}

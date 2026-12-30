@@ -55,9 +55,20 @@ impl PropKind {
     /// Number of variants the engine may emit for this kind (index range `0..count`).
     pub const fn variant_count(self) -> u8 {
         match self {
-            PropKind::SnowPine | PropKind::Acacia | PropKind::DeadTree | PropKind::Cactus
-            | PropKind::Reeds | PropKind::Glowcap => 2,
-            _ => 3,
+            PropKind::Oak
+            | PropKind::AutumnOak
+            | PropKind::Pine
+            | PropKind::SnowPine
+            | PropKind::Acacia
+            | PropKind::JungleTree
+            | PropKind::DeadTree => 12,
+            PropKind::Cactus => 8,
+            PropKind::Bush => 6,
+            PropKind::FlowerClump => 4,
+            PropKind::GrassTuft => 6,
+            PropKind::Reeds => 3,
+            PropKind::Glowcap => 4,
+            PropKind::Rock => 20,
         }
     }
 

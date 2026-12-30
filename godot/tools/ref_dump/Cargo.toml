@@ -1,0 +1,30 @@
+[package]
+name = "ref_dump"
+version = "0.1.0"
+edition = "2024"
+description = "Reference/parity golden dumper: WaterSim scene state + player art from the Bevy pixel_water_sim crate"
+publish = false
+
+# Standalone workspace: this crate lives inside the Bevy repo directory tree but must not
+# become a member of the Bevy workspace (`../../..`).
+[workspace]
+
+[lib]
+name = "ref_dump"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ref_dump"
+path = "src/main.rs"
+
+[dependencies]
+# Same Bevy feature set as the game's Cargo.toml so the already-compiled dependency
+# artifacts in ref_dump/target are reused.
+bevy = { version = "0.20", default-features = false, features = ["2d", "ui"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+terrain_engine = { path = "../../../crates/terrain_engine" }
+sha2 = "0.11"
+
+# Same optimization stance as the parent repo: optimized deps, one crate to compile.
+[profile.release]
+opt-level = 3

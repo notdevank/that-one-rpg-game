@@ -1,0 +1,1493 @@
+{
+  "schema": "dsh.hero.traversal.atlas.v1",
+  "generated_by": "pixel_chars/hero/tools/build_traversal_sheet.py",
+  "created": "2026-12-28",
+  "image": "hero_traversal_sheet.png",
+  "image_size": [
+    160,
+    640
+  ],
+  "cell": [
+    20,
+    32
+  ],
+  "frames_per_row": 8,
+  "frame_order": "columns 0..7 are playback frames (left to right)",
+  "row_order": "clip-major: idle, walk, run, jump, float; within each clip: S, E, N, W",
+  "directions": [
+    {
+      "id": "S",
+      "index": 0,
+      "view": "south / front"
+    },
+    {
+      "id": "E",
+      "index": 1,
+      "view": "east / right profile"
+    },
+    {
+      "id": "N",
+      "index": 2,
+      "view": "north / back"
+    },
+    {
+      "id": "W",
+      "index": 3,
+      "view": "west / left profile",
+      "mirror_of": "E",
+      "flip_x": true
+    }
+  ],
+  "row_index": {
+    "idle": {
+      "S": 0,
+      "E": 1,
+      "N": 2,
+      "W": 3
+    },
+    "walk": {
+      "S": 4,
+      "E": 5,
+      "N": 6,
+      "W": 7
+    },
+    "run": {
+      "S": 8,
+      "E": 9,
+      "N": 10,
+      "W": 11
+    },
+    "jump": {
+      "S": 12,
+      "E": 13,
+      "N": 14,
+      "W": 15
+    },
+    "float": {
+      "S": 16,
+      "E": 17,
+      "N": 18,
+      "W": 19
+    }
+  },
+  "rows": [
+    {
+      "row": 0,
+      "clip": "idle",
+      "dir": "S",
+      "sheet_row": 0,
+      "source_dir": "S",
+      "mirror_x": false,
+      "y": 0,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 1,
+      "clip": "idle",
+      "dir": "E",
+      "sheet_row": 1,
+      "source_dir": "E",
+      "mirror_x": false,
+      "y": 32,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 2,
+      "clip": "idle",
+      "dir": "N",
+      "sheet_row": 2,
+      "source_dir": "N",
+      "mirror_x": false,
+      "y": 64,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 3,
+      "clip": "idle",
+      "dir": "W",
+      "sheet_row": 3,
+      "source_dir": "E",
+      "mirror_x": true,
+      "y": 96,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 4,
+      "clip": "walk",
+      "dir": "S",
+      "sheet_row": 0,
+      "source_dir": "S",
+      "mirror_x": false,
+      "y": 128,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 5,
+      "clip": "walk",
+      "dir": "E",
+      "sheet_row": 1,
+      "source_dir": "E",
+      "mirror_x": false,
+      "y": 160,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 6,
+      "clip": "walk",
+      "dir": "N",
+      "sheet_row": 2,
+      "source_dir": "N",
+      "mirror_x": false,
+      "y": 192,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 7,
+      "clip": "walk",
+      "dir": "W",
+      "sheet_row": 3,
+      "source_dir": "E",
+      "mirror_x": true,
+      "y": 224,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 8,
+      "clip": "run",
+      "dir": "S",
+      "sheet_row": 0,
+      "source_dir": "S",
+      "mirror_x": false,
+      "y": 256,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 9,
+      "clip": "run",
+      "dir": "E",
+      "sheet_row": 1,
+      "source_dir": "E",
+      "mirror_x": false,
+      "y": 288,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 10,
+      "clip": "run",
+      "dir": "N",
+      "sheet_row": 2,
+      "source_dir": "N",
+      "mirror_x": false,
+      "y": 320,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 11,
+      "clip": "run",
+      "dir": "W",
+      "sheet_row": 3,
+      "source_dir": "E",
+      "mirror_x": true,
+      "y": 352,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 12,
+      "clip": "jump",
+      "dir": "S",
+      "sheet_row": 0,
+      "source_dir": "S",
+      "mirror_x": false,
+      "y": 384,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 13,
+      "clip": "jump",
+      "dir": "E",
+      "sheet_row": 1,
+      "source_dir": "E",
+      "mirror_x": false,
+      "y": 416,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 14,
+      "clip": "jump",
+      "dir": "N",
+      "sheet_row": 2,
+      "source_dir": "N",
+      "mirror_x": false,
+      "y": 448,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 15,
+      "clip": "jump",
+      "dir": "W",
+      "sheet_row": 3,
+      "source_dir": "E",
+      "mirror_x": true,
+      "y": 480,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 16,
+      "clip": "float",
+      "dir": "S",
+      "sheet_row": 0,
+      "source_dir": "S",
+      "mirror_x": false,
+      "y": 512,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 17,
+      "clip": "float",
+      "dir": "E",
+      "sheet_row": 1,
+      "source_dir": "E",
+      "mirror_x": false,
+      "y": 544,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 18,
+      "clip": "float",
+      "dir": "N",
+      "sheet_row": 2,
+      "source_dir": "N",
+      "mirror_x": false,
+      "y": 576,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    },
+    {
+      "row": 19,
+      "clip": "float",
+      "dir": "W",
+      "sheet_row": 3,
+      "source_dir": "E",
+      "mirror_x": true,
+      "y": 608,
+      "x": 0,
+      "width": 160,
+      "height": 32
+    }
+  ],
+  "anchors": {
+    "full_body": {
+      "x": 10,
+      "ground_row": 31,
+      "bottom_margin_rows": 0,
+      "applies_to": [
+        "idle",
+        "walk",
+        "run",
+        "jump"
+      ],
+      "note": "Pixel row 31 is the contact row (0-based from cell top); X=10 is the cell centre. Content never crosses the left/right/top cell borders."
+    },
+    "float": {
+      "x": 10,
+      "waterline_row": 15,
+      "visible_rows": [
+        0,
+        15
+      ],
+      "note": "Head + shoulders only; rows 16..31 are fully transparent. Place row 15 on the water surface."
+    }
+  },
+  "clips": {
+    "idle": {
+      "label": "Idle",
+      "row_start": 0,
+      "loop": true,
+      "frame_count": 8,
+      "frame_ms": 425,
+      "loop_ms": 3400,
+      "anchor": "full_body",
+      "sheet": "hero_idle_4dir.png",
+      "notes": "Calm standing breath: 1px upper-block lift over 8 frames; base frames are held (duplicate frames are intentional)."
+    },
+    "walk": {
+      "label": "Walk",
+      "row_start": 4,
+      "loop": true,
+      "frame_count": 8,
+      "fps": 9,
+      "frame_ms": 111.11,
+      "anchor": "full_body",
+      "sheet": "hero_walk_4dir.png",
+      "notes": "8-frame walk; W is the mirror of E. Play at 9 FPS (skill recommendation)."
+    },
+    "run": {
+      "label": "Run",
+      "row_start": 8,
+      "loop": true,
+      "frame_count": 8,
+      "fps": 12,
+      "frame_ms": 83.33,
+      "anchor": "full_body",
+      "sheet": "hero_run_4dir.png",
+      "per_direction": {
+        "N": {
+          "frame_count": 6,
+          "play_order": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "notes": "Stored frames 4 and 8 repeat the passing pose; skip them when playing to avoid a held frame during the run. 6 frames at 12 FPS."
+        }
+      },
+      "notes": "8-frame run at 12 FPS; W mirrors E."
+    },
+    "jump": {
+      "label": "Jump (phase sheet)",
+      "row_start": 12,
+      "loop": false,
+      "frame_count": 8,
+      "anchor": "full_body",
+      "phases": [
+        {
+          "name": "takeoff",
+          "frames": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "rise",
+          "frames": [
+            2
+          ]
+        },
+        {
+          "name": "apex",
+          "frames": [
+            3
+          ]
+        },
+        {
+          "name": "fall",
+          "frames": [
+            4,
+            5
+          ]
+        },
+        {
+          "name": "land",
+          "frames": [
+            6,
+            7
+          ]
+        }
+      ],
+      "grounded_frames": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "airborne_frames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_frame": [
+        {
+          "frame": 0,
+          "pose": "crouch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 1,
+          "pose": "launch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 0
+        },
+        {
+          "frame": 2,
+          "pose": "rise",
+          "phase": "rise",
+          "grounded": false,
+          "dy": -2
+        },
+        {
+          "frame": 3,
+          "pose": "apex",
+          "phase": "apex",
+          "grounded": false,
+          "dy": -3
+        },
+        {
+          "frame": 4,
+          "pose": "fall1",
+          "phase": "fall",
+          "grounded": false,
+          "dy": -2
+        },
+        {
+          "frame": 5,
+          "pose": "fall2",
+          "phase": "fall",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 6,
+          "pose": "land",
+          "phase": "land",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 7,
+          "pose": "recover",
+          "phase": "land",
+          "grounded": true,
+          "dy": 0
+        }
+      ],
+      "sheet": "hero_jump_4dir.png",
+      "notes": "Hand-posed jump: crouch, launch, rise, apex, fall1, fall2, land, recover. Grounded frames (0,1,6,7) land on row 31; airborne frames (2-5) bake a modest lift/tuck so the jump reads in place, and the engine may still add vertical jump_z. Frame 8 restores the aligned idle pose."
+    },
+    "float": {
+      "label": "Float",
+      "row_start": 16,
+      "loop": true,
+      "frame_count": 8,
+      "frame_ms": 425,
+      "loop_ms": 3400,
+      "anchor": "float",
+      "waterline_row": 15,
+      "sheet": "hero_float_4dir.png",
+      "notes": "Floating loop: head and shoulders only, W mirrors E, rows 16..31 fully transparent. No water ring, tint or splash baked in."
+    }
+  },
+  "palette": [
+    "#3A2218",
+    "#763C28",
+    "#A56341",
+    "#BE7C4F",
+    "#DCA064",
+    "#FCCC96",
+    "#1C263C",
+    "#2181B2",
+    "#CEEEFD"
+  ],
+  "render": {
+    "filtering": "nearest",
+    "mipmaps": false,
+    "color_space": "sRGB",
+    "alpha": "binary 0/255, straight (not premultiplied)",
+    "padding": 0,
+    "resampling": "none: all frames are authored at 20x32; scale only with integer nearest-neighbour"
+  },
+  "provenance": {
+    "tool": "Google Nano Banana 3 via the Gemini web relay (manual card generation) + deterministic project assembly",
+    "generated_pixels": [
+      "walk S",
+      "walk E",
+      "walk N",
+      "run S",
+      "run E"
+    ],
+    "derived_or_edited": [
+      "idle S/E/N: derived from locked stand frames with 1px breathing bob",
+      "run N: recoloured native Body_A back-run cycle, symmetric back-head patch",
+      "jump S/E/N: hand-posed rig frames authored from the aligned idle head/shoulders plus custom limb paths (pixel_chars/hero/tools/jump_poses.py); frame 8 restores idle",
+      "float S/E/N: derived from idle, head+shoulders only",
+      "all W rows: exact cell-wise mirror of E",
+      "baseline alignment: constant vertical shift per clip/direction to ground row 31",
+      "palette snap: 9-colour locked palette"
+    ],
+    "third_party": "Anokolisa World Build - Character Pack 0.2 (Body_A) used as design reference and for the recoloured Run N back cycle; commercial use allowed, not for standalone redistribution.",
+    "contains_ai_generated_pixels": true,
+    "pose_authoring": "pixel_chars/hero/tools/jump_poses.py",
+    "source_strips": "pixel_chars/hero/strips/",
+    "refined_strips": "pixel_chars/hero/refined/"
+  },
+  "qa": {
+    "checks": {
+      "8_frames_per_clip_direction": true,
+      "all_pixels_in_locked_palette": true,
+      "binary_alpha_only": true,
+      "ground_row_31_for_full_body_clips": true,
+      "jump_grounded_frames_reach_row_31": true,
+      "jump_airborne_frames_lifted_above_ground": true,
+      "jump_recover_frame_is_aligned_idle": true,
+      "float_only_rows_0_15_visible": true,
+      "W_is_exact_cell_mirror_of_E": true,
+      "no_pixels_on_left_or_right_cell_borders": true,
+      "no_pixels_on_top_cell_border": true,
+      "all_cells_non_empty": true
+    },
+    "alignment": {
+      "idle": {
+        "S": {
+          "max_bottom_before": 29,
+          "shift_down": 2,
+          "max_bottom_after": 31,
+          "top_after": 3
+        },
+        "E": {
+          "max_bottom_before": 31,
+          "shift_down": 0,
+          "max_bottom_after": 31,
+          "top_after": 3
+        },
+        "N": {
+          "max_bottom_before": 29,
+          "shift_down": 2,
+          "max_bottom_after": 31,
+          "top_after": 4
+        }
+      },
+      "walk": {
+        "S": {
+          "max_bottom_before": 30,
+          "shift_down": 1,
+          "max_bottom_after": 31,
+          "top_after": 3
+        },
+        "E": {
+          "max_bottom_before": 31,
+          "shift_down": 0,
+          "max_bottom_after": 31,
+          "top_after": 3
+        },
+        "N": {
+          "max_bottom_before": 30,
+          "shift_down": 1,
+          "max_bottom_after": 31,
+          "top_after": 4
+        }
+      },
+      "run": {
+        "S": {
+          "max_bottom_before": 31,
+          "shift_down": 0,
+          "max_bottom_after": 31,
+          "top_after": 2
+        },
+        "E": {
+          "max_bottom_before": 31,
+          "shift_down": 0,
+          "max_bottom_after": 31,
+          "top_after": 3
+        },
+        "N": {
+          "max_bottom_before": 31,
+          "shift_down": 0,
+          "max_bottom_after": 31,
+          "top_after": 2
+        }
+      }
+    },
+    "bounds": {
+      "idle": {
+        "S": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            242,
+            242,
+            252,
+            252,
+            252,
+            252,
+            242,
+            242
+          ]
+        },
+        "E": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            201,
+            201,
+            210,
+            210,
+            210,
+            210,
+            201,
+            201
+          ]
+        },
+        "N": {
+          "top_min": 4,
+          "top_max": 5,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            225,
+            225,
+            237,
+            237,
+            237,
+            237,
+            225,
+            225
+          ]
+        },
+        "W": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            201,
+            201,
+            210,
+            210,
+            210,
+            210,
+            201,
+            201
+          ]
+        }
+      },
+      "walk": {
+        "S": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            243,
+            243,
+            242,
+            251,
+            242,
+            247,
+            248,
+            246
+          ]
+        },
+        "E": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            226,
+            199,
+            204,
+            204,
+            212,
+            205,
+            206,
+            206
+          ]
+        },
+        "N": {
+          "top_min": 4,
+          "top_max": 4,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            231,
+            240,
+            225,
+            225,
+            231,
+            240,
+            225,
+            225
+          ]
+        },
+        "W": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 31,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            226,
+            199,
+            204,
+            204,
+            212,
+            205,
+            206,
+            206
+          ]
+        }
+      },
+      "run": {
+        "S": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            218,
+            239,
+            243,
+            243,
+            218,
+            238,
+            243,
+            243
+          ]
+        },
+        "E": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            204,
+            189,
+            215,
+            214,
+            199,
+            210,
+            232,
+            232
+          ]
+        },
+        "N": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 28,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            212,
+            209,
+            212,
+            212,
+            212,
+            209,
+            212,
+            212
+          ]
+        },
+        "W": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 30,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            204,
+            189,
+            215,
+            214,
+            199,
+            210,
+            232,
+            232
+          ]
+        }
+      },
+      "jump": {
+        "S": {
+          "top_min": 1,
+          "top_max": 6,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            271,
+            272,
+            284,
+            304,
+            280,
+            280,
+            273,
+            242
+          ]
+        },
+        "E": {
+          "top_min": 1,
+          "top_max": 6,
+          "bottom_min": 24,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            209,
+            213,
+            200,
+            190,
+            204,
+            204,
+            209,
+            201
+          ]
+        },
+        "N": {
+          "top_min": 2,
+          "top_max": 7,
+          "bottom_min": 26,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            261,
+            261,
+            273,
+            293,
+            269,
+            269,
+            263,
+            225
+          ]
+        },
+        "W": {
+          "top_min": 1,
+          "top_max": 6,
+          "bottom_min": 24,
+          "bottom_max": 31,
+          "opaque_pixels": [
+            209,
+            213,
+            200,
+            190,
+            204,
+            204,
+            209,
+            201
+          ]
+        }
+      },
+      "float": {
+        "S": {
+          "top_min": 1,
+          "top_max": 2,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            111,
+            111,
+            121,
+            121,
+            121,
+            121,
+            111,
+            111
+          ]
+        },
+        "E": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            85,
+            85,
+            94,
+            94,
+            94,
+            94,
+            85,
+            85
+          ]
+        },
+        "N": {
+          "top_min": 2,
+          "top_max": 3,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            100,
+            100,
+            112,
+            112,
+            112,
+            112,
+            100,
+            100
+          ]
+        },
+        "W": {
+          "top_min": 3,
+          "top_max": 4,
+          "bottom_min": 15,
+          "bottom_max": 15,
+          "opaque_pixels": [
+            85,
+            85,
+            94,
+            94,
+            94,
+            94,
+            85,
+            85
+          ]
+        }
+      }
+    },
+    "exact_duplicate_adjacent_frames_1based": {
+      "idle": {
+        "S": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "E": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "N": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "W": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      },
+      "walk": {
+        "S": [],
+        "E": [],
+        "N": [],
+        "W": []
+      },
+      "run": {
+        "S": [],
+        "E": [],
+        "N": [
+          [
+            3,
+            4
+          ],
+          [
+            7,
+            8
+          ]
+        ],
+        "W": []
+      },
+      "jump": {
+        "S": [],
+        "E": [],
+        "N": [],
+        "W": []
+      },
+      "float": {
+        "S": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "E": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "N": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ],
+        "W": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            1
+          ]
+        ]
+      }
+    },
+    "adjacent_frame_diffs": {
+      "idle": {
+        "S": [
+          0,
+          55,
+          0,
+          0,
+          0,
+          55,
+          0,
+          0
+        ],
+        "E": [
+          0,
+          97,
+          0,
+          0,
+          0,
+          97,
+          0,
+          0
+        ],
+        "N": [
+          0,
+          71,
+          0,
+          0,
+          0,
+          71,
+          0,
+          0
+        ],
+        "W": [
+          0,
+          97,
+          0,
+          0,
+          0,
+          97,
+          0,
+          0
+        ]
+      },
+      "walk": {
+        "S": [
+          98,
+          117,
+          64,
+          36,
+          104,
+          86,
+          57,
+          40
+        ],
+        "E": [
+          241,
+          210,
+          81,
+          310,
+          349,
+          303,
+          104,
+          182
+        ],
+        "N": [
+          58,
+          68,
+          17,
+          53,
+          68,
+          68,
+          20,
+          55
+        ],
+        "W": [
+          241,
+          210,
+          81,
+          310,
+          349,
+          303,
+          104,
+          182
+        ]
+      },
+      "run": {
+        "S": [
+          257,
+          238,
+          97,
+          277,
+          257,
+          246,
+          104,
+          280
+        ],
+        "E": [
+          374,
+          268,
+          156,
+          358,
+          370,
+          294,
+          190,
+          349
+        ],
+        "N": [
+          119,
+          81,
+          0,
+          115,
+          119,
+          81,
+          0,
+          115
+        ],
+        "W": [
+          374,
+          268,
+          156,
+          358,
+          370,
+          294,
+          190,
+          349
+        ]
+      },
+      "jump": {
+        "S": [
+          252,
+          277,
+          166,
+          205,
+          137,
+          274,
+          231,
+          216
+        ],
+        "E": [
+          164,
+          206,
+          126,
+          146,
+          104,
+          181,
+          224,
+          224
+        ],
+        "N": [
+          238,
+          262,
+          163,
+          202,
+          134,
+          264,
+          227,
+          213
+        ],
+        "W": [
+          164,
+          206,
+          126,
+          146,
+          104,
+          181,
+          224,
+          224
+        ]
+      },
+      "float": {
+        "S": [
+          0,
+          55,
+          0,
+          0,
+          0,
+          55,
+          0,
+          0
+        ],
+        "E": [
+          0,
+          54,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0
+        ],
+        "N": [
+          0,
+          64,
+          0,
+          0,
+          0,
+          64,
+          0,
+          0
+        ],
+        "W": [
+          0,
+          54,
+          0,
+          0,
+          0,
+          54,
+          0,
+          0
+        ]
+      }
+    },
+    "palette_used_count": 9,
+    "frames": 160,
+    "jump_pose": {
+      "grounded_frames": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "airborne_frames": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "pose_table": [
+        {
+          "frame": 0,
+          "pose": "crouch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 1,
+          "pose": "launch",
+          "phase": "takeoff",
+          "grounded": true,
+          "dy": 0
+        },
+        {
+          "frame": 2,
+          "pose": "rise",
+          "phase": "rise",
+          "grounded": false,
+          "dy": -2
+        },
+        {
+          "frame": 3,
+          "pose": "apex",
+          "phase": "apex",
+          "grounded": false,
+          "dy": -3
+        },
+        {
+          "frame": 4,
+          "pose": "fall1",
+          "phase": "fall",
+          "grounded": false,
+          "dy": -2
+        },
+        {
+          "frame": 5,
+          "pose": "fall2",
+          "phase": "fall",
+          "grounded": false,
+          "dy": -1
+        },
+        {
+          "frame": 6,
+          "pose": "land",
+          "phase": "land",
+          "grounded": true,
+          "dy": 2
+        },
+        {
+          "frame": 7,
+          "pose": "recover",
+          "phase": "land",
+          "grounded": true,
+          "dy": 0
+        }
+      ]
+    }
+  }
+}

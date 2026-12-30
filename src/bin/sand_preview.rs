@@ -12,7 +12,8 @@
 
 use pixel_water_sim::terrain::art::{Facing, SpriteImage, player_frame, prop_sprite};
 use terrain_engine::{
-    Biome, CHUNK_PX, SandParticles, SandSim, TerrainEngine, biome_def, render_sand_overlay,
+    AMBIENT_GRAIN_TARGET, Biome, CHUNK_PX, SandParticles, SandSim, TerrainEngine, biome_def,
+    render_sand_overlay,
 };
 
 struct Opts {
@@ -180,11 +181,11 @@ fn sandbox(seed: u64, warm_secs: f32) -> (SandSim, SandParticles) {
     sim.set_all_sand();
     let mut particles = SandParticles::new(seed);
     let bounds = [0.0, 0.0, PANEL_W as f32, PANEL_H as f32];
-    particles.populate(&sim, bounds, 160);
+    particles.populate(&sim, bounds, AMBIENT_GRAIN_TARGET);
     let ticks = (warm_secs * 15.0).round() as usize;
     for _ in 0..ticks {
         sim.tick(1.0 / 15.0);
-        particles.step(1.0 / 15.0, &sim, bounds, 160, sim.time());
+        particles.step(1.0 / 15.0, &sim, bounds, AMBIENT_GRAIN_TARGET, sim.time());
     }
     (sim, particles)
 }
@@ -212,12 +213,12 @@ fn stamp_trail(sim: &mut SandSim, particles: &mut SandParticles, base_x: f32, ba
         last = (x, y);
         for _ in 0..2 {
             sim.tick(1.0 / 15.0);
-            particles.step(1.0 / 15.0, sim, bounds, 160, sim.time());
+            particles.step(1.0 / 15.0, sim, bounds, AMBIENT_GRAIN_TARGET, sim.time());
         }
     }
     for _ in 0..18 {
         sim.tick(1.0 / 15.0);
-        particles.step(1.0 / 15.0, sim, bounds, 160, sim.time());
+        particles.step(1.0 / 15.0, sim, bounds, AMBIENT_GRAIN_TARGET, sim.time());
     }
     last
 }
@@ -384,10 +385,10 @@ fn write_in_world(o: &Opts) -> Result<(), String> {
     let mut particles = SandParticles::new(o.seed);
     let bounds = [ox as f32, oy as f32, (ox + PANEL_W) as f32, (oy + PANEL_H) as f32];
     if sim.has_sand() {
-        particles.populate(&sim, bounds, 120);
+        particles.populate(&sim, bounds, AMBIENT_GRAIN_TARGET);
         for _ in 0..30 {
             sim.tick(1.0 / 15.0);
-            particles.step(1.0 / 15.0, &sim, bounds, 120, sim.time());
+            particles.step(1.0 / 15.0, &sim, bounds, AMBIENT_GRAIN_TARGET, sim.time());
         }
         let base_x = ox as f32 + 120.0;
         let base_y = oy as f32 + 150.0;
@@ -410,12 +411,12 @@ fn write_in_world(o: &Opts) -> Result<(), String> {
             end = (x, y);
             for _ in 0..2 {
                 sim.tick(1.0 / 15.0);
-                particles.step(1.0 / 15.0, &sim, bounds, 120, sim.time());
+                particles.step(1.0 / 15.0, &sim, bounds, AMBIENT_GRAIN_TARGET, sim.time());
             }
         }
         for _ in 0..20 {
             sim.tick(1.0 / 15.0);
-            particles.step(1.0 / 15.0, &sim, bounds, 120, sim.time());
+            particles.step(1.0 / 15.0, &sim, bounds, AMBIENT_GRAIN_TARGET, sim.time());
         }
         let rgba = render_sand_overlay(&sim, Some(&particles));
         panel.blit_rgba(&rgba, PANEL_W as usize, PANEL_H as usize, 0, 0);

@@ -6,12 +6,14 @@ description = "Standalone 3/4 top-down pixel-art physics water simulation experi
 default-run = "pixel_water_sim"
 
 [workspace]
-members = ["crates/terrain_engine"]
+members = ["crates/terrain_engine", "crates/terrain_smooth", "crates/water_beds"]
 
 [dependencies]
 bevy = { version = "0.20", default-features = false, features = ["2d", "ui"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 terrain_engine = { path = "crates/terrain_engine" }
+terrain_smooth = { path = "crates/terrain_smooth" }
+water_beds = { path = "crates/water_beds" }
 
 # Keep dependencies optimized in dev builds so pixel simulation & rendering stay 60+ FPS.
 [profile.dev.package."*"]

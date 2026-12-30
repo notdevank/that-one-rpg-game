@@ -11,6 +11,8 @@ use bevy::{
     window::PrimaryWindow,
 };
 
+use std::sync::OnceLock;
+
 use crate::sky_pass::{NightTintCanvas, SKY_TEX_HEIGHT, SKY_TEX_WIDTH, SkyPassCamera};
 use crate::world_fx::{
     SkyState, WORLD_KIND_CANOPY, WORLD_KIND_GROUND, WORLD_KIND_LILY, WORLD_KIND_PUDDLE,
@@ -41,6 +43,13 @@ pub const SIM_SUBSTEPS: usize = 2;
 
 /// 3/4 top-down camera foreshortening ratio (Y / X) on the ground plane (~40° tilt).
 pub const PERSPECTIVE_Y_SCALE: f32 = 0.64;
+
+/// Longest baked shoreline-to-water reflection distance (`meta_tex.b` mirror distance, virtual
+/// pixels). Water pixels mirror scene art across the first land row north of them at `y - 2*d`.
+pub const REFL_DIST_MAX: usize = 96;
+/// `meta_tex.b` packs reflection distance into `0..=230` (leaving `242` for lily pads and
+/// `255` for wet sand), matching `reflect_shoreline_art()` in `water_pixel.wesl`.
+pub const REFL_DIST_PACK: f32 = 230.0;
 
 /// Wave propagation speed coefficient (c^2 along X) and shallow-water refraction slowing.
 pub const WAVE_SPEED: f32 = 0.44;
@@ -198,7 +207,7 @@ pub const POND_SKY_WAVE_TILT: f32 = 0.52;
 pub const POND_SKY_PERSPECTIVE: f32 = 1.0;
 
 /// Swamp sky-cubemap reflection tuning: a muted, tea-stained mirror over the blackwater.
-pub const SWAMP_SKY_REFLECTION_STRENGTH: f32 = 0.48;
+pub const SWAMP_SKY_REFLECTION_STRENGTH: f32 = 0.55;
 pub const SWAMP_SKY_WAVE_TILT: f32 = 0.58;
 pub const SWAMP_SKY_PERSPECTIVE: f32 = 0.92;
 
@@ -219,12 +228,12 @@ pub fn sky_params_for_scene(scene: WaterSceneKind) -> Vec4 {
             SWAMP_SKY_WAVE_TILT,
             SWAMP_SKY_PERSPECTIVE,
         ),
-        WaterSceneKind::Cenote => Vec4::new(1.0, 0.62, 0.46, 1.0),
-        // River: keep the sky mirror minimal so the cobalt bands, streaks and whitewater
-        // stay the dominant read of the flowing water.
-        WaterSceneKind::River => Vec4::new(1.0, 0.12, 0.46, 1.0),
-        WaterSceneKind::Beach => Vec4::new(1.0, 0.72, 0.44, 1.0),
-        WaterSceneKind::Ocean => Vec4::new(1.0, 0.80, 0.40, 1.0),
+        WaterSceneKind::Cenote => Vec4::new(1.0, 0.70, 0.46, 1.0),
+        // River: moderate sky mirror so calm bends glint sunlit sky, clouds, sun/moon and stars
+        // while the emerald bands, current ribbons and whitewater stay crisp and dominant.
+        WaterSceneKind::River => Vec4::new(1.0, 0.50, 0.44, 1.0),
+        WaterSceneKind::Beach => Vec4::new(1.0, 0.78, 0.44, 1.0),
+        WaterSceneKind::Ocean => Vec4::new(1.0, 0.85, 0.40, 1.0),
     }
 }
 
@@ -340,11 +349,7 @@ const TREE_MID: [u8; 4] = [68, 140, 72, 255];
 const TREE_SHAD: [u8; 4] = [34, 82, 56, 255];
 const TREE_OUTLINE: [u8; 4] = [20, 48, 38, 255];
 
-const LILY_HI: [u8; 4] = [126, 198, 96, 255];
 const LILY_MID: [u8; 4] = [62, 134, 72, 255];
-const LILY_RIM: [u8; 4] = [26, 68, 46, 255];
-const LOTUS_PINK: [u8; 4] = [248, 182, 198, 255];
-const LOTUS_CORE: [u8; 4] = [252, 218, 108, 255];
 
 // --- Gloamfen Swamp Palette: hue-shifted wetland palette, light from top-left ---
 // Peat mud / moss banks
@@ -396,7 +401,6 @@ const SWAMP_LOTUS_CORE: [u8; 4] = [255, 226, 122, 255];
 const SWAMP_ROCK_HI: [u8; 4] = [154, 154, 134, 255];
 const SWAMP_ROCK_MID: [u8; 4] = [106, 112, 104, 255];
 const SWAMP_ROCK_SHAD: [u8; 4] = [64, 74, 72, 255];
-const SWAMP_ROCK_OUTLINE: [u8; 4] = [34, 42, 44, 255];
 const SWAMP_GLOWCAP_HI: [u8; 4] = [233, 255, 244, 255];
 const SWAMP_GLOWCAP_MID: [u8; 4] = [159, 230, 208, 255];
 const SWAMP_GLOWCAP_SHAD: [u8; 4] = [84, 156, 142, 255];
@@ -470,6 +474,1562 @@ enum BedStyle {
     Beach,
     Cenote,
     Swamp,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LilyBloom {
+    PinkLotus,
+    CreamLily,
+    GoldenLily,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ReedStyle {
+    CattailIris,
+    TropicalSedge,
+    SwampIris,
+}
+
+/// Biome rules driving deterministic, habitat-aware procedural flora generation on any
+/// water body (no hardcoded per-scene coordinate tables).
+#[derive(Clone, Copy)]
+struct FloraProfile {
+    seed: i32,
+    lily_bloom: LilyBloom,
+    lily_prob: f32,
+    royal_lily_prob: f32,
+    hyacinth_prob: f32,
+    lettuce_prob: f32,
+    azolla_prob: f32,
+    max_calm_flow: f32,
+    lily_depth: (f32, f32),
+    preserve_center_mirror: bool,
+    reed_style: ReedStyle,
+    reed_prob: f32,
+    horsetail_prob: f32,
+    marigold_prob: f32,
+    fern_prob: f32,
+    taro_prob: f32,
+    liana_prob: f32,
+    duckweed_prob: f32,
+    sea_oats_prob: f32,
+    morning_glory_prob: f32,
+    tide_pool_prob: f32,
+}
+
+// ============================================================================
+// PIXEL CRAWLER WATER ROCKS — cut directly from the embedded Pixel Crawler
+// Free Pack `Rocks.png` and `Vegetation.png` sheets (Anokolisa) at native 1x
+// scale, palette-remapped per biome, and composed into boulder clusters,
+// slabs, pebble scatters, crystal outcrops, ore stones and mossy cobbles.
+// ============================================================================
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum WaterRockKind {
+    PackGreyBoulder,
+    PackEarthBoulder,
+    PackDarkOchre,
+    MossyLimestone,
+    LayeredRiverSlate,
+    BasaltColumn,
+    GraniteRiverCobble,
+    LichenSandstone,
+    TidePoolVolcanic,
+    CoralLimestone,
+    WetBogGranite,
+    SeaCrystalCluster,
+    OreVeinedRock,
+    ChalkRiverStone,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum WaterRockShape {
+    ChunkyBoulder,
+    TallSpire,
+    TwinCluster,
+    SteppedShelf,
+    BasaltTriad,
+    CrystalFan,
+    TwinPair,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ShoreStoneKind {
+    GreyTaupeCobble,
+    EarthBrownPebble,
+    WetRiverSlab,
+    MossyFlatRock,
+    BarnacleCoastalSlab,
+    OreFleckPebble,
+}
+
+/// Deterministic Pixel Crawler rock archetype selector per biome & boulder seed.
+fn pick_water_rock_kind(scene: WaterSceneKind, seed: i32) -> WaterRockKind {
+    let r = hash2(seed.wrapping_mul(31).wrapping_add(7), seed.wrapping_mul(17).wrapping_sub(11));
+    match scene {
+        WaterSceneKind::River => {
+            if r < 0.20 {
+                WaterRockKind::LayeredRiverSlate
+            } else if r < 0.36 {
+                WaterRockKind::PackGreyBoulder
+            } else if r < 0.50 {
+                WaterRockKind::MossyLimestone
+            } else if r < 0.62 {
+                WaterRockKind::PackEarthBoulder
+            } else if r < 0.72 {
+                WaterRockKind::GraniteRiverCobble
+            } else if r < 0.82 {
+                WaterRockKind::BasaltColumn
+            } else if r < 0.90 {
+                WaterRockKind::ChalkRiverStone
+            } else if r < 0.96 {
+                WaterRockKind::OreVeinedRock
+            } else {
+                WaterRockKind::SeaCrystalCluster
+            }
+        }
+        WaterSceneKind::Cenote => {
+            if r < 0.24 {
+                WaterRockKind::MossyLimestone
+            } else if r < 0.42 {
+                WaterRockKind::PackGreyBoulder
+            } else if r < 0.58 {
+                WaterRockKind::BasaltColumn
+            } else if r < 0.72 {
+                WaterRockKind::LayeredRiverSlate
+            } else if r < 0.84 {
+                WaterRockKind::SeaCrystalCluster
+            } else if r < 0.93 {
+                WaterRockKind::OreVeinedRock
+            } else {
+                WaterRockKind::ChalkRiverStone
+            }
+        }
+        WaterSceneKind::Pond => {
+            if r < 0.26 {
+                WaterRockKind::MossyLimestone
+            } else if r < 0.46 {
+                WaterRockKind::PackGreyBoulder
+            } else if r < 0.64 {
+                WaterRockKind::PackEarthBoulder
+            } else if r < 0.78 {
+                WaterRockKind::GraniteRiverCobble
+            } else if r < 0.90 {
+                WaterRockKind::LichenSandstone
+            } else {
+                WaterRockKind::ChalkRiverStone
+            }
+        }
+        WaterSceneKind::Beach => {
+            if r < 0.36 {
+                WaterRockKind::TidePoolVolcanic
+            } else if r < 0.64 {
+                WaterRockKind::CoralLimestone
+            } else if r < 0.80 {
+                WaterRockKind::BasaltColumn
+            } else if r < 0.91 {
+                WaterRockKind::PackEarthBoulder
+            } else {
+                WaterRockKind::PackDarkOchre
+            }
+        }
+        WaterSceneKind::Swamp | WaterSceneKind::Ocean => {
+            if r < 0.42 {
+                WaterRockKind::WetBogGranite
+            } else if r < 0.64 {
+                WaterRockKind::PackDarkOchre
+            } else if r < 0.82 {
+                WaterRockKind::MossyLimestone
+            } else {
+                WaterRockKind::PackGreyBoulder
+            }
+        }
+    }
+}
+
+/// Picks the silhouette / composition family for a rock kind, size & seed.
+fn pick_water_rock_shape(kind: WaterRockKind, rx: f32, seed: i32) -> WaterRockShape {
+    match kind {
+        WaterRockKind::SeaCrystalCluster => return WaterRockShape::CrystalFan,
+        WaterRockKind::BasaltColumn => return WaterRockShape::BasaltTriad,
+        _ => {}
+    }
+    let r = hash2(seed.wrapping_mul(43).wrapping_add(13), seed.wrapping_mul(29).wrapping_sub(5));
+    match kind {
+        WaterRockKind::LayeredRiverSlate => {
+            if r < 0.36 {
+                WaterRockShape::SteppedShelf
+            } else if r < 0.62 {
+                WaterRockShape::TwinCluster
+            } else if r < 0.82 {
+                WaterRockShape::TwinPair
+            } else {
+                WaterRockShape::ChunkyBoulder
+            }
+        }
+        WaterRockKind::OreVeinedRock => {
+            if r < 0.44 && rx >= 11.0 {
+                WaterRockShape::TallSpire
+            } else if r < 0.78 {
+                WaterRockShape::ChunkyBoulder
+            } else {
+                WaterRockShape::TwinPair
+            }
+        }
+        _ => {
+            if rx >= 11.0 && r < 0.28 {
+                WaterRockShape::TallSpire
+            } else if r < 0.46 {
+                WaterRockShape::ChunkyBoulder
+            } else if r < 0.62 {
+                WaterRockShape::TwinCluster
+            } else if r < 0.76 {
+                WaterRockShape::SteppedShelf
+            } else if r < 0.88 {
+                WaterRockShape::TwinPair
+            } else {
+                WaterRockShape::ChunkyBoulder
+            }
+        }
+    }
+}
+
+fn pick_shore_stone_kind(scene: WaterSceneKind, seed: i32) -> ShoreStoneKind {
+    let r = hash2(seed.wrapping_mul(19).wrapping_add(5), seed.wrapping_mul(23).wrapping_add(3));
+    match scene {
+        WaterSceneKind::Beach | WaterSceneKind::Ocean => {
+            if r < 0.62 {
+                ShoreStoneKind::BarnacleCoastalSlab
+            } else if r < 0.84 {
+                ShoreStoneKind::EarthBrownPebble
+            } else {
+                ShoreStoneKind::GreyTaupeCobble
+            }
+        }
+        WaterSceneKind::River => {
+            if r < 0.28 {
+                ShoreStoneKind::WetRiverSlab
+            } else if r < 0.52 {
+                ShoreStoneKind::GreyTaupeCobble
+            } else if r < 0.72 {
+                ShoreStoneKind::EarthBrownPebble
+            } else if r < 0.88 {
+                ShoreStoneKind::MossyFlatRock
+            } else {
+                ShoreStoneKind::OreFleckPebble
+            }
+        }
+        WaterSceneKind::Cenote => {
+            if r < 0.34 {
+                ShoreStoneKind::MossyFlatRock
+            } else if r < 0.60 {
+                ShoreStoneKind::GreyTaupeCobble
+            } else if r < 0.82 {
+                ShoreStoneKind::WetRiverSlab
+            } else {
+                ShoreStoneKind::OreFleckPebble
+            }
+        }
+        WaterSceneKind::Pond => {
+            if r < 0.34 {
+                ShoreStoneKind::MossyFlatRock
+            } else if r < 0.62 {
+                ShoreStoneKind::GreyTaupeCobble
+            } else if r < 0.86 {
+                ShoreStoneKind::EarthBrownPebble
+            } else {
+                ShoreStoneKind::WetRiverSlab
+            }
+        }
+        WaterSceneKind::Swamp => {
+            if r < 0.56 {
+                ShoreStoneKind::MossyFlatRock
+            } else {
+                ShoreStoneKind::EarthBrownPebble
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Embedded Pixel Crawler sheets (`Rocks.png` 208x304, `Vegetation.png` 400x432)
+// ----------------------------------------------------------------------------
+
+struct PcSheet {
+    w: i32,
+    h: i32,
+    px: Vec<[u8; 4]>,
+}
+
+impl PcSheet {
+    fn decode(bytes: &[u8]) -> Self {
+        let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
+            .expect("embedded Pixel Crawler PNG must decode")
+            .to_rgba8();
+        let (w, h) = (img.width() as i32, img.height() as i32);
+        Self {
+            w,
+            h,
+            px: img.into_raw().chunks_exact(4).map(|p| [p[0], p[1], p[2], p[3]]).collect(),
+        }
+    }
+
+    #[inline]
+    fn get(&self, x: i32, y: i32) -> [u8; 4] {
+        if x < 0 || y < 0 || x >= self.w || y >= self.h {
+            [0, 0, 0, 0]
+        } else {
+            self.px[(y * self.w + x) as usize]
+        }
+    }
+}
+
+fn pc_rocks_sheet() -> &'static PcSheet {
+    static S: OnceLock<PcSheet> = OnceLock::new();
+    S.get_or_init(|| {
+        PcSheet::decode(include_bytes!(
+            "../assets/Pixel Crawler - Free Pack/Environment/Props/Static/Rocks.png"
+        ))
+    })
+}
+
+fn pc_veg_sheet() -> &'static PcSheet {
+    static S: OnceLock<PcSheet> = OnceLock::new();
+    S.get_or_init(|| {
+        PcSheet::decode(include_bytes!(
+            "../assets/Pixel Crawler - Free Pack/Environment/Props/Static/Vegetation.png"
+        ))
+    })
+}
+
+// ----------------------------------------------------------------------------
+// Palettes: the 3 exact Pixel Crawler rock ramps + biome recolours
+// (index 0 = outline / dark face, 1 = deep bevel, 2 = shade, 3 = mid, 4 = hi)
+// ----------------------------------------------------------------------------
+
+type PcRamp = [[u8; 4]; 5];
+
+/// Grey-family source ramp used to decode every grey/brown/ochre pack sprite
+/// (all three families share identical silhouette + tone maps).
+const PC_RAMP_SRC: PcRamp = [
+    [40, 28, 13, 255],
+    [63, 53, 44, 255],
+    [94, 82, 69, 255],
+    [115, 104, 93, 255],
+    [139, 130, 121, 255],
+];
+const PC_RAMP_GREY: PcRamp = PC_RAMP_SRC;
+const PC_RAMP_BROWN: PcRamp = [
+    [40, 28, 13, 255],
+    [88, 53, 30, 255],
+    [108, 67, 38, 255],
+    [134, 89, 50, 255],
+    [159, 108, 63, 255],
+];
+const PC_RAMP_OCHRE: PcRamp = [
+    [22, 15, 9, 255],
+    [48, 29, 14, 255],
+    [62, 40, 12, 255],
+    [79, 52, 14, 255],
+    [97, 64, 16, 255],
+];
+const PC_RAMP_SLATE: PcRamp = [
+    [18, 27, 35, 255],
+    [37, 53, 67, 255],
+    [57, 77, 94, 255],
+    [77, 99, 118, 255],
+    [108, 131, 150, 255],
+];
+const PC_RAMP_BASALT: PcRamp = [
+    [14, 16, 20, 255],
+    [33, 37, 44, 255],
+    [51, 57, 66, 255],
+    [72, 78, 88, 255],
+    [102, 108, 118, 255],
+];
+const PC_RAMP_SAND: PcRamp = [
+    [49, 31, 16, 255],
+    [97, 66, 37, 255],
+    [124, 88, 52, 255],
+    [156, 115, 72, 255],
+    [192, 152, 104, 255],
+];
+const PC_RAMP_CHALK: PcRamp = [
+    [43, 40, 35, 255],
+    [91, 86, 77, 255],
+    [121, 115, 104, 255],
+    [154, 148, 136, 255],
+    [192, 186, 172, 255],
+];
+const PC_RAMP_BOG: PcRamp = [
+    [21, 26, 17, 255],
+    [48, 58, 40, 255],
+    [69, 83, 58, 255],
+    [94, 110, 79, 255],
+    [125, 141, 106, 255],
+];
+const PC_RAMP_CORAL: PcRamp = [
+    [48, 34, 28, 255],
+    [98, 78, 68, 255],
+    [130, 106, 94, 255],
+    [168, 142, 126, 255],
+    [206, 182, 164, 255],
+];
+const PC_RAMP_GRANITE: PcRamp = [
+    [38, 28, 24, 255],
+    [70, 56, 48, 255],
+    [98, 82, 70, 255],
+    [130, 112, 98, 255],
+    [164, 144, 126, 255],
+];
+
+/// Foliage greens taken from `Vegetation.png` (dark outline -> bright new growth).
+const PC_MOSS_6: [[u8; 4]; 6] = [
+    [42, 53, 13, 255],
+    [53, 80, 14, 255],
+    [67, 102, 17, 255],
+    [79, 122, 17, 255],
+    [101, 151, 20, 255],
+    [145, 151, 20, 255],
+];
+const PC_BOG_MOSS_6: [[u8; 4]; 6] = [
+    [30, 40, 18, 255],
+    [45, 62, 18, 255],
+    [56, 82, 26, 255],
+    [70, 100, 40, 255],
+    [90, 122, 58, 255],
+    [122, 150, 84, 255],
+];
+const PC_ALGAE_5: [[u8; 4]; 5] = [
+    [28, 62, 46, 255],
+    [40, 84, 54, 255],
+    [58, 112, 64, 255],
+    [80, 140, 76, 255],
+    [108, 166, 88, 255],
+];
+const PC_LICHEN_4: [[u8; 4]; 4] = [
+    [70, 78, 28, 255],
+    [94, 102, 38, 255],
+    [128, 134, 54, 255],
+    [158, 164, 76, 255],
+];
+const PC_CORAL_4: [[u8; 4]; 4] = [
+    [96, 52, 62, 255],
+    [140, 72, 80, 255],
+    [184, 98, 102, 255],
+    [226, 154, 142, 255],
+];
+const PC_BARNACLE_3: [[u8; 4]; 3] = [
+    [176, 166, 150, 255],
+    [214, 206, 184, 255],
+    [240, 236, 222, 255],
+];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PcAccent {
+    None,
+    Moss,
+    BogMoss,
+    Algae,
+    Lichen,
+    Coral,
+    Barnacle,
+    Ore,
+    Crystal,
+}
+
+fn water_rock_style(kind: WaterRockKind) -> (PcRamp, PcAccent) {
+    match kind {
+        WaterRockKind::PackGreyBoulder => (PC_RAMP_GREY, PcAccent::None),
+        WaterRockKind::PackEarthBoulder => (PC_RAMP_BROWN, PcAccent::None),
+        WaterRockKind::PackDarkOchre => (PC_RAMP_OCHRE, PcAccent::None),
+        WaterRockKind::MossyLimestone => (PC_RAMP_GREY, PcAccent::Moss),
+        WaterRockKind::LayeredRiverSlate => (PC_RAMP_SLATE, PcAccent::None),
+        WaterRockKind::BasaltColumn => (PC_RAMP_BASALT, PcAccent::None),
+        WaterRockKind::GraniteRiverCobble => (PC_RAMP_GRANITE, PcAccent::None),
+        WaterRockKind::LichenSandstone => (PC_RAMP_SAND, PcAccent::Lichen),
+        WaterRockKind::TidePoolVolcanic => (PC_RAMP_BASALT, PcAccent::Algae),
+        WaterRockKind::CoralLimestone => (PC_RAMP_CORAL, PcAccent::Coral),
+        WaterRockKind::WetBogGranite => (PC_RAMP_BOG, PcAccent::BogMoss),
+        WaterRockKind::SeaCrystalCluster => (PC_RAMP_BASALT, PcAccent::Crystal),
+        WaterRockKind::OreVeinedRock => (PC_RAMP_GREY, PcAccent::Ore),
+        WaterRockKind::ChalkRiverStone => (PC_RAMP_CHALK, PcAccent::None),
+    }
+}
+
+fn shore_stone_style(kind: ShoreStoneKind) -> (PcRamp, PcAccent) {
+    match kind {
+        ShoreStoneKind::GreyTaupeCobble => (PC_RAMP_GREY, PcAccent::None),
+        ShoreStoneKind::EarthBrownPebble => (PC_RAMP_BROWN, PcAccent::None),
+        ShoreStoneKind::WetRiverSlab => (PC_RAMP_SLATE, PcAccent::None),
+        ShoreStoneKind::MossyFlatRock => (PC_RAMP_GREY, PcAccent::Moss),
+        ShoreStoneKind::BarnacleCoastalSlab => (PC_RAMP_CORAL, PcAccent::Barnacle),
+        ShoreStoneKind::OreFleckPebble => (PC_RAMP_OCHRE, PcAccent::Ore),
+    }
+}
+
+// ----------------------------------------------------------------------------
+// Sprite rects cut from the packed sheet
+// ----------------------------------------------------------------------------
+
+#[derive(Clone, Copy)]
+struct PcRect {
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+}
+
+const fn pc_rect(x: i32, y: i32, w: i32, h: i32) -> PcRect {
+    PcRect { x, y, w, h }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PcSprite {
+    Spire,
+    Chunk,
+    Med16,
+    Med14,
+    Small15,
+    Small10,
+    Peb11x9,
+    Peb8x7,
+    Peb8x6,
+    Peb7x6,
+    Peb7x5,
+    Peb6x4,
+}
+
+impl PcSprite {
+    fn rect(self) -> PcRect {
+        match self {
+            PcSprite::Spire => pc_rect(98, 19, 28, 43),
+            PcSprite::Chunk => pc_rect(131, 19, 26, 27),
+            PcSprite::Med16 => pc_rect(176, 17, 16, 14),
+            PcSprite::Med14 => pc_rect(161, 19, 14, 11),
+            PcSprite::Small15 => pc_rect(144, 51, 15, 10),
+            PcSprite::Small10 => pc_rect(131, 53, 10, 7),
+            PcSprite::Peb11x9 => pc_rect(177, 68, 11, 9),
+            PcSprite::Peb8x7 => pc_rect(164, 69, 8, 7),
+            PcSprite::Peb8x6 => pc_rect(181, 54, 8, 6),
+            PcSprite::Peb7x6 => pc_rect(165, 54, 7, 6),
+            PcSprite::Peb7x5 => pc_rect(148, 70, 7, 5),
+            PcSprite::Peb6x4 => pc_rect(133, 71, 6, 4),
+        }
+    }
+
+    fn size(self) -> (i32, i32) {
+        let r = self.rect();
+        (r.w, r.h)
+    }
+}
+
+/// Pixel Crawler crystal shards (bottom-right of `Rocks.png`).
+const PC_CRYS_MAIN: PcRect = pc_rect(146, 279, 12, 25);
+const PC_CRYS_MED: PcRect = pc_rect(179, 289, 10, 15);
+const PC_CRYS_SMALL: PcRect = pc_rect(164, 289, 8, 15);
+/// Pixel Crawler ore chip rows (copper, silver, gold).
+const PC_ORE_COPPER: [PcRect; 2] = [pc_rect(101, 119, 7, 4), pc_rect(116, 119, 7, 4)];
+const PC_ORE_SILVER: [PcRect; 2] = [pc_rect(101, 151, 7, 4), pc_rect(116, 151, 7, 4)];
+const PC_ORE_GOLD: [PcRect; 2] = [pc_rect(101, 183, 7, 4), pc_rect(116, 183, 7, 4)];
+/// Small green sprigs from `Vegetation.png` perched on mossy rocks.
+const PC_SPRIGS: [PcRect; 5] = [
+    pc_rect(3, 150, 5, 8),
+    pc_rect(36, 149, 10, 9),
+    pc_rect(21, 164, 7, 10),
+    pc_rect(3, 178, 11, 13),
+    pc_rect(20, 180, 9, 11),
+];
+
+// ----------------------------------------------------------------------------
+// Composition canvas + accent passes
+// ----------------------------------------------------------------------------
+
+struct PcCanvas {
+    w: i32,
+    h: i32,
+    px: Vec<[u8; 4]>,
+}
+
+impl PcCanvas {
+    fn new(w: i32, h: i32) -> Self {
+        Self {
+            w,
+            h,
+            px: vec![[0, 0, 0, 0]; (w * h) as usize],
+        }
+    }
+
+    #[inline]
+    fn put(&mut self, x: i32, y: i32, c: [u8; 4]) {
+        if x >= 0 && y >= 0 && x < self.w && y < self.h && c[3] != 0 {
+            self.px[(y * self.w + x) as usize] = c;
+        }
+    }
+
+    #[inline]
+    fn get(&self, x: i32, y: i32) -> [u8; 4] {
+        if x >= 0 && y >= 0 && x < self.w && y < self.h {
+            self.px[(y * self.w + x) as usize]
+        } else {
+            [0, 0, 0, 0]
+        }
+    }
+
+    fn stamp(
+        &mut self,
+        sheet: &PcSheet,
+        rect: PcRect,
+        dx: i32,
+        dy: i32,
+        remap: Option<(PcRamp, PcRamp)>,
+    ) {
+        for j in 0..rect.h {
+            for i in 0..rect.w {
+                let p = sheet.get(rect.x + i, rect.y + j);
+                if p[3] == 0 {
+                    continue;
+                }
+                let col = match remap {
+                    Some((src, tgt)) => {
+                        let mut c = p;
+                        for k in 0..5 {
+                            if p[0] == src[k][0] && p[1] == src[k][1] && p[2] == src[k][2] {
+                                c = tgt[k];
+                                break;
+                            }
+                        }
+                        c
+                    }
+                    None => p,
+                };
+                self.put(dx + i, dy + j, col);
+            }
+        }
+    }
+
+    fn bounds(&self) -> Option<(i32, i32, i32, i32)> {
+        let mut x0 = self.w;
+        let mut y0 = self.h;
+        let mut x1 = -1;
+        let mut y1 = -1;
+        for y in 0..self.h {
+            for x in 0..self.w {
+                if self.px[(y * self.w + x) as usize][3] != 0 {
+                    x0 = x0.min(x);
+                    y0 = y0.min(y);
+                    x1 = x1.max(x);
+                    y1 = y1.max(y);
+                }
+            }
+        }
+        if x1 < 0 { None } else { Some((x0, y0, x1, y1)) }
+    }
+}
+
+#[inline]
+fn pc_ramp_index(ramp: PcRamp, c: [u8; 4]) -> i32 {
+    for (i, r) in ramp.iter().enumerate() {
+        if r[0] == c[0] && r[1] == c[1] && r[2] == c[2] {
+            return i as i32;
+        }
+    }
+    -1
+}
+
+/// Moss cap over the sunlit crown of the main boulder, staying inside the pack's
+/// tone map so the rock keeps its chunky faceted shading under the greenery.
+fn apply_moss_overlay(
+    cv: &mut PcCanvas,
+    ramp: PcRamp,
+    moss: &[[u8; 4]; 6],
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    seed: i32,
+    with_sprig: bool,
+) {
+    let w = (x1 - x0 + 1).max(1) as f32;
+    let h = (y1 - y0 + 1).max(1) as f32;
+    let cx = x0 as f32 + w * 0.38;
+    let cy = y0 as f32 + h * 0.30;
+    let rx = (w * 0.48).max(1.0);
+    let ry = (h * 0.36).max(1.0);
+    for y in (y0 - 1)..=(y1 + 1) {
+        for x in (x0 - 1)..=(x1 + 1) {
+            let c = cv.get(x, y);
+            if c[3] == 0 {
+                continue;
+            }
+            let idx = pc_ramp_index(ramp, c);
+            if idx <= 0 {
+                continue;
+            }
+            let u = (x as f32 - cx) / rx;
+            let v = (y as f32 - cy) / ry;
+            let d = (u * u + v * v).sqrt();
+            let noise = hash2(
+                (seed ^ 0x51).wrapping_add((x >> 1).wrapping_mul(17)),
+                (y >> 1).wrapping_mul(31),
+            );
+            if d + (noise - 0.5) * 0.45 < 1.0 {
+                let mi = idx.min(4) as usize;
+                let m = if idx >= 4 && v < -0.35 { moss[5] } else { moss[mi] };
+                cv.put(x, y, m);
+            }
+        }
+    }
+    if with_sprig {
+        let sprig = PC_SPRIGS[(seed.unsigned_abs() as usize) % PC_SPRIGS.len()];
+        let sx = x0 + (w * 0.42) as i32 - sprig.w / 2;
+        let sy = y0 - sprig.h + 2;
+        cv.stamp(pc_veg_sheet(), sprig, sx, sy, None);
+    }
+}
+
+/// Intertidal algae / seaweed skirt hugging the wet lower band of a coastal rock.
+fn apply_algae_overlay(
+    cv: &mut PcCanvas,
+    ramp: PcRamp,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    seed: i32,
+) {
+    let h = (y1 - y0 + 1).max(1) as f32;
+    let line = y0 as f32 + h * 0.66;
+    for y in y0..=y1 {
+        for x in x0..=x1 {
+            let c = cv.get(x, y);
+            if c[3] == 0 {
+                continue;
+            }
+            let idx = pc_ramp_index(ramp, c);
+            if idx <= 0 {
+                continue;
+            }
+            let wave = ((x as f32 * 0.5 + seed as f32 * 0.7).sin()) * 2.0;
+            if (y as f32) > line + wave {
+                let m = PC_ALGAE_5[((idx - 1) as usize).min(PC_ALGAE_5.len() - 1)];
+                cv.put(x, y, m);
+            }
+        }
+    }
+}
+
+/// Pale lichen blotches scattered across a warm sandstone face.
+fn apply_lichen_overlay(
+    cv: &mut PcCanvas,
+    ramp: PcRamp,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    seed: i32,
+) {
+    let w = x1 - x0 + 1;
+    let h = y1 - y0 + 1;
+    for k in 0..4i32 {
+        let hx = hash2((seed ^ 0x2A).wrapping_add(k * 97), 31 + k * 7);
+        let hy = hash2((seed ^ 0x2B).wrapping_add(k * 53), 77 + k * 11);
+        let cx = x0 + 3 + (hx * (w - 6).max(1) as f32) as i32;
+        let cy = y0 + 3 + (hy * (h - 6).max(1) as f32) as i32;
+        let rx = 2 + ((k * 7 + (hx * 10.0) as i32) % 2);
+        let ry = 1 + ((k * 3 + (hy * 10.0) as i32) % 2);
+        for dy in -ry..=ry {
+            for dx in -rx..=rx {
+                if dx * dx * ry * ry + dy * dy * rx * rx <= rx * rx * ry * ry {
+                    let c = cv.get(cx + dx, cy + dy);
+                    if c[3] == 0 {
+                        continue;
+                    }
+                    let idx = pc_ramp_index(ramp, c);
+                    if idx >= 2 {
+                        let m = PC_LICHEN_4[(idx - 2).min(3) as usize];
+                        cv.put(cx + dx, cy + dy, m);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Dusty-rose coral polyp tufts tucked on pale coastal limestone.
+fn apply_coral_overlay(
+    cv: &mut PcCanvas,
+    ramp: PcRamp,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    seed: i32,
+) {
+    let w = x1 - x0 + 1;
+    let h = y1 - y0 + 1;
+    for k in 0..3i32 {
+        let hx = hash2((seed ^ 0x4C).wrapping_add(k * 61), 13 + k * 5);
+        let hy = hash2((seed ^ 0x4D).wrapping_add(k * 37), 53 + k * 11);
+        let cx = x0 + 4 + (hx * (w - 8).max(1) as f32) as i32;
+        let cy = y0 + 4 + (hy * (h - 8).max(1) as f32) as i32;
+        for (dx, dy) in [(0i32, 0i32), (1, 0), (0, 1), (-1, 1), (1, 1), (0, -1)] {
+            let c = cv.get(cx + dx, cy + dy);
+            if c[3] == 0 {
+                continue;
+            }
+            let idx = pc_ramp_index(ramp, c);
+            if idx >= 2 {
+                let m = PC_CORAL_4[(idx - 1).clamp(0, 3) as usize];
+                cv.put(cx + dx, cy + dy, m);
+            }
+        }
+    }
+}
+
+/// Tiny pale barnacle flecks on tidal slabs.
+fn apply_barnacle_overlay(
+    cv: &mut PcCanvas,
+    ramp: PcRamp,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    seed: i32,
+) {
+    let w = x1 - x0 + 1;
+    let h = y1 - y0 + 1;
+    for k in 0..4i32 {
+        let hx = hash2((seed ^ 0x6A).wrapping_add(k * 41), 19 + k * 9);
+        let hy = hash2((seed ^ 0x6B).wrapping_add(k * 29), 43 + k * 7);
+        let cx = x0 + 3 + (hx * (w - 6).max(1) as f32) as i32;
+        let cy = y0 + 3 + (hy * (h - 6).max(1) as f32) as i32;
+        for (dx, dy) in [(0i32, 0i32), (1, 0), (0, 1)] {
+            let c = cv.get(cx + dx, cy + dy);
+            if c[3] == 0 {
+                continue;
+            }
+            let idx = pc_ramp_index(ramp, c);
+            if idx >= 2 {
+                cv.put(cx + dx, cy + dy, PC_BARNACLE_3[(idx - 2).min(2) as usize]);
+            }
+        }
+    }
+}
+
+/// Scatters pack ore chips (copper / silver / gold) onto the rock face.
+fn apply_ore_overlay(
+    cv: &mut PcCanvas,
+    _ramp: PcRamp,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    seed: i32,
+) {
+    let rocks = pc_rocks_sheet();
+    let metal = (seed.unsigned_abs() as usize) % 3;
+    let chips: &[PcRect; 2] = match metal {
+        0 => &PC_ORE_COPPER,
+        1 => &PC_ORE_SILVER,
+        _ => &PC_ORE_GOLD,
+    };
+    let count = if hash2(seed ^ 0x3D, 5) > 0.5 { 2 } else { 1 };
+    let w = x1 - x0 + 1;
+    let h = y1 - y0 + 1;
+    let mut placed = 0i32;
+    for attempt in 0..12i32 {
+        if placed >= count {
+            break;
+        }
+        let hx = hash2((seed ^ 0x3A).wrapping_add(attempt * 13), 7 + attempt);
+        let hy = hash2((seed ^ 0x4B).wrapping_add(attempt * 17), 23 + attempt);
+        let rect = chips[((seed.unsigned_abs() as usize) + attempt as usize) % 2];
+        let px = x0 + 4 + (hx * (w - 10).max(1) as f32) as i32;
+        let py = y0 + 4 + (hy * (h - 10).max(1) as f32) as i32;
+        let mut ok = true;
+        for j in 0..rect.h {
+            for i in 0..rect.w {
+                if rocks.get(rect.x + i, rect.y + j)[3] > 0 && cv.get(px + i, py + j)[3] == 0 {
+                    ok = false;
+                }
+            }
+        }
+        if ok {
+            cv.stamp(rocks, rect, px, py, None);
+            placed += 1;
+        }
+    }
+}
+
+/// Grows a Pixel Crawler crystal cluster at the front-left base of the rock.
+fn apply_crystal_overlay(
+    cv: &mut PcCanvas,
+    x0: i32,
+    y0: i32,
+    x1: i32,
+    y1: i32,
+    _seed: i32,
+) {
+    let rocks = pc_rocks_sheet();
+    let _ = y0;
+    let bx = x0 + ((x1 - x0 + 1) as f32 * 0.32) as i32;
+    let by = y1 + 1;
+    cv.stamp(rocks, PC_CRYS_SMALL, bx - PC_CRYS_SMALL.w - 2, by - PC_CRYS_SMALL.h + 2, None);
+    cv.stamp(rocks, PC_CRYS_MAIN, bx - PC_CRYS_MAIN.w / 2, by - PC_CRYS_MAIN.h + 1, None);
+    cv.stamp(rocks, PC_CRYS_MED, bx + PC_CRYS_MAIN.w / 2 + 1, by - PC_CRYS_MED.h + 1, None);
+}
+
+// ----------------------------------------------------------------------------
+// Layout: pick a pack piece (or cluster of pieces) that fills the footprint
+// ----------------------------------------------------------------------------
+
+#[derive(Clone, Copy)]
+struct PcPiece {
+    sprite: PcSprite,
+    ox: i32,
+    oy: i32,
+}
+
+fn pick_pc_companion(want_w: i32, seed: i32, k: i32) -> PcSprite {
+    const CANDS: [PcSprite; 10] = [
+        PcSprite::Peb6x4,
+        PcSprite::Peb7x5,
+        PcSprite::Peb7x6,
+        PcSprite::Peb8x6,
+        PcSprite::Peb8x7,
+        PcSprite::Small10,
+        PcSprite::Peb11x9,
+        PcSprite::Med14,
+        PcSprite::Small15,
+        PcSprite::Med16,
+    ];
+    let want = want_w.clamp(6, 16);
+    let jitter = if hash2((seed ^ 0x77).wrapping_add(k * 13), 0x37 + k * 19) > 0.5 { 1 } else { 0 };
+    let mut best = CANDS[0];
+    let mut best_d = i32::MAX;
+    for (i, &s) in CANDS.iter().enumerate() {
+        let w = s.size().0;
+        if want >= 13 && w < 10 {
+            continue;
+        }
+        if want <= 9 && w > 11 {
+            continue;
+        }
+        let d = (w - want).abs() * 10 + ((i as i32 + jitter) % 3);
+        if d < best_d {
+            best_d = d;
+            best = s;
+        }
+    }
+    best
+}
+
+fn pc_rock_pieces(shape: WaterRockShape, tw: i32, seed: i32) -> Vec<PcPiece> {
+    let v = (hash2((seed ^ 0x1F3).wrapping_mul(7), 0x37) * 1000.0) as i32;
+    let mut pieces: Vec<PcPiece> = Vec::with_capacity(4);
+    // Clean paired boulders sitting side by side (two similar-sized pack rocks).
+    if shape == WaterRockShape::TwinPair {
+        let (a, b, dx, dy) = if tw >= 36 {
+            (PcSprite::Med16, PcSprite::Med16, 9, 1)
+        } else if tw >= 30 {
+            (PcSprite::Med16, PcSprite::Med16, 8, 1)
+        } else if tw >= 26 {
+            (PcSprite::Med16, PcSprite::Med16, 5, 1)
+        } else if tw >= 22 {
+            (PcSprite::Med14, PcSprite::Med14, 4, 1)
+        } else if tw >= 18 {
+            (PcSprite::Med14, PcSprite::Small10, 4, 1)
+        } else if tw >= 14 {
+            (PcSprite::Peb11x9, PcSprite::Peb8x6, 3, 1)
+        } else {
+            (PcSprite::Peb7x6, PcSprite::Peb6x4, 3, 1)
+        };
+        pieces.push(PcPiece { sprite: a, ox: -dx, oy: 0 });
+        pieces.push(PcPiece { sprite: b, ox: dx, oy: dy });
+        return pieces;
+    }
+    // Low, wide slab pair from medium pack rocks (clean horizontal stepping-stone silhouette).
+    if shape == WaterRockShape::SteppedShelf {
+        if tw >= 30 {
+            let dx = if tw >= 34 { 9 } else { 7 };
+            pieces.push(PcPiece { sprite: PcSprite::Med16, ox: -dx, oy: 0 });
+            pieces.push(PcPiece { sprite: PcSprite::Med16, ox: dx, oy: 1 });
+        } else if tw >= 23 {
+            pieces.push(PcPiece { sprite: PcSprite::Med16, ox: -5, oy: 0 });
+            pieces.push(PcPiece { sprite: PcSprite::Med16, ox: 5, oy: 1 });
+        } else if tw >= 18 {
+            pieces.push(PcPiece { sprite: PcSprite::Med14, ox: -2, oy: 0 });
+            pieces.push(PcPiece { sprite: PcSprite::Small10, ox: 6, oy: 1 });
+        } else if tw >= 13 {
+            let sp = if v % 2 == 0 { PcSprite::Small15 } else { PcSprite::Med14 };
+            pieces.push(PcPiece { sprite: sp, ox: 0, oy: 0 });
+        } else {
+            pieces.push(PcPiece { sprite: PcSprite::Small10, ox: 0, oy: 0 });
+        }
+        return pieces;
+    }
+    let tall = matches!(shape, WaterRockShape::TallSpire | WaterRockShape::BasaltTriad);
+
+    if tall && tw >= 27 {
+        pieces.push(PcPiece { sprite: PcSprite::Spire, ox: 0, oy: 0 });
+    } else if tall && (14..27).contains(&tw) {
+        let base = if tw >= 20 { PcSprite::Med14 } else { PcSprite::Small10 };
+        let top = if v % 2 == 0 { PcSprite::Med14 } else { PcSprite::Small10 };
+        let (_, bh) = base.size();
+        let (_, th) = top.size();
+        pieces.push(PcPiece { sprite: base, ox: 0, oy: 0 });
+        pieces.push(PcPiece {
+            sprite: top,
+            ox: if v % 3 == 0 { 1 } else { -1 },
+            oy: -(bh - th / 2),
+        });
+    } else if tw >= 23 {
+        let sprite = if shape == WaterRockShape::ChunkyBoulder && v % 3 == 0 && tw >= 27 {
+            PcSprite::Spire
+        } else {
+            PcSprite::Chunk
+        };
+        pieces.push(PcPiece { sprite, ox: 0, oy: 0 });
+    } else if tw >= 19 {
+        pieces.push(PcPiece { sprite: PcSprite::Med16, ox: 0, oy: 0 });
+    } else if tw >= 14 {
+        let sprite = match v % 3 {
+            0 => PcSprite::Med14,
+            1 => PcSprite::Small15,
+            _ => PcSprite::Med16,
+        };
+        pieces.push(PcPiece { sprite, ox: 0, oy: 0 });
+    } else {
+        let sprite = match v % 4 {
+            0 => PcSprite::Small10,
+            1 => PcSprite::Peb11x9,
+            2 => PcSprite::Peb8x7,
+            _ => PcSprite::Peb8x6,
+        };
+        pieces.push(PcPiece { sprite, ox: 0, oy: 0 });
+    }
+
+    let measure = |p: &PcPiece| -> (i32, i32) {
+        let (w, _) = p.sprite.size();
+        let left = p.ox - w / 2;
+        (left, left + w - 1)
+    };
+    let mut x0 = i32::MAX;
+    let mut x1 = i32::MIN;
+    for p in &pieces {
+        let (l, r) = measure(p);
+        x0 = x0.min(l);
+        x1 = x1.max(r);
+    }
+    let max_comp = if tw >= 34 { 2 } else { 1 };
+    for k in 0..max_comp {
+        let cur_w = x1 - x0 + 1;
+        let gap = tw - cur_w;
+        if gap < 3 {
+            break;
+        }
+        let comp = pick_pc_companion(gap + 4, seed, k);
+        let (cw, ch) = comp.size();
+        let right = ((v + k) % 2) == 0;
+        let left = if right { x1 - 3 } else { x0 + 4 - cw };
+        let ox = left + cw / 2;
+        let oy = if ch <= 7 {
+            2
+        } else if ch <= 11 {
+            1
+        } else {
+            0
+        };
+        let p = PcPiece { sprite: comp, ox, oy };
+        let (l, r) = measure(&p);
+        x0 = x0.min(l);
+        x1 = x1.max(r);
+        pieces.push(p);
+    }
+    pieces
+}
+
+fn compose_water_rock(kind: WaterRockKind, shape: WaterRockShape, tw: i32, seed: i32) -> PcCanvas {
+    let (ramp, accent) = water_rock_style(kind);
+    let pieces = pc_rock_pieces(shape, tw, seed);
+    const AX: i32 = 44;
+    const AY: i32 = 62;
+    let mut cv = PcCanvas::new(96, 80);
+    let rocks = pc_rocks_sheet();
+    let mut main_bounds = (AX - 8, AY - 16, AX + 8, AY);
+    for (pi, p) in pieces.iter().enumerate() {
+        let r = p.sprite.rect();
+        let left = AX + p.ox - r.w / 2;
+        let top = AY + p.oy - r.h + 1;
+        cv.stamp(rocks, r, left, top, Some((PC_RAMP_SRC, ramp)));
+        if pi == 0 {
+            main_bounds = (left, top, left + r.w - 1, top + r.h - 1);
+        }
+    }
+    let (x0, y0, x1, y1) = main_bounds;
+    match accent {
+        PcAccent::None => {}
+        PcAccent::Moss => apply_moss_overlay(&mut cv, ramp, &PC_MOSS_6, x0, y0, x1, y1, seed, true),
+        PcAccent::BogMoss => {
+            apply_moss_overlay(&mut cv, ramp, &PC_BOG_MOSS_6, x0, y0, x1, y1, seed, true)
+        }
+        PcAccent::Algae => apply_algae_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        PcAccent::Lichen => apply_lichen_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        PcAccent::Coral => apply_coral_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        PcAccent::Barnacle => apply_barnacle_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        PcAccent::Ore => apply_ore_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        PcAccent::Crystal => apply_crystal_overlay(&mut cv, x0, y0, x1, y1, seed),
+    }
+    cv
+}
+
+fn compose_shore_stone(kind: ShoreStoneKind, tw: i32, seed: i32) -> PcCanvas {
+    let (ramp, accent) = shore_stone_style(kind);
+    let pieces = pc_rock_pieces(WaterRockShape::SteppedShelf, tw, seed);
+    const AX: i32 = 36;
+    const AY: i32 = 52;
+    let mut cv = PcCanvas::new(80, 70);
+    let rocks = pc_rocks_sheet();
+    let mut main_bounds = (AX - 6, AY - 12, AX + 6, AY);
+    for (pi, p) in pieces.iter().enumerate() {
+        let r = p.sprite.rect();
+        let left = AX + p.ox - r.w / 2;
+        let top = AY + p.oy - r.h + 1;
+        cv.stamp(rocks, r, left, top, Some((PC_RAMP_SRC, ramp)));
+        if pi == 0 {
+            main_bounds = (left, top, left + r.w - 1, top + r.h - 1);
+        }
+    }
+    let (x0, y0, x1, y1) = main_bounds;
+    match accent {
+        PcAccent::Moss => apply_moss_overlay(&mut cv, ramp, &PC_MOSS_6, x0, y0, x1, y1, seed, false),
+        PcAccent::Barnacle => apply_barnacle_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        PcAccent::Ore => apply_ore_overlay(&mut cv, ramp, x0, y0, x1, y1, seed),
+        _ => {}
+    }
+    cv
+}
+
+/// Crop a `PcCanvas` to its opaque bounding box and return `(width, height, bottom_pad, rgba)`.
+fn crop_pc_canvas(cv: &PcCanvas, anchor_y: i32) -> (u32, u32, u32, Vec<u8>) {
+    let mut x0 = cv.w;
+    let mut y0 = cv.h;
+    let mut x1 = -1i32;
+    let mut y1 = -1i32;
+    for y in 0..cv.h {
+        for x in 0..cv.w {
+            if cv.get(x, y)[3] != 0 {
+                x0 = x0.min(x);
+                y0 = y0.min(y);
+                x1 = x1.max(x);
+                y1 = y1.max(y);
+            }
+        }
+    }
+    if x1 < x0 || y1 < y0 {
+        return (1, 1, 0, vec![0, 0, 0, 0]);
+    }
+    let w = (x1 - x0 + 1) as u32;
+    let h = (y1 - y0 + 1) as u32;
+    let mut out = vec![0u8; (w * h * 4) as usize];
+    for y in y0..=y1 {
+        for x in x0..=x1 {
+            let c = cv.get(x, y);
+            let off = (((y - y0) as u32 * w + (x - x0) as u32) * 4) as usize;
+            out[off..off + 4].copy_from_slice(&c);
+        }
+    }
+    let bottom_pad = (y1 - anchor_y).max(0) as u32;
+    (w, h, bottom_pad, out)
+}
+
+/// Render one deterministic procedural water rock sprite using the project's own
+/// `water.rs` Pixel Crawler rock composer. Returns `(width, height, base_offset_y, rgba)`.
+pub fn render_water_rock_sprite(
+    scene: WaterSceneKind,
+    width_px: i32,
+    seed: i32,
+) -> (u32, u32, u32, Vec<u8>) {
+    let kind = pick_water_rock_kind(scene, seed);
+    let shape = pick_water_rock_shape(kind, width_px as f32 * 0.5, seed);
+    let cv = compose_water_rock(kind, shape, width_px.clamp(12, 44), seed);
+    crop_pc_canvas(&cv, 62)
+}
+
+/// Render one deterministic procedural shore stone sprite using the project's own
+/// `water.rs` stone composer. Returns `(width, height, base_offset_y, rgba)`.
+pub fn render_shore_stone_sprite(
+    scene: WaterSceneKind,
+    width_px: i32,
+    seed: i32,
+) -> (u32, u32, u32, Vec<u8>) {
+    let kind = pick_shore_stone_kind(scene, seed);
+    let cv = compose_shore_stone(kind, width_px.clamp(8, 28), seed);
+    crop_pc_canvas(&cv, 52)
+}
+
+/// Fallback single-pixel rock fill used during the initial terrain tile pass before
+/// `paint_water_boulder` stamps the pack sprite: dark outline colour matches the
+/// landed rock silhouette so any uncovered footprint pixel reads as grounded base.
+fn paint_water_rock_pixel(
+    kind: WaterRockKind,
+    _fx: f32,
+    _fy: f32,
+    _nx: f32,
+    _ny: f32,
+    _seed: i32,
+    _wet_edge: bool,
+) -> [u8; 4] {
+    water_rock_style(kind).0[0]
+}
+
+/// Fallback single-pixel shore stone fill used during the initial terrain tile pass
+/// before `paint_shore_stone` stamps the pack sprite.
+fn paint_shore_stone_pixel(
+    kind: ShoreStoneKind,
+    _fx: f32,
+    _fy: f32,
+    _nx: f32,
+    _ny: f32,
+    _seed: i32,
+) -> [u8; 4] {
+    shore_stone_style(kind).0[0]
+}
+
+/// Painted pixels of one rock sprite in view space (`x`,`y` = top-left of the opaque
+/// bounds), collected during scene baking so the world-FX relief pass can put the real
+/// sprite shape (not just the collision ellipse) into the live height field.
+struct RockStamp {
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+    mask: Vec<bool>,
+}
+
+impl WaterSim {
+    /// Stamps a pixel belonging to a water rock silhouette.
+    /// Pixels over `TileKind::Water` switch to `TileKind::LilyPad` (keeping `view_solid = false`)
+    /// so `water_pixel.wesl` draws the pack sprite crisp above the animated water without
+    /// altering collision, flow deflection, or surf-smash geometry.
+    /// Overhang pixels over land and cliff tiles (`CliffWall`, `CliffTop`, `Waterfall`) paint
+    /// the full sprite silhouette in front of the backdrop while leaving the tile kinds
+    /// untouched, so rock sprites sitting against cliffs or the waterfall edge are never cut.
+    #[inline]
+    fn put_boulder_px(&mut self, x: i32, y: i32, col: [u8; 4], allow_overhang: bool) -> bool {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        if x < 0 || y < 0 || x >= vw || y >= vh {
+            return false;
+        }
+        let idx = self.vidx(x as usize, y as usize);
+        let k = self.view_kinds[idx];
+        match k {
+            TileKind::Rock => {
+                self.terrain_rgba[idx] = col;
+                true
+            }
+            TileKind::Water if allow_overhang => {
+                // Keep the Cenote waterfall plunge gully strictly open `TileKind::Water`.
+                if self.scene_kind == WaterSceneKind::Cenote
+                    && (y == 57 || y == 58 || y == 59 || y == 60 || y == 61)
+                    && (x as f32 - WATERFALL_X).abs() <= 16.5
+                {
+                    return false;
+                }
+                self.view_kinds[idx] = TileKind::LilyPad;
+                self.terrain_rgba[idx] = col;
+                true
+            }
+            TileKind::Grass
+            | TileKind::DrySand
+            | TileKind::WetSand
+            | TileKind::LilyPad
+            | TileKind::FlatShoreStone
+            | TileKind::CliffWall
+            | TileKind::CliffTop
+            | TileKind::Waterfall
+                if allow_overhang =>
+            {
+                self.terrain_rgba[idx] = col;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Paints a Pixel Crawler boulder from the embedded pack sheets, composed
+    /// and palette-remapped to fit the exact footprint ellipse (`rx`, `ry`).
+    fn paint_water_boulder(
+        &mut self,
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+        kind: WaterRockKind,
+        seed: i32,
+    ) -> Option<RockStamp> {
+        let tw = (rx * 2.0).round() as i32;
+        let shape = pick_water_rock_shape(kind, rx, seed);
+        let cv = compose_water_rock(kind, shape, tw, seed);
+        let Some((x0, y0, x1, y1)) = cv.bounds() else { return None };
+        let w = x1 - x0 + 1;
+        let left = cx.round() as i32 - w / 2 - x0;
+        let base_y = (cy + ry * 0.90).round() as i32;
+        let top = base_y - y1;
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+
+        // Fill the footprint ellipse's Rock pixels with the outline colour so any
+        // uncovered corner pixel merges with the pack sprite's contour.
+        let (ramp, _) = water_rock_style(kind);
+        let fx0 = (cx - rx - 2.0).floor() as i32;
+        let fx1 = (cx + rx + 2.0).ceil() as i32;
+        let fy0 = (cy - ry - 2.0).floor() as i32;
+        let fy1 = (cy + ry * 0.95).ceil() as i32;
+        for y in fy0..=fy1 {
+            for x in fx0..=fx1 {
+                if x < 0 || y < 0 || x >= vw || y >= vh {
+                    continue;
+                }
+                let idx = self.vidx(x as usize, y as usize);
+                if self.view_kinds[idx] == TileKind::Rock {
+                    self.terrain_rgba[idx] = ramp[0];
+                }
+            }
+        }
+
+        let spr_w = x1 - x0 + 1;
+        let spr_h = y1 - y0 + 1;
+        let mut mask = vec![false; (spr_w * spr_h) as usize];
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let c = cv.get(x, y);
+                if c[3] == 0 {
+                    continue;
+                }
+                if self.put_boulder_px(left + x, top + y, c, true) {
+                    mask[((y - y0) * spr_w + (x - x0)) as usize] = true;
+                }
+            }
+        }
+        Some(RockStamp {
+            x: left + x0,
+            y: top + y0,
+            w: spr_w,
+            h: spr_h,
+            mask,
+        })
+    }
+
+    /// Bakes each painted rock sprite's silhouette into `world_rgba` as raised
+    /// `WORLD_KIND_ROCK` terrain. The world-FX shader marches this height field toward the
+    /// live sun/moon every frame, so rock cast shadows, contact AO and sun/sky fill shading
+    /// follow the real-time sky (time of day, clouds and night) instead of a baked angle.
+    fn bake_boulder_world_relief(&mut self, stamps: &[RockStamp]) {
+        if stamps.is_empty() {
+            return;
+        }
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        for st in stamps {
+            // Per-column bottom of the painted silhouette: height rises from the rock's own
+            // contact line, so tall spires become tall casters and flat slabs stay low.
+            let mut col_base = vec![-1i32; st.w.max(0) as usize];
+            for xx in 0..st.w {
+                for yy in (0..st.h).rev() {
+                    if st.mask[(yy * st.w + xx) as usize] {
+                        col_base[xx as usize] = yy;
+                        break;
+                    }
+                }
+            }
+            for yy in 0..st.h {
+                for xx in 0..st.w {
+                    if !st.mask[(yy * st.w + xx) as usize] {
+                        continue;
+                    }
+                    let base = col_base[xx as usize];
+                    if base < 0 {
+                        continue;
+                    }
+                    let tx = st.x + xx;
+                    let ty = st.y + yy;
+                    if tx < 0 || ty < 0 || tx >= vw || ty >= vh {
+                        continue;
+                    }
+                    let idx = (ty as usize) * self.view_w + tx as usize;
+                    // Open water tiles stay flat ground: the water shader draws the surface
+                    // (painted overhang pixels already became LilyPad before this pass).
+                    if self.view_kinds[idx] == TileKind::Water {
+                        continue;
+                    }
+                    let h_px = ((base - yy) as f32 * 0.62).clamp(0.0, 18.0);
+                    self.world_rgba[idx] = [
+                        h_px.round().clamp(0.0, 255.0) as u8,
+                        (0.30_f32 * 255.0).round() as u8,
+                        WORLD_KIND_ROCK,
+                        255,
+                    ];
+                }
+            }
+        }
+    }
+
+    /// Paints a Pixel Crawler flat stepping stone / bankside slab from the pack sheets.
+    fn paint_shore_stone(
+        &mut self,
+        cx: f32,
+        cy: f32,
+        rx: f32,
+        ry: f32,
+        kind: ShoreStoneKind,
+        seed: i32,
+    ) -> Option<RockStamp> {
+        let tw = (rx * 2.0).round() as i32;
+        let cv = compose_shore_stone(kind, tw, seed);
+        let Some((x0, y0, x1, y1)) = cv.bounds() else { return None };
+        let w = x1 - x0 + 1;
+        let left = cx.round() as i32 - w / 2 - x0;
+        let base_y = (cy + ry * 0.86).round() as i32;
+        let top = base_y - y1;
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        let spr_w = x1 - x0 + 1;
+        let spr_h = y1 - y0 + 1;
+        let mut mask = vec![false; (spr_w * spr_h) as usize];
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let c = cv.get(x, y);
+                if c[3] == 0 {
+                    continue;
+                }
+                let wx = left + x;
+                let wy = top + y;
+                if wx < 1 || wy < 1 || wx >= vw - 1 || wy >= vh - 1 {
+                    continue;
+                }
+                let idx = self.vidx(wx as usize, wy as usize);
+                if matches!(
+                    self.view_kinds[idx],
+                    TileKind::FlatShoreStone | TileKind::WetSand | TileKind::DrySand | TileKind::Grass
+                ) {
+                    self.terrain_rgba[idx] = c;
+                    mask[((y - y0) * spr_w + (x - x0)) as usize] = true;
+                }
+            }
+        }
+        Some(RockStamp {
+            x: left + x0,
+            y: top + y0,
+            w: spr_w,
+            h: spr_h,
+            mask,
+        })
+    }
+
+    /// Procedurally scatters tiny crisp Pixel Crawler pebbles & pebble pairs along damp
+    /// `WetSand`/`DrySand` margins (exact pack sprites, palette-tinted per scene).
+    fn paint_procedural_shore_cobbles(&mut self, scene: WaterSceneKind, seed: i32, prob: f32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        let cw = 20i32;
+        let ch = 16i32;
+        let nx = (vw + cw - 1) / cw;
+        let ny = (vh + ch - 1) / ch;
+        let rocks = pc_rocks_sheet();
+        for cy in 0..ny {
+            for cx in 0..nx {
+                let cs = seed + 5107 + cx * 31 + cy * 73;
+                if hash2(cs, 1) > prob {
+                    continue;
+                }
+                let bx = cx * cw + 3 + (hash2(cs, 2) * (cw - 6).max(1) as f32) as i32;
+                let by = cy * ch + 3 + (hash2(cs, 3) * (ch - 6).max(1) as f32) as i32;
+                if bx < 4 || by < 4 || bx >= vw - 4 || by >= vh - 4 {
+                    continue;
+                }
+                let k = self.view_kinds[self.vidx(bx as usize, by as usize)];
+                if !matches!(k, TileKind::WetSand | TileKind::DrySand) {
+                    continue;
+                }
+                let stone_kind = pick_shore_stone_kind(scene, cs);
+                let (ramp, accent) = shore_stone_style(stone_kind);
+                let count = 1 + (hash2(cs, 4) * 2.4) as i32;
+                for m in 0..count {
+                    let ms = cs + m * 17;
+                    let sx = bx + ((hash2(ms, 5) - 0.5) * 9.0).round() as i32;
+                    let sy = by + ((hash2(ms, 6) - 0.5) * 5.0).round() as i32;
+                    let rx = 1.9 + hash2(ms, 7) * 2.2;
+                    let sprite = if rx < 2.5 {
+                        if hash2(ms, 9) > 0.5 { PcSprite::Peb6x4 } else { PcSprite::Peb7x5 }
+                    } else if rx < 3.4 {
+                        if hash2(ms, 9) > 0.5 { PcSprite::Peb7x6 } else { PcSprite::Peb8x6 }
+                    } else if rx < 4.2 {
+                        if hash2(ms, 9) > 0.5 { PcSprite::Peb8x7 } else { PcSprite::Peb11x9 }
+                    } else {
+                        PcSprite::Small10
+                    };
+                    let r = sprite.rect();
+                    let mut pc = PcCanvas::new(r.w + 8, r.h + 8);
+                    let lx = 4;
+                    let ly = 4;
+                    pc.stamp(rocks, r, lx, ly, Some((PC_RAMP_SRC, ramp)));
+                    let (x0, y0, x1, y1) = (lx, ly, lx + r.w - 1, ly + r.h - 1);
+                    match accent {
+                        PcAccent::Moss => {
+                            apply_moss_overlay(&mut pc, ramp, &PC_MOSS_6, x0, y0, x1, y1, ms, false);
+                        }
+                        PcAccent::Coral => apply_coral_overlay(&mut pc, ramp, x0, y0, x1, y1, ms),
+                        PcAccent::Barnacle => {
+                            apply_barnacle_overlay(&mut pc, ramp, x0, y0, x1, y1, ms);
+                        }
+                        PcAccent::Ore => apply_ore_overlay(&mut pc, ramp, x0, y0, x1, y1, ms),
+                        _ => {}
+                    }
+                    let left = sx - r.w / 2 - lx;
+                    let top = sy - r.h / 2 - ly;
+                    let mut ok = true;
+                    'chk: for j in 0..pc.h {
+                        for i in 0..pc.w {
+                            if pc.px[(j * pc.w + i) as usize][3] == 0 {
+                                continue;
+                            }
+                            let wx = left + i;
+                            let wy = top + j;
+                            if wx < 1 || wy < 1 || wx >= vw - 1 || wy >= vh - 1 {
+                                ok = false;
+                                break 'chk;
+                            }
+                            if !matches!(
+                                self.view_kinds[self.vidx(wx as usize, wy as usize)],
+                                TileKind::WetSand | TileKind::DrySand
+                            ) {
+                                ok = false;
+                                break 'chk;
+                            }
+                        }
+                    }
+                    if !ok {
+                        continue;
+                    }
+                    for j in 0..pc.h {
+                        for i in 0..pc.w {
+                            let c = pc.px[(j * pc.w + i) as usize];
+                            if c[3] == 0 {
+                                continue;
+                            }
+                            let wx = left + i;
+                            let wy = top + j;
+                            let idx = self.vidx(wx as usize, wy as usize);
+                            self.terrain_rgba[idx] = c;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 const RIVER_BED: BedPalette = BedPalette {
@@ -882,6 +2442,10 @@ pub struct WaterUniforms {
     pub sky_mood: Vec4,
     // (wind_x, wind_z, cloud_time_secs, moon_visibility)
     pub sky_wind: Vec4,
+    // (world_origin_x, world_origin_y, unused, unused) — view top-left in world screen px;
+    // world-anchored surface patterns add this so they stay fixed in the world while the
+    // camera scrolls. Zero in the fixed scenes.
+    pub world_origin: Vec4,
 }
 
 /// Custom Bevy `Material2d` executing strict integer-snapped crisp pixel-art water shading.
@@ -906,11 +2470,16 @@ pub struct WaterPixelMaterial {
     #[texture(9)]
     #[sampler(10)]
     pub sky_tex: Handle<Image>,
-    /// 6-cell pixel-art cloud atlas (`assets/clouds/cloud_atlas.png`) sampled by the pixel
-    /// sky cloud layer inside water reflections.
+    /// Legacy 6-cell pixel-cloud atlas (`assets/clouds/cloud_atlas.png`), kept embedded and
+    /// bound for compatibility; the live sky now draws procedural atmospheric cumulus in
+    /// `sky_pass.wesl` and mirrors it in `water_pixel.wesl`.
     #[texture(11)]
     #[sampler(12)]
     pub cloud_tex: Handle<Image>,
+    /// When true the material alpha-blends: solid land pixels are output transparent so
+    /// terrain sprites underneath show through (used by the open-world smooth-terrain
+    /// water overlay). The fixed 480×270 scenes keep this false (opaque full canvas).
+    pub blend: bool,
 }
 
 impl Material2d for WaterPixelMaterial {
@@ -921,8 +2490,19 @@ impl Material2d for WaterPixelMaterial {
     }
 
     fn alpha_mode(&self) -> AlphaMode2d {
-        AlphaMode2d::Opaque
+        if self.blend {
+            AlphaMode2d::Blend
+        } else {
+            AlphaMode2d::Opaque
+        }
     }
+}
+
+/// Registers the embedded `water_pixel.wesl` shader asset for apps that add
+/// `Material2dPlugin::<WaterPixelMaterial>` without the full `WaterPlugin` (for example the
+/// smooth-terrain showcase's open-world water overlay).
+pub fn register_embedded_water_shader(app: &mut App) {
+    embedded_asset!(app, "water_pixel.wesl");
 }
 
 /// Runtime copy of the tuning constants so values can be toggled dynamically.
@@ -1095,6 +2675,9 @@ pub struct WaterSim {
     pub sky_tex: Handle<Image>,
     /// Live cloud-shadow render target (mode 1 of `sky_pass.wesl`), sampled by `world_shader.wesl`.
     pub cloud_shadow_tex: Handle<Image>,
+    /// Real-time contact-hardening sun/moon shadow mask target (R = coverage, G = contact
+    /// closeness) rendered offscreen by `WorldFxPlugin` and sampled by `world_shader.wesl`.
+    pub world_shadow_mask_tex: Handle<Image>,
     /// 6-cell pixel-art cloud atlas shared with the sky pass and the water reflections.
     pub cloud_tex: Handle<Image>,
 
@@ -1108,11 +2691,19 @@ pub struct WaterSim {
     pub ocean_swell_timer: f32,
     pub ocean_swell_seq: u32,
     pub rng_state: u64,
+    /// Deterministic world seed driving procedural aquatic & shoreline flora placement
+    /// (also passed to `water_pixel.wesl` via `flow_params.w` for submerged flora).
+    pub flora_seed: u64,
     pub prev_cursor_sim: Option<(i32, i32)>,
     pub last_ripple_count: u64,
 }
 
 // --- Discrete Cel-Shading Pattern Helpers ---
+
+#[inline]
+fn default_flora_seed(scene: WaterSceneKind) -> u64 {
+    0x2B99_2DD2_u64 ^ ((scene as u64).wrapping_mul(0x9E37_79B9))
+}
 
 #[inline]
 fn hash2(ix: i32, iy: i32) -> f32 {
@@ -1419,9 +3010,41 @@ impl WaterSim {
         flow_tex: Handle<Image>,
         material_handle: Handle<WaterPixelMaterial>,
     ) -> Self {
+        let mut sim = Self::new_blank(
+            scene_kind,
+            view_w,
+            view_h,
+            sim_w,
+            sim_h,
+            scene_tex,
+            meta_tex,
+            sim_tex,
+            flow_tex,
+            material_handle,
+        );
+        sim.rebuild_active_scene();
+        sim
+    }
+
+    /// Creates a blank simulation with allocated maps and NO fixed scene baked. Used by
+    /// external world drivers (the smooth-terrain open-world water window), which fill the
+    /// depth / solid / flow maps themselves from world hydrology.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_blank(
+        scene_kind: WaterSceneKind,
+        view_w: usize,
+        view_h: usize,
+        sim_w: usize,
+        sim_h: usize,
+        scene_tex: Handle<Image>,
+        meta_tex: Handle<Image>,
+        sim_tex: Handle<Image>,
+        flow_tex: Handle<Image>,
+        material_handle: Handle<WaterPixelMaterial>,
+    ) -> Self {
         let sim_len = sim_w * sim_h;
         let view_len = view_w * view_h;
-        let mut sim = Self {
+        Self {
             scene_kind,
             scene_revision: 1,
             view_w,
@@ -1461,6 +3084,7 @@ impl WaterSim {
             world_tex: Handle::default(),
             sky_tex: Handle::default(),
             cloud_shadow_tex: Handle::default(),
+            world_shadow_mask_tex: Handle::default(),
             cloud_tex: Handle::default(),
             elapsed: 0.0,
             ambient_timer: 0.4,
@@ -1472,11 +3096,19 @@ impl WaterSim {
             ocean_swell_timer: 0.55,
             ocean_swell_seq: 0,
             rng_state: 0x9E37_79B9_7F4A_7C15,
+            flora_seed: default_flora_seed(scene_kind),
             prev_cursor_sim: None,
             last_ripple_count: 0,
-        };
-        sim.rebuild_active_scene();
-        sim
+        }
+    }
+
+    /// Rebuilds the active scene using a new deterministic flora seed so procedural worlds
+    /// (and tests) can re-roll all aquatic & shoreline vegetation cleanly.
+    #[allow(dead_code)]
+    pub fn rebuild_with_flora_seed(&mut self, seed: u64) {
+        self.flora_seed = seed;
+        self.scene_revision = self.scene_revision.wrapping_add(1);
+        self.rebuild_active_scene();
     }
 
     pub fn rebuild_active_scene(&mut self) {
@@ -1511,6 +3143,7 @@ impl WaterSim {
             return;
         }
         self.scene_kind = next;
+        self.flora_seed = default_flora_seed(next);
         self.scene_revision = self.scene_revision.wrapping_add(1);
         self.prev_cursor_sim = None;
         self.rebuild_active_scene();
@@ -2197,8 +3830,39 @@ impl WaterSim {
         let y_scale = cfg.perspective_y_scale.clamp(0.35, 1.0);
         let y_ratio_sq = y_scale * y_scale;
 
-        for y in 0..h {
-            for x in 0..w {
+        // Active-region bounds. The stencil only moves energy one cell per substep, so
+        // find the bounding box of every nonzero wave/foam cell, pad it by one cell, and
+        // run the physics only inside it. Outside the box curr/prev/foam are exactly zero
+        // and stay zero (writing `prev[idx] = next` there would write 0 over 0). In the
+        // open world the water field is calm almost everywhere, so this turns the full
+        // grid stencil into a cheap zero scan when nothing is moving.
+        let mut ax0 = w;
+        let mut ax1 = 0usize;
+        let mut ay0 = h;
+        let mut ay1 = 0usize;
+        for buf in [&self.curr, &self.prev, &self.foam] {
+            for y in 0..h {
+                let row = &buf[y * w..(y + 1) * w];
+                if let Some(first) = row.iter().position(|&v| v != 0.0) {
+                    let last = row.iter().rposition(|&v| v != 0.0).unwrap_or(first);
+                    ax0 = ax0.min(first);
+                    ax1 = ax1.max(last + 1);
+                    ay0 = ay0.min(y);
+                    ay1 = ay1.max(y + 1);
+                }
+            }
+        }
+        if ax0 >= ax1 || ay0 >= ay1 {
+            // Completely calm: every cell (including solid ones) already holds zeros.
+            return;
+        }
+        let x0 = ax0.saturating_sub(1);
+        let y0 = ay0.saturating_sub(1);
+        let x1 = (ax1 + 1).min(w);
+        let y1 = (ay1 + 1).min(h);
+
+        for y in y0..y1 {
+            for x in x0..x1 {
                 let idx = y * w + x;
                 if self.solid[idx] {
                     self.prev[idx] = 0.0;
@@ -2398,7 +4062,7 @@ impl WaterSim {
         let vw = self.view_w as i32;
         let vh = self.view_h as i32;
         let (weed_cw, weed_ch, weed_prob, weed_max_h, seed) = match style {
-            BedStyle::River => (21, 15, 0.24_f32, 8_i32, 101_i32),
+            BedStyle::River => (27, 19, 0.16_f32, 6_i32, 101_i32),
             BedStyle::Pond => (25, 17, 0.22_f32, 9_i32, 211_i32),
             BedStyle::Beach => (27, 17, 0.14_f32, 7_i32, 307_i32),
             BedStyle::Cenote => (24, 17, 0.20_f32, 8_i32, 409_i32),
@@ -2505,6 +4169,1815 @@ impl WaterSim {
         }
     }
 
+    /// Paints crisp cel-shaded floating lily pads with true open-water wedge cutouts, radial
+    /// veins, optional companion buds, and sculpted multi-petal lotus/water-lily blossoms.
+    /// Pixels inside the notch remain `TileKind::Water` so animated water shows through.
+    fn paint_lily_pads(
+        &mut self,
+        lilies: &[(f32, f32, f32, f32, bool)],
+        bloom: LilyBloom,
+        seed_base: i32,
+    ) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        let (bl_hi, bl_mid, bl_shad, core_hi, core_lo) = match bloom {
+            LilyBloom::PinkLotus => (
+                [255, 224, 234, 255],
+                [246, 166, 192, 255],
+                [206, 110, 148, 255],
+                [255, 228, 116, 255],
+                [226, 166, 62, 255],
+            ),
+            LilyBloom::CreamLily => (
+                [255, 252, 240, 255],
+                [240, 228, 200, 255],
+                [198, 186, 166, 255],
+                [254, 218, 96, 255],
+                [218, 152, 54, 255],
+            ),
+            LilyBloom::GoldenLily => (
+                [255, 242, 166, 255],
+                [242, 200, 92, 255],
+                [192, 140, 56, 255],
+                [255, 250, 210, 255],
+                [210, 128, 48, 255],
+            ),
+        };
+        const PAD_SUN: [u8; 4] = [156, 218, 112, 255];
+        const PAD_HI: [u8; 4] = [118, 192, 96, 255];
+        const PAD_MID: [u8; 4] = [58, 138, 76, 255];
+        const PAD_SHAD: [u8; 4] = [38, 102, 66, 255];
+        const PAD_RIM: [u8; 4] = [24, 64, 48, 255];
+
+        for (i, &(cx, cy, lrx, lry, has_flower)) in lilies.iter().enumerate() {
+            let notch_ang = (hash2(seed_base + i as i32 * 13, 7) - 0.5) * 2.2;
+            let (ca, sa) = (notch_ang.cos(), notch_ang.sin());
+            let x0 = (cx - lrx - 1.5).floor().max(0.0) as i32;
+            let x1 = (cx + lrx + 1.5).ceil().min((vw - 1) as f32) as i32;
+            let y0 = (cy - lry - 1.5).floor().max(0.0) as i32;
+            let y1 = (cy + lry + 1.5).ceil().min((vh - 1) as f32) as i32;
+
+            for y in y0..=y1 {
+                for x in x0..=x1 {
+                    let idx = self.vidx(x as usize, y as usize);
+                    if self.view_kinds[idx] != TileKind::Water {
+                        continue;
+                    }
+                    let nx = (x as f32 - cx) / lrx;
+                    let ny = (y as f32 - cy) / lry;
+                    let ang = ny.atan2(nx);
+                    // Subtle organic scallop around the outer pad edge
+                    let edge_r = 1.0 + 0.045 * (ang * 6.0 + i as f32 * 1.9).sin();
+                    let r2 = (nx * nx + ny * ny) / (edge_r * edge_r);
+                    if r2 > 1.0 {
+                        continue;
+                    }
+                    // True open-water V-notch rotated per pad
+                    let rx = nx * ca + ny * sa;
+                    let ry = -nx * sa + ny * ca;
+                    if rx > 0.08 && ry.abs() < 0.09 + 0.34 * rx {
+                        continue;
+                    }
+
+                    let mut c = PAD_MID;
+                    if r2 > 0.72 {
+                        c = PAD_RIM;
+                    } else if nx + ny < -0.50 {
+                        c = PAD_SUN;
+                    } else if nx + ny < -0.14 {
+                        c = PAD_HI;
+                    } else if nx + ny > 0.38 {
+                        c = PAD_SHAD;
+                    }
+                    // Subtle radial veins fanning from the notch heart
+                    if r2 > 0.14 && r2 < 0.68 {
+                        let v = (ang * 4.5 + i as f32 * 0.7).sin();
+                        if v > 0.91 {
+                            c = PAD_SHAD;
+                        } else if v < -0.92 && nx + ny < 0.05 {
+                            c = PAD_SUN;
+                        }
+                    }
+
+                    if has_flower {
+                        let fr = (nx * nx + ny * ny).sqrt();
+                        let petals = match bloom {
+                            LilyBloom::PinkLotus => 6.0,
+                            LilyBloom::CreamLily => 5.0,
+                            LilyBloom::GoldenLily => 5.0,
+                        };
+                        let petal_len = 0.42 + 0.22 * (ang * petals + 0.35 + i as f32).cos();
+                        if fr < 0.13 {
+                            c = if nx + ny < 0.0 { core_hi } else { core_lo };
+                        } else if fr < petal_len {
+                            let side = nx * 0.68 + ny * 0.72;
+                            c = if side < -0.12 {
+                                bl_hi
+                            } else if side > 0.22 {
+                                bl_shad
+                            } else {
+                                bl_mid
+                            };
+                        } else if fr < petal_len + 0.09 && ny > 0.0 {
+                            // Tiny cool petal contact shade on the pad beneath the bloom
+                            c = PAD_SHAD;
+                        }
+                    }
+
+                    self.view_kinds[idx] = TileKind::LilyPad;
+                    self.terrain_rgba[idx] = c;
+                }
+            }
+        }
+    }
+
+    /// Paints shoreline/emergent reed beds with curving blade leaves, velvety brown cattails,
+    /// blue-flag water irises, pickerelweed spikes, or white arrowhead blossoms.
+    /// Water-side pixels become `TileKind::LilyPad` (crisp above water, passable & non-blocking).
+    fn paint_reed_bed(
+        &mut self,
+        cx: f32,
+        cy: f32,
+        spread_x: f32,
+        spread_y: f32,
+        count: i32,
+        style: ReedStyle,
+        seed: i32,
+    ) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const REED_HI: [u8; 4] = [174, 214, 112, 255];
+        const REED_MID: [u8; 4] = [104, 166, 86, 255];
+        const REED_SHAD: [u8; 4] = [56, 114, 68, 255];
+        const REED_BASE: [u8; 4] = [32, 72, 54, 255];
+        const CAT_HI: [u8; 4] = [184, 118, 66, 255];
+        const CAT_MID: [u8; 4] = [134, 82, 48, 255];
+        const CAT_SHAD: [u8; 4] = [80, 48, 34, 255];
+        const IRIS_HI: [u8; 4] = [166, 186, 250, 255];
+        const IRIS_MID: [u8; 4] = [96, 120, 224, 255];
+        const IRIS_SHAD: [u8; 4] = [58, 68, 152, 255];
+        const PICK_HI: [u8; 4] = [212, 168, 246, 255];
+        const PICK_MID: [u8; 4] = [148, 102, 206, 255];
+        const PICK_SHAD: [u8; 4] = [92, 58, 140, 255];
+        const ARR_HI: [u8; 4] = [252, 252, 242, 255];
+        const ARR_MID: [u8; 4] = [216, 228, 214, 255];
+
+        let can_paint = |k: TileKind| -> bool {
+            matches!(k, TileKind::Water | TileKind::Grass | TileKind::DrySand | TileKind::WetSand)
+        };
+
+        for i in 0..count {
+            let s = seed + i * 17;
+            let r1 = hash2(s, 1);
+            let r2 = hash2(s, 2);
+            let r3 = hash2(s, 3);
+            let r4 = hash2(s, 4);
+            let r5 = hash2(s, 5);
+            let bx = cx + (r1 - 0.5) * spread_x * 2.0;
+            let by = cy + (r2 - 0.5) * spread_y * 2.0;
+            let bix = bx.round() as i32;
+            let biy = by.round() as i32;
+            if bix < 1 || biy < 1 || bix >= vw - 1 || biy >= vh - 1 {
+                continue;
+            }
+            if !can_paint(self.view_kinds[self.vidx(bix as usize, biy as usize)]) {
+                continue;
+            }
+
+            let hgt = match style {
+                ReedStyle::CattailIris => 7.0 + r3 * 8.0,
+                ReedStyle::TropicalSedge => 6.0 + r3 * 7.0,
+                ReedStyle::SwampIris => 6.0 + r3 * 6.5,
+            };
+            let lean = (r4 - 0.5) * 3.8;
+            let steps = hgt.ceil() as i32;
+            let head_kind = match style {
+                ReedStyle::CattailIris => {
+                    if r5 < 0.42 {
+                        1u8 // cattail
+                    } else if r5 < 0.62 {
+                        2u8 // blue-flag iris
+                    } else {
+                        0u8
+                    }
+                }
+                ReedStyle::TropicalSedge => {
+                    if r5 < 0.34 {
+                        3u8 // white arrowhead bloom
+                    } else {
+                        0u8
+                    }
+                }
+                ReedStyle::SwampIris => {
+                    if r5 < 0.68 {
+                        4u8 // pickerelweed / swamp iris spike
+                    } else {
+                        0u8
+                    }
+                }
+            };
+
+            let mut tip: Option<(i32, i32)> = None;
+            for step in 0..=steps {
+                let u = step as f32 / steps.max(1) as f32;
+                let sx = (bx + lean * u * u + (step as f32 * 0.75 + r4 * 5.0).sin() * 0.35).round() as i32;
+                let sy = (by - step as f32).round() as i32;
+                if sx < 1 || sy < 1 || sx >= vw - 1 || sy >= vh - 1 {
+                    break;
+                }
+                let ix = self.vidx(sx as usize, sy as usize);
+                let k = self.view_kinds[ix];
+                if !can_paint(k) {
+                    break;
+                }
+                if k == TileKind::Water {
+                    self.view_kinds[ix] = TileKind::LilyPad;
+                }
+                self.terrain_rgba[ix] = if step == 0 {
+                    REED_BASE
+                } else if u > 0.62 && r1 > 0.32 {
+                    REED_HI
+                } else if u > 0.28 {
+                    REED_MID
+                } else {
+                    REED_SHAD
+                };
+                if step >= steps - 1 {
+                    tip = Some((sx, sy));
+                }
+            }
+
+            if let Some((tx, ty)) = tip {
+                match head_kind {
+                    1 => {
+                        // Velvety 2x4 cattail head + 1px sunlit tip spike
+                        for dy in 0..4i32 {
+                            for dx in 0..2i32 {
+                                let hx = tx + dx;
+                                let hy = ty + dy + 1;
+                                if hx < 1 || hy < 1 || hx >= vw - 1 || hy >= vh - 1 {
+                                    continue;
+                                }
+                                let ix = self.vidx(hx as usize, hy as usize);
+                                if can_paint(self.view_kinds[ix]) {
+                                    if self.view_kinds[ix] == TileKind::Water {
+                                        self.view_kinds[ix] = TileKind::LilyPad;
+                                    }
+                                    self.terrain_rgba[ix] = if dy == 3 {
+                                        CAT_SHAD
+                                    } else if dx == 0 {
+                                        CAT_HI
+                                    } else {
+                                        CAT_MID
+                                    };
+                                }
+                            }
+                        }
+                        if ty >= 1 {
+                            let ix = self.vidx(tx as usize, (ty - 1) as usize);
+                            if can_paint(self.view_kinds[ix]) {
+                                if self.view_kinds[ix] == TileKind::Water {
+                                    self.view_kinds[ix] = TileKind::LilyPad;
+                                }
+                                self.terrain_rgba[ix] = REED_HI;
+                            }
+                        }
+                    }
+                    2 => {
+                        // Blue-flag water iris cluster (3-4 crisp cel petals)
+                        for &(ox, oy, col) in &[
+                            (-1i32, 0i32, IRIS_HI),
+                            (0, -1, IRIS_HI),
+                            (1, 0, IRIS_MID),
+                            (0, 0, IRIS_MID),
+                            (0, 1, IRIS_SHAD),
+                        ] {
+                            let hx = tx + ox;
+                            let hy = ty + oy;
+                            if hx < 1 || hy < 1 || hx >= vw - 1 || hy >= vh - 1 {
+                                continue;
+                            }
+                            let ix = self.vidx(hx as usize, hy as usize);
+                            if can_paint(self.view_kinds[ix]) {
+                                if self.view_kinds[ix] == TileKind::Water {
+                                    self.view_kinds[ix] = TileKind::LilyPad;
+                                }
+                                self.terrain_rgba[ix] = col;
+                            }
+                        }
+                    }
+                    3 => {
+                        // Crisp white arrowhead blossom
+                        for &(ox, oy, col) in &[
+                            (0i32, -1i32, ARR_HI),
+                            (-1, 0, ARR_HI),
+                            (1, 0, ARR_MID),
+                            (0, 0, [252, 218, 108, 255]),
+                        ] {
+                            let hx = tx + ox;
+                            let hy = ty + oy;
+                            if hx < 1 || hy < 1 || hx >= vw - 1 || hy >= vh - 1 {
+                                continue;
+                            }
+                            let ix = self.vidx(hx as usize, hy as usize);
+                            if can_paint(self.view_kinds[ix]) {
+                                if self.view_kinds[ix] == TileKind::Water {
+                                    self.view_kinds[ix] = TileKind::LilyPad;
+                                }
+                                self.terrain_rgba[ix] = col;
+                            }
+                        }
+                    }
+                    4 => {
+                        // Tall tapered violet-indigo pickerelweed flower spike
+                        for &(ox, oy, col) in &[
+                            (0i32, -2i32, PICK_HI),
+                            (0, -1, PICK_HI),
+                            (-1, 0, PICK_MID),
+                            (0, 0, PICK_MID),
+                            (1, 0, PICK_SHAD),
+                            (0, 1, PICK_SHAD),
+                        ] {
+                            let hx = tx + ox;
+                            let hy = ty + oy;
+                            if hx < 1 || hy < 1 || hx >= vw - 1 || hy >= vh - 1 {
+                                continue;
+                            }
+                            let ix = self.vidx(hx as usize, hy as usize);
+                            if can_paint(self.view_kinds[ix]) {
+                                if self.view_kinds[ix] == TileKind::Water {
+                                    self.view_kinds[ix] = TileKind::LilyPad;
+                                }
+                                self.terrain_rgba[ix] = col;
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+
+            // Arching low side leaf blade sprouting near the base
+            if steps > 4 {
+                let dir = if r4 >= 0.5 { 1.0 } else { -1.0 };
+                for step in 1..=3i32 {
+                    let lx = (bx + dir * step as f32 * 0.9).round() as i32;
+                    let ly = (by - step as f32 * 0.85).round() as i32;
+                    if lx < 1 || ly < 1 || lx >= vw - 1 || ly >= vh - 1 {
+                        continue;
+                    }
+                    let ix = self.vidx(lx as usize, ly as usize);
+                    if can_paint(self.view_kinds[ix]) {
+                        if self.view_kinds[ix] == TileKind::Water {
+                            self.view_kinds[ix] = TileKind::LilyPad;
+                        }
+                        self.terrain_rgba[ix] = if step == 3 {
+                            REED_HI
+                        } else if step == 2 {
+                            REED_MID
+                        } else {
+                            REED_SHAD
+                        };
+                    }
+                }
+            }
+        }
+    }
+
+    /// Paints a lush 3/4 top-down arching bank fern rosette on land tiles (`Grass`, `DrySand`,
+    /// `WetSand`, or `CliffTop`).
+    fn paint_bank_fern(&mut self, cx: f32, cy: f32, radius: f32, fronds: i32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const FERN_HI: [u8; 4] = [148, 212, 108, 255];
+        const FERN_MID: [u8; 4] = [78, 152, 78, 255];
+        const FERN_SHAD: [u8; 4] = [38, 92, 62, 255];
+        const FERN_OUT: [u8; 4] = [20, 52, 42, 255];
+
+        let ok_land = |k: TileKind| -> bool {
+            matches!(k, TileKind::Grass | TileKind::DrySand | TileKind::WetSand | TileKind::CliffTop)
+        };
+
+        for f in 0..fronds {
+            let base_ang = (f as f32 / fronds.max(1) as f32) * std::f32::consts::TAU
+                + (hash2(seed + f * 7, 3) - 0.5) * 0.45;
+            let len = radius * (0.72 + 0.34 * hash2(seed + f * 11, 5));
+            let steps = (len * 1.4).ceil() as i32;
+            for step in 0..=steps {
+                let u = step as f32 / steps.max(1) as f32;
+                let dx = base_ang.cos() * len * u;
+                let dy = base_ang.sin() * len * u * 0.68 - (u * (1.0 - u)) * 3.0;
+                let px = (cx + dx).round() as i32;
+                let py = (cy + dy).round() as i32;
+                if px < 1 || py < 1 || px >= vw - 1 || py >= vh - 1 {
+                    continue;
+                }
+                let ix = self.vidx(px as usize, py as usize);
+                if !ok_land(self.view_kinds[ix]) {
+                    continue;
+                }
+                let lit = -(dx * 0.55 + dy * 0.75) + u * 2.4;
+                self.terrain_rgba[ix] = if u < 0.16 {
+                    FERN_OUT
+                } else if lit > 1.8 {
+                    FERN_HI
+                } else if lit < -1.0 {
+                    FERN_SHAD
+                } else {
+                    FERN_MID
+                };
+                // Tiny leaflet shoulders midway down each frond
+                if (0.28..=0.72).contains(&u) && step % 2 == 0 {
+                    let ox = (-base_ang.sin()).round() as i32;
+                    let oy = (base_ang.cos() * 0.68).round() as i32;
+                    for sgn in [-1i32, 1i32] {
+                        let lx = px + ox * sgn;
+                        let ly = py + oy * sgn;
+                        if lx >= 1 && ly >= 1 && lx < vw - 1 && ly < vh - 1 {
+                            let lix = self.vidx(lx as usize, ly as usize);
+                            if ok_land(self.view_kinds[lix]) {
+                                self.terrain_rgba[lix] = if sgn < 0 || lit > 0.6 {
+                                    FERN_MID
+                                } else {
+                                    FERN_SHAD
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Paints heart-shaped tropical elephant-ear / taro leaves suited to the Emerald Cenote.
+    fn paint_taro_cluster(&mut self, cx: f32, cy: f32, count: i32, scale: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const TARO_HI: [u8; 4] = [138, 210, 118, 255];
+        const TARO_MID: [u8; 4] = [66, 146, 86, 255];
+        const TARO_SHAD: [u8; 4] = [34, 92, 66, 255];
+        const TARO_VEIN: [u8; 4] = [174, 228, 144, 255];
+        const TARO_OUT: [u8; 4] = [20, 52, 42, 255];
+
+        let ok_land = |k: TileKind| -> bool {
+            matches!(k, TileKind::Grass | TileKind::DrySand | TileKind::WetSand | TileKind::CliffTop)
+        };
+
+        for i in 0..count {
+            let s = seed + i * 23;
+            let ang = (i as f32 / count.max(1) as f32) * std::f32::consts::TAU
+                + (hash2(s, 1) - 0.5) * 0.5;
+            let dist = scale * (0.45 + 0.45 * hash2(s, 2));
+            let lx = cx + ang.cos() * dist;
+            let ly = cy + ang.sin() * dist * 0.65;
+            let r = scale * (0.58 + 0.30 * hash2(s, 3));
+            let (ca, sa) = (ang.cos(), ang.sin());
+            let span = (r * 1.4).ceil() as i32;
+
+            for dy in -span..=span {
+                for dx in -span..=span {
+                    let px = lx.round() as i32 + dx;
+                    let py = ly.round() as i32 + dy;
+                    if px < 1 || py < 1 || px >= vw - 1 || py >= vh - 1 {
+                        continue;
+                    }
+                    let ix = self.vidx(px as usize, py as usize);
+                    if !ok_land(self.view_kinds[ix]) {
+                        continue;
+                    }
+                    let u = (dx as f32 * ca + dy as f32 * sa) / r;
+                    let v = (-dx as f32 * sa + dy as f32 * ca) / (r * 0.85);
+                    // Tapered heart silhouette pointing outward along `u`
+                    let half_w = (0.78 * (1.0 - (u * 0.85).clamp(-1.0, 1.0)) * (u + 1.05).max(0.0).sqrt()).max(0.0);
+                    let d = v.abs() / half_w.max(0.05);
+                    let in_notch = u < -0.25 && v.abs() < 0.20 * (-u);
+                    if u < -0.95 || u > 1.15 || d > 1.0 || in_notch {
+                        continue;
+                    }
+                    let is_edge = d > 0.78 || u > 0.92;
+                    let is_vein = v.abs() < 0.14 && u > -0.25 && u < 0.75;
+                    self.terrain_rgba[ix] = if is_edge {
+                        TARO_OUT
+                    } else if is_vein {
+                        TARO_VEIN
+                    } else if ((dx + dy) as f32) < -r * 0.2 {
+                        TARO_HI
+                    } else if dy as f32 > r * 0.25 {
+                        TARO_SHAD
+                    } else {
+                        TARO_MID
+                    };
+                }
+            }
+        }
+    }
+
+    /// Paints sparse, organic clusters of floating duckweed / azolla strictly on calm water
+    /// edges (`TileKind::Water` -> `TileKind::LilyPad`).
+    fn paint_duckweed_fringe(&mut self, cx: f32, cy: f32, rx: f32, ry: f32, clusters: i32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const DK_HI: [u8; 4] = [166, 212, 108, 255];
+        const DK_MID: [u8; 4] = [108, 168, 86, 255];
+        const DK_SHAD: [u8; 4] = [62, 118, 70, 255];
+
+        for c in 0..clusters {
+            let s = seed + c * 19;
+            let ang = hash2(s, 1) * std::f32::consts::TAU;
+            let rr = hash2(s, 2).sqrt();
+            let px0 = (cx + ang.cos() * rx * rr).round() as i32;
+            let py0 = (cy + ang.sin() * ry * rr).round() as i32;
+            let dots = 2 + (hash2(s, 3) * 3.0) as i32;
+            for d in 0..dots {
+                let ox = ((hash2(s + d * 5, 4) - 0.5) * 4.5).round() as i32;
+                let oy = ((hash2(s + d * 7, 5) - 0.5) * 3.0).round() as i32;
+                let x = px0 + ox;
+                let y = py0 + oy;
+                if x < 1 || y < 1 || x >= vw - 1 || y >= vh - 1 {
+                    continue;
+                }
+                let ix = self.vidx(x as usize, y as usize);
+                if self.view_kinds[ix] != TileKind::Water {
+                    continue;
+                }
+                self.view_kinds[ix] = TileKind::LilyPad;
+                self.terrain_rgba[ix] = if d == 0 {
+                    DK_HI
+                } else if d % 2 == 1 {
+                    DK_MID
+                } else {
+                    DK_SHAD
+                };
+            }
+        }
+    }
+
+    /// Paints curving coastal sea-oats & dune grass tufts strictly on beach land tiles.
+    fn paint_sea_oats(&mut self, cx: f32, cy: f32, spread_x: f32, count: i32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const OAT_HI: [u8; 4] = [184, 206, 112, 255];
+        const OAT_MID: [u8; 4] = [122, 158, 86, 255];
+        const OAT_SHAD: [u8; 4] = [74, 108, 66, 255];
+        const PLUME_HI: [u8; 4] = [250, 224, 148, 255];
+        const PLUME_MID: [u8; 4] = [212, 174, 96, 255];
+
+        let ok_land = |k: TileKind| -> bool {
+            matches!(k, TileKind::DrySand | TileKind::WetSand | TileKind::Grass)
+        };
+
+        for i in 0..count {
+            let s = seed + i * 13;
+            let bx = cx + (hash2(s, 1) - 0.5) * spread_x * 2.0;
+            let by = cy + (hash2(s, 2) - 0.5) * 4.5;
+            let bix = bx.round() as i32;
+            let biy = by.round() as i32;
+            if bix < 1 || biy < 1 || bix >= vw - 1 || biy >= vh - 1 {
+                continue;
+            }
+            if !ok_land(self.view_kinds[self.vidx(bix as usize, biy as usize)]) {
+                continue;
+            }
+            let lean = (hash2(s, 3) - 0.5) * 5.2;
+            let hgt = 5 + (hash2(s, 4) * 5.0) as i32;
+            let has_plume = hash2(s, 5) > 0.42;
+            let mut tip: Option<(i32, i32)> = None;
+            for step in 0..=hgt {
+                let u = step as f32 / hgt.max(1) as f32;
+                let px = (bx + lean * u * u).round() as i32;
+                let py = (by - step as f32).round() as i32;
+                if px < 1 || py < 1 || px >= vw - 1 || py >= vh - 1 {
+                    break;
+                }
+                let ix = self.vidx(px as usize, py as usize);
+                if !ok_land(self.view_kinds[ix]) {
+                    break;
+                }
+                self.terrain_rgba[ix] = if u > 0.65 {
+                    OAT_HI
+                } else if u > 0.25 {
+                    OAT_MID
+                } else {
+                    OAT_SHAD
+                };
+                tip = Some((px, py));
+            }
+            if has_plume {
+                if let Some((tx, ty)) = tip {
+                    let pdir = if lean >= 0.0 { 1i32 } else { -1i32 };
+                    for &(ox, oy, col) in &[
+                        (0i32, 0i32, PLUME_HI),
+                        (pdir, 1, PLUME_HI),
+                        (pdir, 2, PLUME_MID),
+                    ] {
+                        let hx = tx + ox;
+                        let hy = ty + oy;
+                        if hx >= 1 && hy >= 1 && hx < vw - 1 && hy < vh - 1 {
+                            let ix = self.vidx(hx as usize, hy as usize);
+                            if ok_land(self.view_kinds[ix]) {
+                                self.terrain_rgba[ix] = col;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Paints a single tide-pool coral fan (0), sea anemone rosette (1), or olive sea-lettuce
+    /// pad (2) strictly onto `TileKind::Water`, respecting `keep_clear` exclusion discs.
+    fn paint_tide_pool_item(
+        &mut self,
+        cx: i32,
+        cy: i32,
+        variant: u8,
+        keep_clear: &[(f32, f32, f32)],
+    ) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const CORAL_HI: [u8; 4] = [254, 178, 138, 255];
+        const CORAL_MID: [u8; 4] = [234, 108, 92, 255];
+        const CORAL_SHAD: [u8; 4] = [156, 62, 74, 255];
+        const ANEM_HI: [u8; 4] = [238, 168, 232, 255];
+        const ANEM_MID: [u8; 4] = [176, 98, 186, 255];
+        const ANEM_CORE: [u8; 4] = [254, 214, 128, 255];
+        const LETT_HI: [u8; 4] = [148, 218, 132, 255];
+        const LETT_MID: [u8; 4] = [74, 162, 102, 255];
+        const LETT_SHAD: [u8; 4] = [38, 108, 78, 255];
+
+        let mut put = |x: i32, y: i32, col: [u8; 4]| {
+            if x < 1 || y < 1 || x >= vw - 1 || y >= vh - 1 {
+                return;
+            }
+            let fx = x as f32;
+            let fy = y as f32;
+            if keep_clear
+                .iter()
+                .any(|&(kx, ky, kr)| (fx - kx) * (fx - kx) + (fy - ky) * (fy - ky) <= kr * kr)
+            {
+                return;
+            }
+            let ix = self.vidx(x as usize, y as usize);
+            if self.view_kinds[ix] == TileKind::Water {
+                self.terrain_rgba[ix] = col;
+            }
+        };
+
+        match variant % 6 {
+            0 => {
+                // Branching terracotta coral fan
+                for &(ox, oy, c) in &[
+                    (0, 0, CORAL_SHAD),
+                    (0, -1, CORAL_MID),
+                    (-1, -2, CORAL_MID),
+                    (1, -2, CORAL_MID),
+                    (-2, -3, CORAL_HI),
+                    (0, -3, CORAL_HI),
+                    (2, -3, CORAL_HI),
+                    (-3, -4, CORAL_HI),
+                    (1, -4, CORAL_HI),
+                    (3, -4, CORAL_MID),
+                ] {
+                    put(cx + ox, cy + oy, c);
+                }
+            }
+            1 => {
+                // Sea anemone rosette (emerald/plum with golden core)
+                for &(ox, oy, c) in &[
+                    (0, 0, ANEM_CORE),
+                    (-1, -1, ANEM_HI),
+                    (1, -1, ANEM_HI),
+                    (-2, 0, ANEM_MID),
+                    (2, 0, ANEM_MID),
+                    (-1, 1, ANEM_MID),
+                    (1, 1, ANEM_MID),
+                    (0, -2, ANEM_HI),
+                    (0, 1, ANEM_MID),
+                ] {
+                    put(cx + ox, cy + oy, c);
+                }
+            }
+            2 => {
+                // Ruffled olive sea-lettuce pad
+                for &(ox, oy, c) in &[
+                    (-1, 0, LETT_HI),
+                    (0, -1, LETT_HI),
+                    (0, 0, LETT_MID),
+                    (1, 0, LETT_MID),
+                    (2, 0, LETT_SHAD),
+                    (0, 1, LETT_SHAD),
+                    (1, 1, LETT_SHAD),
+                ] {
+                    put(cx + ox, cy + oy, c);
+                }
+            }
+            3 => {
+                // Branching pink coralline algae (Corallina)
+                const CAL_HI: [u8; 4] = [248, 178, 210, 255];
+                const CAL_MID: [u8; 4] = [214, 118, 162, 255];
+                const CAL_SHAD: [u8; 4] = [142, 68, 108, 255];
+                for &(ox, oy, c) in &[
+                    (0, 0, CAL_SHAD),
+                    (-1, -1, CAL_MID),
+                    (0, -1, CAL_MID),
+                    (1, -1, CAL_MID),
+                    (-2, -2, CAL_HI),
+                    (0, -2, CAL_HI),
+                    (2, -2, CAL_MID),
+                    (-1, 1, CAL_SHAD),
+                    (1, 1, CAL_SHAD),
+                ] {
+                    put(cx + ox, cy + oy, c);
+                }
+            }
+            4 => {
+                // Miniature golden-olive Sea Palm (Postelsia palmaeformis)
+                const SP_HI: [u8; 4] = [204, 198, 106, 255];
+                const SP_MID: [u8; 4] = [132, 136, 62, 255];
+                const SP_SHAD: [u8; 4] = [74, 86, 48, 255];
+                for &(ox, oy, c) in &[
+                    (0, 1, SP_SHAD),
+                    (0, 0, SP_SHAD),
+                    (0, -1, SP_MID),
+                    (0, -2, SP_MID),
+                    (-2, -3, SP_HI),
+                    (-1, -3, SP_HI),
+                    (0, -3, SP_MID),
+                    (1, -3, SP_HI),
+                    (2, -3, SP_MID),
+                    (-3, -2, SP_MID),
+                    (3, -2, SP_SHAD),
+                    (-1, -4, SP_HI),
+                    (1, -4, SP_HI),
+                ] {
+                    put(cx + ox, cy + oy, c);
+                }
+            }
+            _ => {
+                // Royal-purple gorgonian sea fan
+                const GORG_HI: [u8; 4] = [212, 146, 232, 255];
+                const GORG_MID: [u8; 4] = [156, 78, 178, 255];
+                const GORG_SHAD: [u8; 4] = [94, 42, 118, 255];
+                for &(ox, oy, c) in &[
+                    (0, 0, GORG_SHAD),
+                    (0, -1, GORG_MID),
+                    (-1, -2, GORG_MID),
+                    (1, -2, GORG_MID),
+                    (-2, -3, GORG_HI),
+                    (-1, -3, GORG_HI),
+                    (0, -3, GORG_MID),
+                    (1, -3, GORG_HI),
+                    (2, -4, GORG_HI),
+                    (-2, -4, GORG_HI),
+                ] {
+                    put(cx + ox, cy + oy, c);
+                }
+            }
+        }
+    }
+
+    /// Paints a giant royal platter waterlily (*Victoria amazonica*) with upturned chartreuse
+    /// rim, quilted radial/concentric ribs, and purplish-plum outer underside band on the south lip.
+    fn paint_royal_platter_lily(&mut self, cx: f32, cy: f32, rx: f32, ry: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const RIM_HI: [u8; 4] = [184, 224, 108, 255];
+        const RIM_MID: [u8; 4] = [118, 176, 86, 255];
+        const PLUM_SIDE: [u8; 4] = [118, 56, 76, 255];
+        const PLUM_RIM: [u8; 4] = [62, 34, 52, 255];
+        const PAD_HI: [u8; 4] = [108, 184, 96, 255];
+        const PAD_MID: [u8; 4] = [54, 134, 78, 255];
+        const PAD_SHAD: [u8; 4] = [34, 92, 64, 255];
+        const VEIN_HI: [u8; 4] = [152, 206, 118, 255];
+
+        let notch_ang = (hash2(seed, 1) - 0.5) * 2.0;
+        let (ca, sa) = (notch_ang.cos(), notch_ang.sin());
+        let x0 = (cx - rx - 1.5).floor().max(0.0) as i32;
+        let x1 = (cx + rx + 1.5).ceil().min((vw - 1) as f32) as i32;
+        let y0 = (cy - ry - 1.5).floor().max(0.0) as i32;
+        let y1 = (cy + ry + 2.5).ceil().min((vh - 1) as f32) as i32;
+
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let idx = self.vidx(x as usize, y as usize);
+                if self.view_kinds[idx] != TileKind::Water {
+                    continue;
+                }
+                let nx = (x as f32 - cx) / rx;
+                let ny = (y as f32 - cy) / ry;
+                let r2 = nx * nx + ny * ny;
+                // Show iconic purplish-plum ribbed vertical wall on the south front edge
+                if r2 > 1.0 {
+                    let wy = (y as f32 - cy - 1.6) / ry;
+                    if ny > 0.35 && nx * nx + wy * wy <= 1.0 {
+                        self.view_kinds[idx] = TileKind::LilyPad;
+                        self.terrain_rgba[idx] = if nx * nx + wy * wy > 0.78 {
+                            PLUM_RIM
+                        } else {
+                            PLUM_SIDE
+                        };
+                    }
+                    continue;
+                }
+                // Narrow drainage notch on the upturned platter rim
+                let rx_l = nx * ca + ny * sa;
+                let ry_l = -nx * sa + ny * ca;
+                if rx_l > 0.62 && ry_l.abs() < 0.14 {
+                    continue;
+                }
+                let ang = ny.atan2(nx);
+                let rr = r2.sqrt();
+                let rad_vein = (ang * 6.0).sin().abs() > 0.94 && rr > 0.18 && rr < 0.80;
+                let ring_vein = (rr > 0.44 && rr < 0.50) || (rr > 0.70 && rr < 0.75);
+                let c = if rr > 0.86 {
+                    if ny > 0.35 {
+                        PLUM_SIDE
+                    } else if nx + ny < 0.05 {
+                        RIM_HI
+                    } else {
+                        RIM_MID
+                    }
+                } else if rr > 0.78 && ny < -0.15 {
+                    RIM_HI
+                } else if rad_vein || ring_vein {
+                    if nx + ny < 0.15 { VEIN_HI } else { PAD_SHAD }
+                } else if nx + ny < -0.22 {
+                    PAD_HI
+                } else if nx + ny > 0.34 {
+                    PAD_SHAD
+                } else {
+                    PAD_MID
+                };
+                self.view_kinds[idx] = TileKind::LilyPad;
+                self.terrain_rgba[idx] = c;
+            }
+        }
+    }
+
+    /// Paints a floating Water Hyacinth (*Eichhornia crassipes*) rosette with glossy green
+    /// spoon leaves and its iconic lavender-violet flower spike + golden peacock eye.
+    fn paint_water_hyacinth(&mut self, cx: f32, cy: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const LEAF_HI: [u8; 4] = [138, 212, 102, 255];
+        const LEAF_MID: [u8; 4] = [66, 152, 74, 255];
+        const LEAF_SHAD: [u8; 4] = [34, 96, 58, 255];
+        const LAV_HI: [u8; 4] = [226, 198, 254, 255];
+        const LAV_MID: [u8; 4] = [174, 128, 232, 255];
+        const LAV_SHAD: [u8; 4] = [116, 76, 174, 255];
+        const EYE_GOLD: [u8; 4] = [254, 224, 98, 255];
+
+        let mut put = |x: i32, y: i32, col: [u8; 4]| {
+            if x >= 1 && y >= 1 && x < vw - 1 && y < vh - 1 {
+                let ix = self.vidx(x as usize, y as usize);
+                if self.view_kinds[ix] == TileKind::Water {
+                    self.view_kinds[ix] = TileKind::LilyPad;
+                    self.terrain_rgba[ix] = col;
+                }
+            }
+        };
+
+        let ix = cx.round() as i32;
+        let iy = cy.round() as i32;
+        // Rosette of 4 rounded glossy leaves radiating around the base
+        for k in 0..4 {
+            let ang = (k as f32) * std::f32::consts::FRAC_PI_2 + hash2(seed + k * 7, 1) * 0.45;
+            let lx = ix + (ang.cos() * 3.0).round() as i32;
+            let ly = iy + (ang.sin() * 2.0).round() as i32;
+            for &(ox, oy, c) in &[
+                (-1, -1, LEAF_HI),
+                (0, -1, LEAF_HI),
+                (-1, 0, LEAF_MID),
+                (0, 0, LEAF_MID),
+                (1, 0, LEAF_SHAD),
+                (0, 1, LEAF_SHAD),
+            ] {
+                put(lx + ox, ly + oy, c);
+            }
+        }
+        // Upright lavender flower spike with signature yellow upper-petal eye
+        for &(ox, oy, c) in &[
+            (0, -5, LAV_HI),
+            (-1, -4, LAV_HI),
+            (0, -4, EYE_GOLD),
+            (1, -4, LAV_MID),
+            (-1, -3, LAV_MID),
+            (0, -3, LAV_MID),
+            (1, -3, LAV_SHAD),
+            (0, -2, LAV_SHAD),
+        ] {
+            put(ix + ox, iy + oy, c);
+        }
+    }
+
+    /// Paints a scalloped floating Water Lettuce (*Pistia stratiotes*) velvety sage rosette.
+    fn paint_water_lettuce(&mut self, cx: f32, cy: f32, r: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const WL_HI: [u8; 4] = [194, 224, 146, 255];
+        const WL_MID: [u8; 4] = [132, 182, 108, 255];
+        const WL_SHAD: [u8; 4] = [74, 126, 78, 255];
+        const WL_HEART: [u8; 4] = [44, 88, 62, 255];
+
+        let rot = hash2(seed, 1) * std::f32::consts::TAU;
+        let rx = r;
+        let ry = r * 0.70;
+        let x0 = (cx - rx - 1.0).floor().max(1.0) as i32;
+        let x1 = (cx + rx + 1.0).ceil().min((vw - 2) as f32) as i32;
+        let y0 = (cy - ry - 1.0).floor().max(1.0) as i32;
+        let y1 = (cy + ry + 1.0).ceil().min((vh - 2) as f32) as i32;
+
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let idx = self.vidx(x as usize, y as usize);
+                if self.view_kinds[idx] != TileKind::Water {
+                    continue;
+                }
+                let nx = (x as f32 - cx) / rx;
+                let ny = (y as f32 - cy) / ry;
+                let ang = ny.atan2(nx) + rot;
+                let lobe = 0.84 + 0.16 * (ang * 7.0).cos();
+                let rr = (nx * nx + ny * ny).sqrt() / lobe;
+                if rr > 1.0 {
+                    continue;
+                }
+                self.view_kinds[idx] = TileKind::LilyPad;
+                self.terrain_rgba[idx] = if rr < 0.24 {
+                    WL_HEART
+                } else if rr > 0.78 {
+                    if nx + ny < 0.1 { WL_HI } else { WL_SHAD }
+                } else if (ang * 7.0).cos() > 0.45 && nx + ny < 0.25 {
+                    WL_HI
+                } else if ny > 0.22 {
+                    WL_SHAD
+                } else {
+                    WL_MID
+                };
+            }
+        }
+    }
+
+    /// Paints a small floating crimson-burgundy *Azolla* (mosquito fern) mat for rich warm
+    /// color contrast against emerald & turquoise water.
+    fn paint_azolla_patch(&mut self, cx: f32, cy: f32, rx: f32, ry: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const AZ_HI: [u8; 4] = [214, 108, 92, 255];
+        const AZ_MID: [u8; 4] = [158, 62, 68, 255];
+        const AZ_SHAD: [u8; 4] = [98, 42, 56, 255];
+
+        let clusters = 5 + (hash2(seed, 1) * 4.0) as i32;
+        for c in 0..clusters {
+            let s = seed + c * 17;
+            let ang = hash2(s, 2) * std::f32::consts::TAU;
+            let d = hash2(s, 3).sqrt();
+            let px0 = (cx + ang.cos() * rx * d).round() as i32;
+            let py0 = (cy + ang.sin() * ry * d).round() as i32;
+            for &(ox, oy) in &[(0i32, 0i32), (1, 0), (0, 1), (-1, 0)] {
+                if hash2(s + ox * 5 + oy * 11, 4) < 0.35 && (ox != 0 || oy != 0) {
+                    continue;
+                }
+                let x = px0 + ox;
+                let y = py0 + oy;
+                if x < 1 || y < 1 || x >= vw - 1 || y >= vh - 1 {
+                    continue;
+                }
+                let ix = self.vidx(x as usize, y as usize);
+                if self.view_kinds[ix] != TileKind::Water {
+                    continue;
+                }
+                self.view_kinds[ix] = TileKind::LilyPad;
+                self.terrain_rgba[ix] = if ox <= 0 && oy <= 0 {
+                    AZ_HI
+                } else if oy > 0 {
+                    AZ_SHAD
+                } else {
+                    AZ_MID
+                };
+            }
+        }
+    }
+
+    /// Paints upright segmented Horsetail Rushes (*Equisetum*) with dark node rings and golden
+    /// cone tips along rocky/damp banks and shallow edges.
+    fn paint_horsetail_clump(&mut self, cx: f32, cy: f32, count: i32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const HT_HI: [u8; 4] = [148, 206, 114, 255];
+        const HT_MID: [u8; 4] = [78, 152, 86, 255];
+        const HT_NODE: [u8; 4] = [32, 68, 52, 255];
+        const HT_CONE: [u8; 4] = [232, 194, 96, 255];
+
+        let ok = |k: TileKind| {
+            matches!(k, TileKind::Water | TileKind::WetSand | TileKind::DrySand | TileKind::Grass)
+        };
+        for i in 0..count {
+            let s = seed + i * 19;
+            let bx = (cx + (hash2(s, 1) - 0.5) * 9.0).round() as i32;
+            let by = (cy + (hash2(s, 2) - 0.5) * 3.0).round() as i32;
+            let hgt = 7 + (hash2(s, 3) * 7.0) as i32;
+            for step in 0..=hgt {
+                let px = bx + if step > 5 && hash2(s, 4) > 0.65 { 1 } else { 0 };
+                let py = by - step;
+                if px < 1 || py < 1 || px >= vw - 1 || py >= vh - 1 {
+                    break;
+                }
+                let ix = self.vidx(px as usize, py as usize);
+                if !ok(self.view_kinds[ix]) {
+                    break;
+                }
+                if self.view_kinds[ix] == TileKind::Water {
+                    self.view_kinds[ix] = TileKind::LilyPad;
+                }
+                self.terrain_rgba[ix] = if step == hgt {
+                    HT_CONE
+                } else if step > 0 && step % 3 == 0 {
+                    HT_NODE
+                } else if step > hgt / 2 {
+                    HT_HI
+                } else {
+                    HT_MID
+                };
+            }
+        }
+    }
+
+    /// Paints a Golden Marsh Marigold (*Caltha palustris*) mound with dark glossy leaves and
+    /// warm butter-gold cup blooms along damp river/pond banks.
+    fn paint_marsh_marigold(&mut self, cx: f32, cy: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const MM_LEAF_HI: [u8; 4] = [88, 162, 82, 255];
+        const MM_LEAF_SHAD: [u8; 4] = [34, 88, 56, 255];
+        const MM_GOLD_HI: [u8; 4] = [254, 232, 104, 255];
+        const MM_GOLD_MID: [u8; 4] = [242, 184, 58, 255];
+        const MM_CORE: [u8; 4] = [196, 112, 34, 255];
+
+        let ok_land = |k: TileKind| matches!(k, TileKind::Grass | TileKind::DrySand | TileKind::WetSand);
+        let mut put = |x: i32, y: i32, col: [u8; 4]| {
+            if x >= 1 && y >= 1 && x < vw - 1 && y < vh - 1 {
+                let ix = self.vidx(x as usize, y as usize);
+                if ok_land(self.view_kinds[ix]) {
+                    self.terrain_rgba[ix] = col;
+                }
+            }
+        };
+
+        let ix = cx.round() as i32;
+        let iy = cy.round() as i32;
+        // Rounded dark leaf cushion
+        for dy in -2..=2i32 {
+            for dx in -4..=4i32 {
+                if dx * dx * 2 + dy * dy * 5 <= 30 {
+                    put(
+                        ix + dx,
+                        iy + dy,
+                        if dx + dy < 0 { MM_LEAF_HI } else { MM_LEAF_SHAD },
+                    );
+                }
+            }
+        }
+        // 3..=4 bright butter-gold cup blooms perched above the foliage
+        let blooms = 3 + (hash2(seed, 1) * 1.9) as i32;
+        for b in 0..blooms {
+            let s = seed + b * 11;
+            let bx = ix + ((hash2(s, 2) - 0.5) * 6.5).round() as i32;
+            let by = iy + ((hash2(s, 3) - 0.5) * 3.5).round() as i32 - 1;
+            put(bx, by, MM_CORE);
+            put(bx - 1, by, MM_GOLD_HI);
+            put(bx, by - 1, MM_GOLD_HI);
+            put(bx + 1, by, MM_GOLD_MID);
+            put(bx, by + 1, MM_GOLD_MID);
+        }
+    }
+
+    /// Drapes lush tropical curtain liana vines straight downward across `TileKind::CliffWall`
+    /// faces (like Mexico's Ik Kil cenote and shaded river gorges).
+    fn paint_cliff_liana_vines(&mut self, seed: i32, prob: f32, keep_clear: &[(f32, f32, f32)]) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const VN_HI: [u8; 4] = [142, 212, 108, 255];
+        const VN_MID: [u8; 4] = [68, 146, 82, 255];
+        const VN_SHAD: [u8; 4] = [30, 82, 58, 255];
+        const VN_BLOOM: [u8; 4] = [252, 186, 208, 255];
+
+        let mut x = 2i32;
+        while x < vw - 2 {
+            let step = 4 + (hash2(seed + x * 7, 1) * 5.0) as i32;
+            if hash2(seed + x * 13, 2) > prob {
+                x += step;
+                continue;
+            }
+            for y in 2..vh - 3 {
+                let ix = self.vidx(x as usize, y as usize);
+                if self.view_kinds[ix] != TileKind::CliffWall {
+                    continue;
+                }
+                let prev = self.view_kinds[self.vidx(x as usize, (y - 1) as usize)];
+                if prev != TileKind::CliffTop && prev != TileKind::Grass {
+                    continue;
+                }
+                if keep_clear
+                    .iter()
+                    .any(|&(kx, ky, kr)| (x as f32 - kx).powi(2) + (y as f32 - ky).powi(2) <= kr * kr)
+                {
+                    break;
+                }
+                let max_len = 8 + (hash2(seed + x * 19 + y, 3) * 18.0) as i32;
+                let has_bloom = hash2(seed + x * 23, 4) > 0.78;
+                for d in 0..max_len {
+                    let vx = x + ((d as f32 * 0.55 + x as f32).sin() * 0.7).round() as i32;
+                    let vy = y + d;
+                    if vx < 1 || vy < 1 || vx >= vw - 1 || vy >= vh - 1 {
+                        break;
+                    }
+                    let vix = self.vidx(vx as usize, vy as usize);
+                    if self.view_kinds[vix] != TileKind::CliffWall {
+                        break;
+                    }
+                    let c = if d % 3 == 0 {
+                        VN_HI
+                    } else if d > max_len - 3 {
+                        VN_SHAD
+                    } else {
+                        VN_MID
+                    };
+                    self.terrain_rgba[vix] = c;
+                    // Tiny alternating side leaflets every few pixels
+                    if d % 2 == 1 {
+                        let lx = vx + if (d / 2) % 2 == 0 { 1 } else { -1 };
+                        if lx >= 1 && lx < vw - 1 {
+                            let lix = self.vidx(lx as usize, vy as usize);
+                            if self.view_kinds[lix] == TileKind::CliffWall {
+                                self.terrain_rgba[lix] = if has_bloom && d == max_len / 2 {
+                                    VN_BLOOM
+                                } else if d < max_len / 2 {
+                                    VN_HI
+                                } else {
+                                    VN_SHAD
+                                };
+                            }
+                        }
+                    }
+                }
+                break;
+            }
+            x += step;
+        }
+    }
+
+    /// Paints creeping coastal Beach Morning Glory / Railroad Vine (*Ipomoea pes-caprae*)
+    /// runners with magenta-pink trumpet blossoms across upper dry sand & dune edges.
+    fn paint_morning_glory_vine(&mut self, cx: f32, cy: f32, seed: i32) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        const MG_LEAF_HI: [u8; 4] = [108, 178, 92, 255];
+        const MG_LEAF_SHAD: [u8; 4] = [44, 102, 62, 255];
+        const MG_PINK_HI: [u8; 4] = [254, 172, 214, 255];
+        const MG_PINK_MID: [u8; 4] = [226, 98, 166, 255];
+        const MG_THROAT: [u8; 4] = [255, 240, 248, 255];
+
+        let ok_sand = |k: TileKind| matches!(k, TileKind::DrySand | TileKind::Grass);
+        let mut put = |x: i32, y: i32, col: [u8; 4]| {
+            if x >= 1 && y >= 1 && x < vw - 1 && y < vh - 1 {
+                let ix = self.vidx(x as usize, y as usize);
+                if ok_sand(self.view_kinds[ix]) {
+                    self.terrain_rgba[ix] = col;
+                }
+            }
+        };
+
+        let ang = hash2(seed, 1) * std::f32::consts::TAU;
+        let len = 12 + (hash2(seed, 2) * 10.0) as i32;
+        for step in 0..len {
+            let f = step as f32;
+            let sway = (f * 0.45 + seed as f32).sin() * 2.2;
+            let px = (cx + ang.cos() * f - ang.sin() * sway).round() as i32;
+            let py = (cy + (ang.sin() * f + ang.cos() * sway) * 0.55).round() as i32;
+            put(px, py, if step % 2 == 0 { MG_LEAF_SHAD } else { MG_LEAF_HI });
+            if step % 3 == 1 {
+                put(px, py - 1, MG_LEAF_HI);
+            }
+            if step % 5 == 2 {
+                // Vivid magenta-pink trumpet blossom
+                put(px, py - 1, MG_THROAT);
+                put(px - 1, py - 1, MG_PINK_HI);
+                put(px + 1, py - 1, MG_PINK_HI);
+                put(px, py - 2, MG_PINK_HI);
+                put(px, py, MG_PINK_MID);
+            }
+        }
+    }
+
+    /// Deterministically populates aquatic and shoreline flora by reading the live terrain,
+    /// bathymetry (`view_depth`), shade (`view_shadow`), rock/tree/cliff adjacency, and flow
+    /// speed/exposure (`view_flow_speed`). Designed for procedural worlds: zero hardcoded
+    /// per-scene placement coordinates.
+    fn generate_procedural_flora(&mut self, profile: FloraProfile, keep_clear: &[(f32, f32, f32)]) {
+        let vw = self.view_w as i32;
+        let vh = self.view_h as i32;
+        let seed = profile.seed;
+
+        let is_clear = |x: f32, y: f32| -> bool {
+            keep_clear
+                .iter()
+                .all(|&(kx, ky, kr)| (x - kx) * (x - kx) + (y - ky) * (y - ky) > kr * kr)
+        };
+
+        let has_kind_near = |sim: &WaterSim, x: i32, y: i32, r: i32, step: i32, pred: &dyn Fn(TileKind) -> bool| -> bool {
+            let mut dy = -r;
+            while dy <= r {
+                let mut dx = -r;
+                while dx <= r {
+                    if dx * dx + dy * dy <= r * r {
+                        let nx = x + dx;
+                        let ny = y + dy;
+                        if nx >= 0 && ny >= 0 && nx < vw && ny < vh {
+                            if pred(sim.view_kinds[sim.vidx(nx as usize, ny as usize)]) {
+                                return true;
+                            }
+                        }
+                    }
+                    dx += step;
+                }
+                dy += step;
+            }
+            false
+        };
+
+        // Count how many of 8 compass directions hit Rock/CliffWall within `max_dist`.
+        // Identifies sheltered tide pools, coves, and rock pockets on any procedural coast.
+        let rock_shelter_rays = |sim: &WaterSim, x: i32, y: i32, max_dist: i32| -> u32 {
+            let dirs: [(i32, i32); 8] = [
+                (1, 0),
+                (-1, 0),
+                (0, 1),
+                (0, -1),
+                (1, 1),
+                (-1, 1),
+                (1, -1),
+                (-1, -1),
+            ];
+            let mut hits = 0u32;
+            for (dx, dy) in dirs {
+                let mut d = 4i32;
+                while d <= max_dist {
+                    let nx = x + dx * d;
+                    let ny = y + dy * d;
+                    if nx < 0 || ny < 0 || nx >= vw || ny >= vh {
+                        break;
+                    }
+                    let k = sim.view_kinds[sim.vidx(nx as usize, ny as usize)];
+                    if matches!(k, TileKind::Rock | TileKind::CliffWall) {
+                        hits += 1;
+                        break;
+                    }
+                    d += 4;
+                }
+            }
+            hits
+        };
+
+        // Compute optional center-water exclusion zone (keeps mirror lakes like Pond open).
+        let (mirror_cx, mirror_cy, mirror_r2) = if profile.preserve_center_mirror {
+            let mut sx = 0.0_f64;
+            let mut sy = 0.0_f64;
+            let mut cnt = 0.0_f64;
+            let mut max_d = 0.0_f32;
+            for y in (0..vh).step_by(4) {
+                for x in (0..vw).step_by(4) {
+                    let idx = self.vidx(x as usize, y as usize);
+                    if self.view_kinds[idx] == TileKind::Water {
+                        sx += x as f64;
+                        sy += y as f64;
+                        cnt += 1.0;
+                        max_d = max_d.max(self.view_depth[idx]);
+                    }
+                }
+            }
+            if cnt > 0.0 {
+                let r = (max_d * 38.0).max(20.0);
+                ((sx / cnt) as f32, (sy / cnt) as f32, r * r)
+            } else {
+                (0.0, 0.0, 0.0)
+            }
+        } else {
+            (0.0, 0.0, 0.0)
+        };
+
+        // 1. Procedural lily pad & blossom clusters in calm shallow/mid water coves.
+        if profile.lily_prob > 0.0 {
+            let cw = 36i32;
+            let ch = 28i32;
+            let mut hubs: Vec<(f32, f32)> = Vec::new();
+            let mut lilies: Vec<(f32, f32, f32, f32, bool)> = Vec::new();
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + cx * 31 + cy * 97;
+                    let hx = cx * cw + 6 + (hash2(cs, 1) * (cw - 12).max(1) as f32) as i32;
+                    let hy = cy * ch + 5 + (hash2(cs, 2) * (ch - 10).max(1) as f32) as i32;
+                    if hx < 10 || hy < 10 || hx >= vw - 10 || hy >= vh - 10 {
+                        continue;
+                    }
+                    let idx = self.vidx(hx as usize, hy as usize);
+                    if self.view_kinds[idx] != TileKind::Water {
+                        continue;
+                    }
+                    let d = self.view_depth[idx];
+                    if d < profile.lily_depth.0 || d > profile.lily_depth.1 {
+                        continue;
+                    }
+                    if self.view_flow_speed[idx] > profile.max_calm_flow {
+                        continue;
+                    }
+                    let fx = hx as f32;
+                    let fy = hy as f32;
+                    if !is_clear(fx, fy) {
+                        continue;
+                    }
+                    if profile.preserve_center_mirror {
+                        let mdx = fx - mirror_cx;
+                        let mdy = (fy - mirror_cy) * 1.4;
+                        if mdx * mdx + mdy * mdy < mirror_r2 {
+                            continue;
+                        }
+                    }
+                    // Prefer sheltered coves near land, rocks, or shaded banks.
+                    let sheltered = has_kind_near(self, hx, hy, 22, 4, &|k| {
+                        matches!(
+                            k,
+                            TileKind::Rock
+                                | TileKind::WetSand
+                                | TileKind::DrySand
+                                | TileKind::CliffWall
+                                | TileKind::Tree
+                        )
+                    }) || self.view_shadow[idx] > 0.5;
+                    let p_boost = if sheltered { 1.45 } else { 0.35 };
+                    if hash2(cs, 3) > (profile.lily_prob * p_boost).min(0.95) {
+                        continue;
+                    }
+                    if hubs
+                        .iter()
+                        .any(|&(ox, oy)| (fx - ox) * (fx - ox) + (fy - oy) * (fy - oy) < 42.0 * 42.0)
+                    {
+                        continue;
+                    }
+                    hubs.push((fx, fy));
+
+                    // Build a cozy varied cluster of 2..=4 pads around the hub
+                    let main_rx = 6.2 + hash2(cs, 4) * 1.6;
+                    let main_ry = main_rx * 0.64;
+                    let has_bloom = hash2(cs, 5) < 0.72;
+                    lilies.push((fx, fy, main_rx, main_ry, has_bloom));
+
+                    let companions = 1 + (hash2(cs, 6) * 2.8) as i32;
+                    for k in 0..companions {
+                        let ang = (k as f32 / companions.max(1) as f32) * std::f32::consts::TAU
+                            + hash2(cs + k * 13, 7) * 1.1;
+                        let dist = main_rx + 3.6 + hash2(cs + k * 17, 8) * 5.0;
+                        let px = fx + ang.cos() * dist;
+                        let py = fy + ang.sin() * dist * 0.66;
+                        if !is_clear(px, py) {
+                            continue;
+                        }
+                        let pix = px.round() as i32;
+                        let piy = py.round() as i32;
+                        if pix < 6 || piy < 6 || pix >= vw - 6 || piy >= vh - 6 {
+                            continue;
+                        }
+                        let pidx = self.vidx(pix as usize, piy as usize);
+                        if self.view_kinds[pidx] != TileKind::Water
+                            || self.view_flow_speed[pidx] > profile.max_calm_flow * 1.15
+                        {
+                            continue;
+                        }
+                        let crx = 4.0 + hash2(cs + k * 19, 9) * 2.0;
+                        let cry = crx * 0.64;
+                        let c_bloom = !has_bloom && k == 0 && hash2(cs, 10) < 0.6;
+                        lilies.push((px, py, crx, cry, c_bloom));
+                    }
+                }
+            }
+            if !lilies.is_empty() {
+                self.paint_lily_pads(&lilies, profile.lily_bloom, seed);
+            }
+        }
+
+        // 2. Procedural emergent reed / cattail / iris / sedge / pickerelweed beds along
+        //    calm water-to-land margins.
+        if profile.reed_prob > 0.0 {
+            let cw = 26i32;
+            let ch = 20i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 401 + cx * 43 + cy * 79;
+                    if hash2(cs, 1) > profile.reed_prob {
+                        continue;
+                    }
+                    let rx = cx * cw + 3 + (hash2(cs, 2) * (cw - 6).max(1) as f32) as i32;
+                    let ry = cy * ch + 3 + (hash2(cs, 3) * (ch - 6).max(1) as f32) as i32;
+                    if rx < 6 || ry < 10 || rx >= vw - 6 || ry >= vh - 6 {
+                        continue;
+                    }
+                    if !is_clear(rx as f32, ry as f32) {
+                        continue;
+                    }
+                    let idx = self.vidx(rx as usize, ry as usize);
+                    let k = self.view_kinds[idx];
+                    let ok_margin = if k == TileKind::Water {
+                        self.view_depth[idx] <= 0.14
+                            && self.view_flow_speed[idx] <= profile.max_calm_flow
+                            && has_kind_near(self, rx, ry, 10, 3, &|nk| {
+                                matches!(
+                                    nk,
+                                    TileKind::WetSand | TileKind::DrySand | TileKind::Grass
+                                )
+                            })
+                    } else if matches!(k, TileKind::WetSand | TileKind::DrySand) {
+                        has_kind_near(self, rx, ry, 9, 3, &|nk| nk == TileKind::Water)
+                            && !has_kind_near(self, rx, ry, 7, 3, &|nk| {
+                                matches!(nk, TileKind::CliffWall | TileKind::Waterfall)
+                            })
+                    } else {
+                        false
+                    };
+                    if !ok_margin {
+                        continue;
+                    }
+                    // Organic noise clumping so stands gather into natural bays
+                    if value_noise2(rx as f32 * 0.032 + seed as f32 * 0.17, ry as f32 * 0.032) < 0.34 {
+                        continue;
+                    }
+                    let spread_x = 6.5 + hash2(cs, 4) * 5.0;
+                    let spread_y = 2.0 + hash2(cs, 5) * 1.4;
+                    let count = 6 + (hash2(cs, 6) * 4.5) as i32;
+                    self.paint_reed_bed(
+                        rx as f32,
+                        ry as f32,
+                        spread_x,
+                        spread_y,
+                        count,
+                        profile.reed_style,
+                        cs,
+                    );
+                }
+            }
+        }
+
+        // 3. Procedural damp bankside ferns & tropical elephant-ear taro near rocks/cliffs/trees.
+        if profile.fern_prob > 0.0 || profile.taro_prob > 0.0 {
+            let cw = 28i32;
+            let ch = 22i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 907 + cx * 53 + cy * 71;
+                    let fx_i = cx * cw + 4 + (hash2(cs, 1) * (cw - 8).max(1) as f32) as i32;
+                    let fy_i = cy * ch + 4 + (hash2(cs, 2) * (ch - 8).max(1) as f32) as i32;
+                    if fx_i < 6 || fy_i < 6 || fx_i >= vw - 6 || fy_i >= vh - 6 {
+                        continue;
+                    }
+                    if !is_clear(fx_i as f32, fy_i as f32) {
+                        continue;
+                    }
+                    let k = self.view_kinds[self.vidx(fx_i as usize, fy_i as usize)];
+                    if !matches!(k, TileKind::Grass | TileKind::DrySand | TileKind::CliffTop) {
+                        continue;
+                    }
+                    let near_feature = has_kind_near(self, fx_i, fy_i, 16, 4, &|nk| {
+                        matches!(nk, TileKind::Rock | TileKind::CliffWall | TileKind::Tree)
+                    });
+                    let near_water = has_kind_near(self, fx_i, fy_i, 24, 5, &|nk| {
+                        matches!(nk, TileKind::Water | TileKind::WetSand)
+                    });
+                    if !near_feature && !near_water {
+                        continue;
+                    }
+                    let roll = hash2(cs, 3);
+                    if profile.taro_prob > 0.0 && near_feature && roll < profile.taro_prob {
+                        let cnt = 3 + (hash2(cs, 4) * 2.0) as i32;
+                        let sc = 5.6 + hash2(cs, 5) * 1.6;
+                        self.paint_taro_cluster(fx_i as f32, fy_i as f32, cnt, sc, cs);
+                    } else if profile.fern_prob > 0.0
+                        && roll < profile.taro_prob + profile.fern_prob
+                    {
+                        let rad = 7.4 + hash2(cs, 6) * 2.2;
+                        let fronds = 5 + (hash2(cs, 7) * 2.2) as i32;
+                        self.paint_bank_fern(fx_i as f32, fy_i as f32, rad, fronds, cs);
+                    }
+                }
+            }
+        }
+
+        // 4. Procedural lee-side duckweed fringe strictly on calm shallow water near pads/rocks.
+        if profile.duckweed_prob > 0.0 {
+            let cw = 28i32;
+            let ch = 22i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 1409 + cx * 37 + cy * 89;
+                    if hash2(cs, 1) > profile.duckweed_prob {
+                        continue;
+                    }
+                    let dx = cx * cw + 4 + (hash2(cs, 2) * (cw - 8).max(1) as f32) as i32;
+                    let dy = cy * ch + 4 + (hash2(cs, 3) * (ch - 8).max(1) as f32) as i32;
+                    if dx < 6 || dy < 6 || dx >= vw - 6 || dy >= vh - 6 {
+                        continue;
+                    }
+                    if !is_clear(dx as f32, dy as f32) {
+                        continue;
+                    }
+                    let idx = self.vidx(dx as usize, dy as usize);
+                    if self.view_kinds[idx] != TileKind::Water
+                        || self.view_depth[idx] > 0.28
+                        || self.view_flow_speed[idx] > profile.max_calm_flow
+                    {
+                        continue;
+                    }
+                    if !has_kind_near(self, dx, dy, 12, 3, &|nk| {
+                        matches!(nk, TileKind::LilyPad | TileKind::Rock)
+                    }) {
+                        continue;
+                    }
+                    let rx = 9.0 + hash2(cs, 4) * 7.0;
+                    let ry = 4.5 + hash2(cs, 5) * 4.0;
+                    let clusters = 5 + (hash2(cs, 6) * 5.0) as i32;
+                    self.paint_duckweed_fringe(dx as f32, dy as f32, rx, ry, clusters, cs);
+                }
+            }
+        }
+
+        // 5. Procedural coastal sea-oats & dune grass on upper dry sand/grass near palms/rocks.
+        if profile.sea_oats_prob > 0.0 {
+            let cw = 32i32;
+            let ch = 20i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 1877 + cx * 41 + cy * 67;
+                    if hash2(cs, 1) > profile.sea_oats_prob {
+                        continue;
+                    }
+                    let ox = cx * cw + 4 + (hash2(cs, 2) * (cw - 8).max(1) as f32) as i32;
+                    let oy = cy * ch + 4 + (hash2(cs, 3) * (ch - 8).max(1) as f32) as i32;
+                    if ox < 8 || oy < 12 || ox >= vw - 8 || oy >= vh - 8 {
+                        continue;
+                    }
+                    if !is_clear(ox as f32, oy as f32) {
+                        continue;
+                    }
+                    let k = self.view_kinds[self.vidx(ox as usize, oy as usize)];
+                    if !matches!(k, TileKind::DrySand | TileKind::Grass) {
+                        continue;
+                    }
+                    // Stay back from the wet swash line and cluster near dunes/trees/headlands
+                    let too_wet = has_kind_near(self, ox, oy, 16, 4, &|nk| nk == TileKind::Water);
+                    let anchored = has_kind_near(self, ox, oy, 30, 5, &|nk| {
+                        matches!(nk, TileKind::Tree | TileKind::Rock)
+                    });
+                    if too_wet || !anchored {
+                        continue;
+                    }
+                    let spread = 10.0 + hash2(cs, 4) * 7.0;
+                    let cnt = 5 + (hash2(cs, 5) * 4.5) as i32;
+                    self.paint_sea_oats(ox as f32, oy as f32, spread, cnt, cs);
+                }
+            }
+        }
+
+        // 6. Procedural sheltered tide-pool flora: coral fans, anemones & olive sea-lettuce
+        //    detected directly from rock-shelter ray hits & low wave exposure.
+        if profile.tide_pool_prob > 0.0 {
+            let cw = 18i32;
+            let ch = 14i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 2251 + cx * 29 + cy * 83;
+                    if hash2(cs, 1) > profile.tide_pool_prob {
+                        continue;
+                    }
+                    let px = cx * cw + 3 + (hash2(cs, 2) * (cw - 6).max(1) as f32) as i32;
+                    let py = cy * ch + 3 + (hash2(cs, 3) * (ch - 6).max(1) as f32) as i32;
+                    if px < 8 || py < 8 || px >= vw - 8 || py >= vh - 8 {
+                        continue;
+                    }
+                    if !is_clear(px as f32, py as f32) {
+                        continue;
+                    }
+                    let idx = self.vidx(px as usize, py as usize);
+                    if self.view_kinds[idx] != TileKind::Water || self.view_depth[idx] > 0.34 {
+                        continue;
+                    }
+                    // Sheltered water surrounded by boulders on >= 3 compass rays (any tide pool!)
+                    let sheltered = rock_shelter_rays(self, px, py, 48) >= 3
+                        && self.view_flow_speed[idx] < 0.65;
+                    if !sheltered {
+                        continue;
+                    }
+                    let variant = (hash2(cs, 4) * 6.0) as u8;
+                    self.paint_tide_pool_item(px, py, variant, keep_clear);
+                }
+            }
+        }
+
+        // 7. Giant royal platter waterlilies (Victoria amazonica) in calm deep-edge coves.
+        if profile.royal_lily_prob > 0.0 {
+            let cw = 52i32;
+            let ch = 38i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            let mut placed: Vec<(f32, f32)> = Vec::new();
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 2711 + cx * 47 + cy * 89;
+                    if hash2(cs, 1) > profile.royal_lily_prob {
+                        continue;
+                    }
+                    let px = cx * cw + 10 + (hash2(cs, 2) * (cw - 20).max(1) as f32) as i32;
+                    let py = cy * ch + 8 + (hash2(cs, 3) * (ch - 16).max(1) as f32) as i32;
+                    if px < 14 || py < 12 || px >= vw - 14 || py >= vh - 12 {
+                        continue;
+                    }
+                    let fx = px as f32;
+                    let fy = py as f32;
+                    if !is_clear(fx, fy) {
+                        continue;
+                    }
+                    let idx = self.vidx(px as usize, py as usize);
+                    if self.view_kinds[idx] != TileKind::Water
+                        || self.view_depth[idx] < 0.14
+                        || self.view_depth[idx] > 0.46
+                        || self.view_flow_speed[idx] > profile.max_calm_flow
+                    {
+                        continue;
+                    }
+                    if placed.len() >= 3
+                        || placed.iter().any(|&(ox, oy)| (fx - ox).powi(2) + (fy - oy).powi(2) < 58.0 * 58.0)
+                    {
+                        continue;
+                    }
+                    let rx = 9.0 + hash2(cs, 4) * 2.4;
+                    let ry = rx * 0.64;
+                    self.paint_royal_platter_lily(fx, fy, rx, ry, cs);
+                    placed.push((fx, fy));
+                }
+            }
+        }
+
+        // 8. Floating Water Hyacinth (lavender + gold eye), Water Lettuce rosettes, and
+        //    crimson-burgundy Azolla mosquito fern mats on calm shallow coves.
+        if profile.hyacinth_prob > 0.0 || profile.lettuce_prob > 0.0 || profile.azolla_prob > 0.0 {
+            let cw = 32i32;
+            let ch = 24i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 3181 + cx * 59 + cy * 73;
+                    let px = cx * cw + 5 + (hash2(cs, 1) * (cw - 10).max(1) as f32) as i32;
+                    let py = cy * ch + 5 + (hash2(cs, 2) * (ch - 10).max(1) as f32) as i32;
+                    if px < 8 || py < 8 || px >= vw - 8 || py >= vh - 8 {
+                        continue;
+                    }
+                    let fx = px as f32;
+                    let fy = py as f32;
+                    if !is_clear(fx, fy) {
+                        continue;
+                    }
+                    if profile.preserve_center_mirror {
+                        let mdx = fx - mirror_cx;
+                        let mdy = (fy - mirror_cy) * 1.4;
+                        if mdx * mdx + mdy * mdy < mirror_r2 {
+                            continue;
+                        }
+                    }
+                    let idx = self.vidx(px as usize, py as usize);
+                    if self.view_kinds[idx] != TileKind::Water
+                        || self.view_depth[idx] < 0.06
+                        || self.view_depth[idx] > 0.34
+                        || self.view_flow_speed[idx] > profile.max_calm_flow
+                    {
+                        continue;
+                    }
+                    if !has_kind_near(self, px, py, 20, 4, &|nk| {
+                        matches!(nk, TileKind::Rock | TileKind::WetSand | TileKind::LilyPad)
+                    }) {
+                        continue;
+                    }
+                    let r = hash2(cs, 3);
+                    if profile.hyacinth_prob > 0.0 && r < profile.hyacinth_prob * 0.45 {
+                        self.paint_water_hyacinth(fx, fy, cs);
+                    } else if profile.lettuce_prob > 0.0
+                        && r < profile.hyacinth_prob * 0.45 + profile.lettuce_prob * 0.45
+                    {
+                        let rad = 3.2 + hash2(cs, 4) * 1.6;
+                        self.paint_water_lettuce(fx, fy, rad, cs);
+                    } else if profile.azolla_prob > 0.0
+                        && r < profile.hyacinth_prob * 0.45
+                            + profile.lettuce_prob * 0.45
+                            + profile.azolla_prob * 0.55
+                    {
+                        self.paint_azolla_patch(fx, fy, 7.5, 4.2, cs);
+                    }
+                }
+            }
+        }
+
+        // 9. Jointed Horsetail Rushes (Equisetum) & Golden Marsh Marigolds along damp banks.
+        if profile.horsetail_prob > 0.0 || profile.marigold_prob > 0.0 {
+            let cw = 30i32;
+            let ch = 22i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 3691 + cx * 43 + cy * 97;
+                    let px = cx * cw + 4 + (hash2(cs, 1) * (cw - 8).max(1) as f32) as i32;
+                    let py = cy * ch + 4 + (hash2(cs, 2) * (ch - 8).max(1) as f32) as i32;
+                    if px < 8 || py < 12 || px >= vw - 8 || py >= vh - 8 {
+                        continue;
+                    }
+                    if !is_clear(px as f32, py as f32) {
+                        continue;
+                    }
+                    let idx = self.vidx(px as usize, py as usize);
+                    let k = self.view_kinds[idx];
+                    let near_water = has_kind_near(self, px, py, 14, 3, &|nk| nk == TileKind::Water);
+                    if !near_water {
+                        continue;
+                    }
+                    let r = hash2(cs, 3);
+                    if profile.horsetail_prob > 0.0
+                        && r < profile.horsetail_prob * 0.55
+                        && matches!(k, TileKind::WetSand | TileKind::DrySand | TileKind::Water)
+                        && (k != TileKind::Water
+                            || (self.view_depth[idx] <= 0.10
+                                && self.view_flow_speed[idx] <= profile.max_calm_flow))
+                    {
+                        let cnt = 4 + (hash2(cs, 4) * 3.0) as i32;
+                        self.paint_horsetail_clump(px as f32, py as f32, cnt, cs);
+                    } else if profile.marigold_prob > 0.0
+                        && matches!(k, TileKind::Grass | TileKind::DrySand)
+                        && r < profile.horsetail_prob * 0.55 + profile.marigold_prob * 0.55
+                    {
+                        self.paint_marsh_marigold(px as f32, py as f32, cs);
+                    }
+                }
+            }
+        }
+
+        // 10. Tropical hanging liana curtain vines draped straight over CliffWall faces.
+        if profile.liana_prob > 0.0 {
+            self.paint_cliff_liana_vines(seed + 4127, profile.liana_prob, keep_clear);
+        }
+
+        // 11. Creeping magenta-pink Beach Morning Glory / Railroad Vine runners on upper dunes.
+        if profile.morning_glory_prob > 0.0 {
+            let cw = 36i32;
+            let ch = 22i32;
+            let nx_cells = (vw + cw - 1) / cw;
+            let ny_cells = (vh + ch - 1) / ch;
+            for cy in 0..ny_cells {
+                for cx in 0..nx_cells {
+                    let cs = seed + 4583 + cx * 37 + cy * 61;
+                    if hash2(cs, 1) > profile.morning_glory_prob {
+                        continue;
+                    }
+                    let px = cx * cw + 6 + (hash2(cs, 2) * (cw - 12).max(1) as f32) as i32;
+                    let py = cy * ch + 5 + (hash2(cs, 3) * (ch - 10).max(1) as f32) as i32;
+                    if px < 10 || py < 12 || px >= vw - 10 || py >= vh - 10 {
+                        continue;
+                    }
+                    if !is_clear(px as f32, py as f32) {
+                        continue;
+                    }
+                    let k = self.view_kinds[self.vidx(px as usize, py as usize)];
+                    if !matches!(k, TileKind::DrySand | TileKind::Grass) {
+                        continue;
+                    }
+                    let too_wet = has_kind_near(self, px, py, 16, 4, &|nk| nk == TileKind::Water);
+                    let anchored = has_kind_near(self, px, py, 32, 5, &|nk| {
+                        matches!(nk, TileKind::Tree | TileKind::Rock)
+                    });
+                    if !too_wet && anchored {
+                        self.paint_morning_glory_vine(px as f32, py as f32, cs);
+                    }
+                }
+            }
+        }
+    }
+
     /// Builds the crisp cel-shaded `480×270` **Emerald Cenote Lagoon** pixel art scene.
     fn build_cenote_scene(&mut self) {
         let vw = self.view_w;
@@ -2535,15 +6008,6 @@ impl WaterSim {
             (126.0, 148.0, 9.0, 5.8),
             (136.0, 171.0, 10.5, 6.5),
             (122.0, 190.0, 8.5, 5.2),
-        ];
-
-        let lilies: [(f32, f32, f32, f32, bool); 6] = [
-            (153.0, 120.0, 7.0, 4.5, true),
-            (165.0, 128.0, 5.5, 3.6, false),
-            (144.0, 129.0, 5.0, 3.2, false),
-            (367.0, 110.0, 6.8, 4.4, true),
-            (379.0, 118.0, 5.4, 3.4, false),
-            (357.0, 119.0, 4.6, 3.0, false),
         ];
 
         let tree_lobe_d = |fx: f32, fy: f32, tx: f32, ty: f32, tr: f32| -> f32 {
@@ -2638,11 +6102,8 @@ impl WaterSim {
                     kind = TileKind::Water;
                 }
 
-                for &(lx, ly, lrx, lry, _) in &lilies {
-                    if ((fx - lx) / lrx).powi(2) + ((fy - ly) / lry).powi(2) <= 1.0 {
-                        kind = TileKind::LilyPad;
-                    }
-                }
+                // Lily pads are painted after bed dressing so their wedge notches remain real
+                // animated `TileKind::Water` instead of flat cyan stickers.
                 for &(sx, sy, srx, sry) in &shore_stones {
                     if ((fx - sx) / srx).powi(2) + ((fy - sy) / sry).powi(2) <= 1.0 {
                         kind = TileKind::FlatShoreStone;
@@ -2794,22 +6255,15 @@ impl WaterSim {
                 }
                 self.view_shadow[idx] = sh;
 
-                for d in 1..=28usize {
+                for d in 1..=REFL_DIST_MAX {
                     if y < d {
                         break;
                     }
                     let up_k = self.view_kinds[self.vidx(x, y - d)];
                     if !matches!(up_k, TileKind::Water | TileKind::LilyPad) {
-                        if matches!(
-                            up_k,
-                            TileKind::CliffWall
-                                | TileKind::CliffTop
-                                | TileKind::Waterfall
-                                | TileKind::Rock
-                                | TileKind::Tree
-                        ) {
-                            self.view_refl_dist[idx] = d as u8;
-                        }
+                        // First land row north of this water pixel: the shoreline the water
+                        // shader mirrors scene art across (grass, sand, trees, rocks, cliffs).
+                        self.view_refl_dist[idx] = d as u8;
                         break;
                     }
                 }
@@ -2836,29 +6290,7 @@ impl WaterSim {
                     TileKind::Water => {
                         paint_bed_pixel(fx, fy, self.view_depth[idx], BedStyle::Cenote)
                     }
-                    TileKind::LilyPad => {
-                        let mut c = LILY_MID;
-                        for &(lx, ly, lrx, lry, has_flower) in &lilies {
-                            let nx = (fx - lx) / lrx;
-                            let ny = (fy - ly) / lry;
-                            let r2 = nx * nx + ny * ny;
-                            if r2 <= 1.0 {
-                                if nx > 0.16 && ny.abs() < 0.22 {
-                                    c = COLOR_SHALLOW;
-                                } else if r2 > 0.72 {
-                                    c = LILY_RIM;
-                                } else if nx + ny < -0.15 {
-                                    c = LILY_HI;
-                                } else {
-                                    c = LILY_MID;
-                                }
-                                if has_flower && r2 < 0.22 {
-                                    c = if r2 < 0.05 { LOTUS_CORE } else { LOTUS_PINK };
-                                }
-                            }
-                        }
-                        c
-                    }
+                    TileKind::LilyPad => LILY_MID,
                     TileKind::DrySand => {
                         // Crisp 3-tone pixel sand clusters + 1px dark rim against water
                         let n_outer = [(0i32, -1i32), (0, 1), (-1, 0), (1, 0)].iter().any(|&(ox, oy)| {
@@ -2926,48 +6358,31 @@ impl WaterSim {
                     }
                     TileKind::Waterfall => [26, 40, 52, 255], // wet stone behind the shader-drawn fall
                     TileKind::FlatShoreStone => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = CLIFF_MID;
-                            for &(sx, sy, srx, sry) in &shore_stones {
-                                let nx = (fx - sx) / srx;
-                                let ny = (fy - sy) / sry;
-                                if nx * nx + ny * ny <= 1.0 {
-                                    c = if nx + ny < -0.2 {
-                                        CLIFF_HI
-                                    } else if ny > 0.35 {
-                                        CLIFF_SHAD
-                                    } else {
-                                        CLIFF_MID
-                                    };
-                                }
+                        let mut c = CLIFF_MID;
+                        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+                            let nx = (fx - sx) / srx;
+                            let ny = (fy - sy) / sry;
+                            if nx * nx + ny * ny <= 1.05 {
+                                let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 11);
+                                c = paint_shore_stone_pixel(sk, fx, fy, nx, ny, si as i32 + 11);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Rock => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = CLIFF_MID;
-                            for &(rx, ry, rrx, rry) in &rocks {
-                                if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
-                                    let nx = (fx - rx) / rrx;
-                                    let ny = (fy - ry) / rry;
-                                    c = if ny < -0.22 && cl > 0.42 {
-                                        if cl > 0.66 { MOSS_HI } else { MOSS_MID }
-                                    } else if nx * 0.6 + ny * 0.8 < -0.18 {
-                                        CLIFF_HI
-                                    } else if ny > 0.30 || nx > 0.42 {
-                                        CLIFF_SHAD
-                                    } else {
-                                        CLIFF_MID
-                                    };
-                                }
+                        let mut c = CLIFF_MID;
+                        let wet_edge = south_water
+                            || (y + 2 < vh && self.view_kinds[self.vidx(x, y + 2)] == TileKind::Water);
+                        for (ri, &(rx, ry, rrx, rry)) in rocks.iter().enumerate() {
+                            if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
+                                let nx = (fx - rx) / rrx;
+                                let ny = (fy - ry) / rry;
+                                let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 37);
+                                let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+                                c = paint_water_rock_pixel(rk, fx, fy, nx, ny, rk_seed, wet_edge);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Tree => {
                         if any_neighbor_diff {
@@ -2997,6 +6412,54 @@ impl WaterSim {
         }
 
         self.stamp_bed_dressing(BedStyle::Cenote);
+        self.paint_procedural_shore_cobbles(self.scene_kind, (self.flora_seed & 0x7FFF) as i32, 0.34);
+        let mut rock_stamps = Vec::new();
+        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+            let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 11);
+            if let Some(st) = self.paint_shore_stone(sx, sy, srx, sry, sk, si as i32 + 11) {
+                rock_stamps.push(st);
+            }
+        }
+        for (ri, &(rx, ry, rrx, rry)) in rocks.iter().enumerate() {
+            let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 37);
+            let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+            if let Some(st) = self.paint_water_boulder(rx, ry, rrx, rry, rk, rk_seed) {
+                rock_stamps.push(st);
+            }
+        }
+
+        // Procedural Cenote flora driven by bathymetry, rocks, cliff shadows, and `flora_seed`
+        // (keeps player start, west beach entry, and waterfall plunge gully clear).
+        let keep_clear: [(f32, f32, f32); 2] = [
+            (PLAYER_START_X, PLAYER_START_Y, 34.0),
+            (WATERFALL_X, WATERFALL_BOT_Y + 6.0, 26.0),
+        ];
+        self.generate_procedural_flora(
+            FloraProfile {
+                seed: (self.flora_seed & 0x7FFF) as i32,
+                lily_bloom: LilyBloom::PinkLotus,
+                lily_prob: 0.42,
+                royal_lily_prob: 0.42,
+                hyacinth_prob: 0.20,
+                lettuce_prob: 0.26,
+                azolla_prob: 0.24,
+                max_calm_flow: 1.0,
+                lily_depth: (0.06, 0.42),
+                preserve_center_mirror: false,
+                reed_style: ReedStyle::TropicalSedge,
+                reed_prob: 0.36,
+                horsetail_prob: 0.18,
+                marigold_prob: 0.0,
+                fern_prob: 0.38,
+                taro_prob: 0.28,
+                liana_prob: 0.44,
+                duckweed_prob: 0.30,
+                sea_oats_prob: 0.0,
+                morning_glory_prob: 0.0,
+                tide_pool_prob: 0.0,
+            },
+            &keep_clear,
+        );
 
         // 5. Bake world-shader inputs: [height_px, gloss, kind_code, canopy_density].
         //    Consumed by `world_shader.wesl` for height-field sun shadows, contact AO, sky
@@ -3094,6 +6557,7 @@ impl WaterSim {
                 ];
             }
         }
+        self.bake_boulder_world_relief(&rock_stamps);
     }
 
     /// Builds the crisp cel-shaded `480×270` **Stillwater Pond** test scene: a calm
@@ -3130,16 +6594,6 @@ impl WaterSim {
             (208.0, 214.0, 9.0, 5.6),
             (238.0, 220.0, 10.0, 6.0),
             (262.0, 213.0, 7.8, 4.8),
-        ];
-
-        let lilies: [(f32, f32, f32, f32, bool); 7] = [
-            (176.0, 136.0, 7.0, 4.5, true),
-            (187.0, 145.0, 5.6, 3.6, false),
-            (167.0, 147.0, 5.0, 3.2, false),
-            (286.0, 124.0, 6.6, 4.2, true),
-            (298.0, 132.0, 5.4, 3.4, false),
-            (276.0, 133.0, 4.6, 3.0, false),
-            (250.0, 182.0, 5.2, 3.3, false),
         ];
 
         // Small still puddles on the bank for the world shader's sky-mirror gloss.
@@ -3202,11 +6656,8 @@ impl WaterSim {
                     }
                 }
 
-                for &(lx, ly, lrx, lry, _) in &lilies {
-                    if ((fx - lx) / lrx).powi(2) + ((fy - ly) / lry).powi(2) <= 1.0 {
-                        kind = TileKind::LilyPad;
-                    }
-                }
+                // Lily pads are painted after bed dressing so their wedge notches remain real
+                // animated `TileKind::Water`.
                 for &(sx, sy, srx, sry) in &shore_stones {
                     if ((fx - sx) / srx).powi(2) + ((fy - sy) / sry).powi(2) <= 1.0 {
                         kind = TileKind::FlatShoreStone;
@@ -3349,22 +6800,15 @@ impl WaterSim {
                 }
                 self.view_shadow[idx] = sh;
 
-                for d in 1..=28usize {
+                for d in 1..=REFL_DIST_MAX {
                     if y < d {
                         break;
                     }
                     let up_k = self.view_kinds[self.vidx(x, y - d)];
                     if !matches!(up_k, TileKind::Water | TileKind::LilyPad) {
-                        if matches!(
-                            up_k,
-                            TileKind::CliffWall
-                                | TileKind::CliffTop
-                                | TileKind::Waterfall
-                                | TileKind::Rock
-                                | TileKind::Tree
-                        ) {
-                            self.view_refl_dist[idx] = d as u8;
-                        }
+                        // First land row north of this water pixel: the shoreline the water
+                        // shader mirrors scene art across (grass, sand, trees, rocks, cliffs).
+                        self.view_refl_dist[idx] = d as u8;
                         break;
                     }
                 }
@@ -3391,29 +6835,7 @@ impl WaterSim {
                     TileKind::Water => {
                         paint_bed_pixel(fx, fy, self.view_depth[idx], BedStyle::Pond)
                     }
-                    TileKind::LilyPad => {
-                        let mut c = LILY_MID;
-                        for &(lx, ly, lrx, lry, has_flower) in &lilies {
-                            let nx = (fx - lx) / lrx;
-                            let ny = (fy - ly) / lry;
-                            let r2 = nx * nx + ny * ny;
-                            if r2 <= 1.0 {
-                                if nx > 0.16 && ny.abs() < 0.22 {
-                                    c = COLOR_SHALLOW;
-                                } else if r2 > 0.72 {
-                                    c = LILY_RIM;
-                                } else if nx + ny < -0.15 {
-                                    c = LILY_HI;
-                                } else {
-                                    c = LILY_MID;
-                                }
-                                if has_flower && r2 < 0.22 {
-                                    c = if r2 < 0.05 { LOTUS_CORE } else { LOTUS_PINK };
-                                }
-                            }
-                        }
-                        c
-                    }
+                    TileKind::LilyPad => LILY_MID,
                     TileKind::DrySand => {
                         // Crisp 3-tone pixel sand clusters + 1px dark rim against grass
                         let n_outer = [(0i32, -1i32), (0, 1), (-1, 0), (1, 0)].iter().any(|&(ox, oy)| {
@@ -3481,48 +6903,31 @@ impl WaterSim {
                     }
                     TileKind::Waterfall => COLOR_SHALLOW, // animated strictly pixel-snapped in shader
                     TileKind::FlatShoreStone => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = CLIFF_MID;
-                            for &(sx, sy, srx, sry) in &shore_stones {
-                                let nx = (fx - sx) / srx;
-                                let ny = (fy - sy) / sry;
-                                if nx * nx + ny * ny <= 1.0 {
-                                    c = if nx + ny < -0.2 {
-                                        CLIFF_HI
-                                    } else if ny > 0.35 {
-                                        CLIFF_SHAD
-                                    } else {
-                                        CLIFF_MID
-                                    };
-                                }
+                        let mut c = CLIFF_MID;
+                        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+                            let nx = (fx - sx) / srx;
+                            let ny = (fy - sy) / sry;
+                            if nx * nx + ny * ny <= 1.05 {
+                                let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 11);
+                                c = paint_shore_stone_pixel(sk, fx, fy, nx, ny, si as i32 + 11);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Rock => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = CLIFF_MID;
-                            for &(rx, ry, rrx, rry) in &rocks {
-                                if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
-                                    let nx = (fx - rx) / rrx;
-                                    let ny = (fy - ry) / rry;
-                                    c = if ny < -0.22 && cl > 0.42 {
-                                        if cl > 0.66 { MOSS_HI } else { MOSS_MID }
-                                    } else if nx * 0.6 + ny * 0.8 < -0.18 {
-                                        CLIFF_HI
-                                    } else if ny > 0.30 || nx > 0.42 {
-                                        CLIFF_SHAD
-                                    } else {
-                                        CLIFF_MID
-                                    };
-                                }
+                        let mut c = CLIFF_MID;
+                        let wet_edge = south_water
+                            || (y + 2 < vh && self.view_kinds[self.vidx(x, y + 2)] == TileKind::Water);
+                        for (ri, &(rx, ry, rrx, rry)) in rocks.iter().enumerate() {
+                            if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
+                                let nx = (fx - rx) / rrx;
+                                let ny = (fy - ry) / rry;
+                                let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 37);
+                                let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+                                c = paint_water_rock_pixel(rk, fx, fy, nx, ny, rk_seed, wet_edge);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Tree => {
                         if any_neighbor_diff {
@@ -3552,6 +6957,54 @@ impl WaterSim {
         }
 
         self.stamp_bed_dressing(BedStyle::Pond);
+        self.paint_procedural_shore_cobbles(self.scene_kind, (self.flora_seed & 0x7FFF) as i32, 0.38);
+        let mut rock_stamps = Vec::new();
+        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+            let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 11);
+            if let Some(st) = self.paint_shore_stone(sx, sy, srx, sry, sk, si as i32 + 11) {
+                rock_stamps.push(st);
+            }
+        }
+        for (ri, &(rx, ry, rrx, rry)) in rocks.iter().enumerate() {
+            let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 37);
+            let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+            if let Some(st) = self.paint_water_boulder(rx, ry, rrx, rry, rk, rk_seed) {
+                rock_stamps.push(st);
+            }
+        }
+
+        // Procedural Pond flora: cream water lilies, cattails/blue-flag irises, mossy bank ferns,
+        // and lee duckweed — keeps the central mirror sky reflection and south entry open.
+        let keep_clear: [(f32, f32, f32); 2] = [
+            (POND_PLAYER_START_X, POND_PLAYER_START_Y, 26.0),
+            (POND_PLAYER_START_X, POND_CY + POND_RY - 2.0, 20.0),
+        ];
+        self.generate_procedural_flora(
+            FloraProfile {
+                seed: (self.flora_seed & 0x7FFF) as i32,
+                lily_bloom: LilyBloom::CreamLily,
+                lily_prob: 0.56,
+                royal_lily_prob: 0.0,
+                hyacinth_prob: 0.36,
+                lettuce_prob: 0.34,
+                azolla_prob: 0.20,
+                max_calm_flow: 1.0,
+                lily_depth: (0.05, 0.44),
+                preserve_center_mirror: true,
+                reed_style: ReedStyle::CattailIris,
+                reed_prob: 0.42,
+                horsetail_prob: 0.28,
+                marigold_prob: 0.36,
+                fern_prob: 0.40,
+                taro_prob: 0.0,
+                liana_prob: 0.0,
+                duckweed_prob: 0.34,
+                sea_oats_prob: 0.0,
+                morning_glory_prob: 0.0,
+                tide_pool_prob: 0.0,
+            },
+            &keep_clear,
+        );
 
         // 6. Bake world-shader inputs: [height_px, gloss, kind_code, canopy_density].
         //    Consumed by `world_shader.wesl` for real height-field sun shadows, contact AO,
@@ -3642,6 +7095,7 @@ impl WaterSim {
                 ];
             }
         }
+        self.bake_boulder_world_relief(&rock_stamps);
     }
 
     /// Builds the dedicated **Open Ocean** water-only shot: the whole `480×270` frame is
@@ -4161,23 +7615,16 @@ impl WaterSim {
                             }
                         } else {
                             let mut c = SWAMP_ROCK_MID;
-                            for &(rx, ry, rrx, rry) in &rocks {
+                            let wet_edge = (y + 1 < vh && self.view_kinds[self.vidx(x, y + 1)] == TileKind::Water)
+                                || (y + 2 < vh && self.view_kinds[self.vidx(x, y + 2)] == TileKind::Water);
+                            for (ri, &(rx, ry, rrx, rry)) in rocks.iter().enumerate() {
                                 let d = rock_d(fx, fy, rx, ry, rrx, rry);
                                 if d <= 1.0 {
                                     let nx = (fx - rx) / rrx;
                                     let ny = (fy - ry) / rry;
-                                    let lit = nx * 0.6 + ny * 0.8;
-                                    c = if d > 0.84 {
-                                        SWAMP_ROCK_OUTLINE
-                                    } else if ny < -0.22 && cl > 0.40 {
-                                        if cl > 0.64 { SWAMP_MOSS_HI } else { SWAMP_MOSS_MID }
-                                    } else if lit < -0.16 {
-                                        SWAMP_ROCK_HI
-                                    } else if lit > 0.26 {
-                                        SWAMP_ROCK_SHAD
-                                    } else {
-                                        SWAMP_ROCK_MID
-                                    };
+                                    let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 29 + 5);
+                                    let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+                                    c = paint_water_rock_pixel(rk, fx, fy, nx, ny, rk_seed, wet_edge);
                                 }
                             }
                             c
@@ -4274,6 +7721,14 @@ impl WaterSim {
         }
 
         self.stamp_bed_dressing(BedStyle::Swamp);
+        let mut rock_stamps = Vec::new();
+        for (ri, &(rx, ry, rrx, rry)) in rocks.iter().enumerate() {
+            let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 29 + 5);
+            let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+            if let Some(st) = self.paint_water_boulder(rx, ry, rrx, rry, rk, rk_seed) {
+                rock_stamps.push(st);
+            }
+        }
 
         // 5. Surface overlay pass: lily pads & lotus, reeds/cattails, hanging moss, glowcaps,
         //    boardwalk dressing and floating leaves. Pixels painted over water become `LilyPad`
@@ -4777,6 +8232,40 @@ impl WaterSim {
             }
         }
 
+        // Procedural pickerelweed / swamp iris spikes & mossy bank ferns accenting hummock
+        // edges and banks (leaves existing duckweed map, boardwalk, and blackwater mirror intact).
+        let keep_clear: [(f32, f32, f32); 3] = [
+            (SWAMP_PLAYER_START_X, SWAMP_PLAYER_START_Y, 24.0),
+            (240.0, 206.0, 24.0), // boardwalk plank path
+            (SWAMP_CX + 10.0, SWAMP_CY + 4.0, 28.0), // deep blackwater mirror
+        ];
+        self.generate_procedural_flora(
+            FloraProfile {
+                seed: (self.flora_seed & 0x7FFF) as i32,
+                lily_bloom: LilyBloom::PinkLotus,
+                lily_prob: 0.0, // Swamp already stamps its own signature lotus pads
+                royal_lily_prob: 0.0,
+                hyacinth_prob: 0.26,
+                lettuce_prob: 0.32,
+                azolla_prob: 0.30,
+                max_calm_flow: 1.0,
+                lily_depth: (0.06, 0.35),
+                preserve_center_mirror: false,
+                reed_style: ReedStyle::SwampIris,
+                reed_prob: 0.24,
+                horsetail_prob: 0.24,
+                marigold_prob: 0.16,
+                fern_prob: 0.32,
+                taro_prob: 0.0,
+                liana_prob: 0.0,
+                duckweed_prob: 0.0, // Swamp uses baked view_swamp_veg duckweed map
+                sea_oats_prob: 0.0,
+                morning_glory_prob: 0.0,
+                tide_pool_prob: 0.0,
+            },
+            &keep_clear,
+        );
+
         // 6. Hard-edged cast shadows & vertical reflection distance map (final surface kinds).
         self.view_shadow.fill(0.0);
         self.view_refl_dist.fill(0);
@@ -4800,22 +8289,15 @@ impl WaterSim {
                 }
                 self.view_shadow[idx] = sh;
 
-                for d in 1..=28usize {
+                for d in 1..=REFL_DIST_MAX {
                     if y < d {
                         break;
                     }
                     let up_k = self.view_kinds[self.vidx(x, y - d)];
                     if !matches!(up_k, TileKind::Water | TileKind::LilyPad) {
-                        if matches!(
-                            up_k,
-                            TileKind::CliffWall
-                                | TileKind::CliffTop
-                                | TileKind::Waterfall
-                                | TileKind::Rock
-                                | TileKind::Tree
-                        ) {
-                            self.view_refl_dist[idx] = d as u8;
-                        }
+                        // First land row north of this water pixel: the shoreline the water
+                        // shader mirrors scene art across (grass, sand, trees, rocks, cliffs).
+                        self.view_refl_dist[idx] = d as u8;
                         break;
                     }
                 }
@@ -4982,6 +8464,7 @@ impl WaterSim {
                 ];
             }
         }
+        self.bake_boulder_world_relief(&rock_stamps);
     }
 
     /// Builds the crisp cel-shaded `480×270` **Emerald Gorge River** pixel art scene,
@@ -5014,19 +8497,13 @@ impl WaterSim {
         all_rocks.extend_from_slice(&RIVER_STREAM_BOULDERS);
         all_rocks.extend_from_slice(&bank_rocks);
 
-        let shore_stones: [(f32, f32, f32, f32); 4] = [
-            (126.0, 200.0, 9.2, 5.8),
-            (144.0, 189.0, 8.6, 5.3),
-            (160.0, 178.0, 8.0, 4.9),
-            (175.0, 169.0, 7.4, 4.6),
-        ];
-
-        let lilies: [(f32, f32, f32, f32, bool); 5] = [
-            (86.0, 164.0, 6.6, 4.2, true),
-            (99.0, 172.0, 5.2, 3.4, false),
-            (74.0, 172.0, 4.8, 3.0, false),
-            (390.0, 98.0, 6.2, 3.9, true),
-            (402.0, 105.0, 4.8, 3.1, false),
+        // Irregular flat stepping stones & bankside cobbles flanking the wading ramp (keeps x≈132 clear)
+        let shore_stones: [(f32, f32, f32, f32); 5] = [
+            (114.0, 203.0, 7.6, 4.6),
+            (148.0, 191.0, 9.2, 5.4),
+            (166.0, 182.0, 6.4, 4.0),
+            (177.0, 173.0, 5.2, 3.4),
+            (382.0, 194.0, 7.8, 4.7),
         ];
 
         let tree_lobe_d = |fx: f32, fy: f32, tx: f32, ty: f32, tr: f32| -> f32 {
@@ -5111,11 +8588,8 @@ impl WaterSim {
                     }
                 }
 
-                for &(lx, ly, lrx, lry, _) in &lilies {
-                    if ((fx - lx) / lrx).powi(2) + ((fy - ly) / lry).powi(2) <= 1.0 {
-                        kind = TileKind::LilyPad;
-                    }
-                }
+                // Lily pads are painted after bed dressing so their wedge notches remain real
+                // animated `TileKind::Water`.
                 for &(sx, sy, srx, sry) in &shore_stones {
                     if ((fx - sx) / srx).powi(2) + ((fy - sy) / sry).powi(2) <= 1.0 {
                         kind = TileKind::FlatShoreStone;
@@ -5407,21 +8881,15 @@ impl WaterSim {
                 }
                 self.view_shadow[idx] = sh;
 
-                for d in 1..=28usize {
+                for d in 1..=REFL_DIST_MAX {
                     if y < d {
                         break;
                     }
                     let up_k = self.view_kinds[self.vidx(x, y - d)];
                     if !matches!(up_k, TileKind::Water | TileKind::LilyPad) {
-                        if matches!(
-                            up_k,
-                            TileKind::CliffWall
-                                | TileKind::CliffTop
-                                | TileKind::Rock
-                                | TileKind::Tree
-                        ) {
-                            self.view_refl_dist[idx] = d as u8;
-                        }
+                        // First land row north of this water pixel: the shoreline the water
+                        // shader mirrors scene art across (grass, sand, trees, rocks, cliffs).
+                        self.view_refl_dist[idx] = d as u8;
                         break;
                     }
                 }
@@ -5448,29 +8916,7 @@ impl WaterSim {
                     TileKind::Water => {
                         paint_bed_pixel(fx, fy, self.view_depth[idx], BedStyle::River)
                     }
-                    TileKind::LilyPad => {
-                        let mut c = LILY_MID;
-                        for &(lx, ly, lrx, lry, has_flower) in &lilies {
-                            let nx = (fx - lx) / lrx;
-                            let ny = (fy - ly) / lry;
-                            let r2 = nx * nx + ny * ny;
-                            if r2 <= 1.0 {
-                                if nx > 0.16 && ny.abs() < 0.22 {
-                                    c = COLOR_SHALLOW;
-                                } else if r2 > 0.72 {
-                                    c = LILY_RIM;
-                                } else if nx + ny < -0.15 {
-                                    c = LILY_HI;
-                                } else {
-                                    c = LILY_MID;
-                                }
-                                if has_flower && r2 < 0.22 {
-                                    c = if r2 < 0.05 { LOTUS_CORE } else { LOTUS_PINK };
-                                }
-                            }
-                        }
-                        c
-                    }
+                    TileKind::LilyPad => LILY_MID,
                     TileKind::DrySand => {
                         let n_outer = [(0i32, -1i32), (0, 1), (-1, 0), (1, 0)].iter().any(|&(ox, oy)| {
                             let nx = x as i32 + ox;
@@ -5478,43 +8924,58 @@ impl WaterSim {
                             self.in_view_bounds(nx, ny)
                                 && self.view_kinds[self.vidx(nx as usize, ny as usize)] == TileKind::Grass
                         });
-                        let s_patch = value_noise2(fx * 0.085 + 2.3, fy * 0.085 - 1.7);
-                        let pebble = hash2(x as i32, y as i32);
-                        if n_outer && s_patch > 0.45 {
+                        let s_patch = value_noise2(fx * 0.068 + 2.3, fy * 0.068 - 1.7);
+                        if n_outer && s_patch > 0.40 {
                             GRASS_SHAD
-                        } else if s_patch > 0.66 || pebble > 0.992 {
+                        } else if s_patch > 0.68 {
                             SAND_HI
-                        } else if s_patch < 0.22 {
+                        } else if s_patch < 0.24 {
                             SAND_WET
                         } else {
                             SAND_MID
                         }
                     }
                     TileKind::WetSand => {
-                        let s_patch = value_noise2(fx * 0.09, fy * 0.09);
+                        let s_patch = value_noise2(fx * 0.075 + 0.8, fy * 0.075 - 0.5);
                         if south_water {
                             SAND_RIM
-                        } else if s_patch > 0.72 {
+                        } else if s_patch > 0.70 {
                             SAND_MID
                         } else {
                             SAND_WET
                         }
                     }
                     TileKind::Grass => {
-                        let patch = value_noise2(fx * 0.034 + 0.9, fy * 0.034 - 0.5);
-                        if patch > 0.67 {
-                            GRASS_HI
-                        } else if patch < 0.27 {
+                        let patch = value_noise2(fx * 0.032 + 0.9, fy * 0.032 - 0.5);
+                        let sub = value_noise2(fx * 0.085 - 1.4, fy * 0.085 + 2.1);
+                        let near_bank = [(0i32, 1i32), (0, -1), (-1, 0), (1, 0)].iter().any(|&(ox, oy)| {
+                            let nx = x as i32 + ox;
+                            let ny = y as i32 + oy;
+                            self.in_view_bounds(nx, ny)
+                                && matches!(
+                                    self.view_kinds[self.vidx(nx as usize, ny as usize)],
+                                    TileKind::DrySand | TileKind::WetSand | TileKind::Water
+                                )
+                        });
+                        if near_bank && sub > 0.46 {
                             GRASS_SHAD
-                        } else if (x % 23 == 5 && y % 19 == 7) || (x % 31 == 13 && y % 25 == 11) {
+                        } else if patch > 0.65 {
                             GRASS_HI
+                        } else if patch < 0.28 {
+                            GRASS_SHAD
                         } else {
                             GRASS_MID
                         }
                     }
                     TileKind::CliffTop => {
-                        if south_water || (y + 1 < vh && self.view_kinds[self.vidx(x, y + 1)] == TileKind::CliffWall) {
+                        let edge_lip = south_water
+                            || (y + 1 < vh && self.view_kinds[self.vidx(x, y + 1)] == TileKind::CliffWall);
+                        let edge2_lip =
+                            y + 2 < vh && self.view_kinds[self.vidx(x, y + 2)] == TileKind::CliffWall;
+                        if edge_lip {
                             MOSS_HI
+                        } else if edge2_lip && cl > 0.48 {
+                            MOSS_MID
                         } else if cl > 0.62 {
                             GRASS_HI
                         } else {
@@ -5522,74 +8983,74 @@ impl WaterSim {
                         }
                     }
                     TileKind::CliffWall => {
+                        let cy = river_center_y(fx);
+                        let hw = river_half_width(fx);
+                        let cliff_bot = cy - hw + 1.0;
+                        let drop_dist = (cliff_bot - fy).max(0.0);
                         let north_top = y > 0 && self.view_kinds[self.vidx(x, y - 1)] == TileKind::CliffTop;
                         let north2_top = y > 1 && self.view_kinds[self.vidx(x, y - 2)] == TileKind::CliffTop;
                         let north3_top = y > 2 && self.view_kinds[self.vidx(x, y - 3)] == TileKind::CliffTop;
-                        let strata_n = value_noise2(fx * 0.06, fy * 0.22);
-                        let vine_col = value_noise2(fx * 0.22 + 5.1, 1.3);
-                        let is_vine = (x % 13 == 4 || x % 17 == 9)
-                            && vine_col > 0.56
-                            && (north_top || north2_top || (north3_top && vine_col > 0.72));
-                        if south_water {
-                            ROCK_OUTLINE
+                        // Organic stepped limestone strata (no mechanical y % 7 ruler lines)
+                        let warp_y = fy + (value_noise2(fx * 0.045 + 3.1, fy * 0.04) - 0.5) * 5.0;
+                        let ledge_band = (warp_y * 0.145).sin();
+                        let block_n = value_noise2(fx * 0.055 + 1.2, fy * 0.18 - 0.7);
+                        let crack_x = value_noise2(fx * 0.28 + (warp_y * 0.08).floor() * 3.7, 2.4);
+                        let is_crack = crack_x > 0.84 && block_n < 0.62 && drop_dist > 3.0;
+                        let vine_col = value_noise2(fx * 0.19 + 5.1, 1.3);
+                        let vine_drop = 2.0 + (vine_col * 6.5).floor();
+                        let top_dist = (0..=8usize)
+                            .find(|&d| y >= d && self.view_kinds[self.vidx(x, y - d)] == TileKind::CliffTop);
+                        let is_vine = vine_col > 0.64
+                            && top_dist.is_some_and(|d| (d as f32) <= vine_drop);
+
+                        if south_water || drop_dist < 1.3 {
+                            // Cool wet dark stone band grounding cliff into water (softer than flat black)
+                            CLIFF_SHAD
                         } else if north_top || is_vine {
-                            if north_top && strata_n > 0.52 { MOSS_HI } else { MOSS_MID }
-                        } else if north2_top && strata_n > 0.42 {
+                            if (north_top && block_n > 0.42) || (is_vine && top_dist == Some(1)) {
+                                MOSS_HI
+                            } else {
+                                MOSS_MID
+                            }
+                        } else if north2_top && block_n > 0.46 {
                             MOSS_MID
-                        } else if y % 7 == 0 && strata_n > 0.28 {
+                        } else if north3_top && block_n > 0.72 {
+                            MOSS_MID
+                        } else if drop_dist < 3.6 || is_crack || ledge_band < -0.58 {
                             CLIFF_SHAD
-                        } else if (y % 7 == 1 || y % 7 == 2) && strata_n > 0.56 {
+                        } else if ledge_band > 0.52 && block_n > 0.44 {
                             CLIFF_HI
-                        } else if strata_n < 0.24 {
-                            CLIFF_SHAD
                         } else {
                             CLIFF_MID
                         }
                     }
                     TileKind::Waterfall => COLOR_SHALLOW,
                     TileKind::FlatShoreStone => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = CLIFF_MID;
-                            for &(sx, sy, srx, sry) in &shore_stones {
-                                let nx = (fx - sx) / srx;
-                                let ny = (fy - sy) / sry;
-                                if nx * nx + ny * ny <= 1.0 {
-                                    c = if nx + ny < -0.2 {
-                                        CLIFF_HI
-                                    } else if ny > 0.35 {
-                                        CLIFF_SHAD
-                                    } else {
-                                        CLIFF_MID
-                                    };
-                                }
+                        let mut c = CLIFF_MID;
+                        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+                            let nx = (fx - sx) / srx;
+                            let ny = (fy - sy) / sry;
+                            if nx * nx + ny * ny <= 1.05 {
+                                let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 41);
+                                c = paint_shore_stone_pixel(sk, fx, fy, nx, ny, si as i32 + 41);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Rock => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = CLIFF_MID;
-                            for &(rx, ry, rrx, rry) in &all_rocks {
-                                if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
-                                    let nx = (fx - rx) / rrx;
-                                    let ny = (fy - ry) / rry;
-                                    c = if ny < -0.22 && cl > 0.42 {
-                                        if cl > 0.66 { MOSS_HI } else { MOSS_MID }
-                                    } else if nx * 0.6 + ny * 0.8 < -0.18 {
-                                        CLIFF_HI
-                                    } else if ny > 0.30 || nx > 0.45 {
-                                        CLIFF_SHAD
-                                    } else {
-                                        CLIFF_MID
-                                    };
-                                }
+                        let mut c = CLIFF_MID;
+                        let wet_edge = south_water
+                            || (y + 2 < vh && self.view_kinds[self.vidx(x, y + 2)] == TileKind::Water);
+                        for (ri, &(rx, ry, rrx, rry)) in all_rocks.iter().enumerate() {
+                            if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
+                                let nx = (fx - rx) / rrx;
+                                let ny = (fy - ry) / rry;
+                                let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 43 + 7);
+                                let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+                                c = paint_water_rock_pixel(rk, fx, fy, nx, ny, rk_seed, wet_edge);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Tree => {
                         if any_neighbor_diff {
@@ -5618,6 +9079,54 @@ impl WaterSim {
         }
 
         self.stamp_bed_dressing(BedStyle::River);
+        self.paint_procedural_shore_cobbles(self.scene_kind, (self.flora_seed & 0x7FFF) as i32, 0.44);
+        let mut rock_stamps = Vec::new();
+        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+            let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 41);
+            if let Some(st) = self.paint_shore_stone(sx, sy, srx, sry, sk, si as i32 + 41) {
+                rock_stamps.push(st);
+            }
+        }
+        for (ri, &(rx, ry, rrx, rry)) in all_rocks.iter().enumerate() {
+            let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 43 + 7);
+            let rk = pick_water_rock_kind(self.scene_kind, rk_seed);
+            if let Some(st) = self.paint_water_boulder(rx, ry, rrx, rry, rk, rk_seed) {
+                rock_stamps.push(st);
+            }
+        }
+
+        // Procedural River flora gated on low `view_flow_speed` so fast rapids stay clean
+        // while calm bends & boulder eddies grow golden lilies, cattails/irises, ferns & duckweed.
+        let keep_clear: [(f32, f32, f32); 2] = [
+            (RIVER_PLAYER_START_X, RIVER_PLAYER_START_Y, 26.0),
+            (132.0, 182.0, 16.0), // wading ramp into bend pool
+        ];
+        self.generate_procedural_flora(
+            FloraProfile {
+                seed: (self.flora_seed & 0x7FFF) as i32,
+                lily_bloom: LilyBloom::GoldenLily,
+                lily_prob: 0.44,
+                royal_lily_prob: 0.0,
+                hyacinth_prob: 0.24,
+                lettuce_prob: 0.28,
+                azolla_prob: 0.16,
+                max_calm_flow: 0.44,
+                lily_depth: (0.06, 0.40),
+                preserve_center_mirror: false,
+                reed_style: ReedStyle::CattailIris,
+                reed_prob: 0.38,
+                horsetail_prob: 0.36,
+                marigold_prob: 0.38,
+                fern_prob: 0.38,
+                taro_prob: 0.0,
+                liana_prob: 0.32,
+                duckweed_prob: 0.28,
+                sea_oats_prob: 0.0,
+                morning_glory_prob: 0.0,
+                tide_pool_prob: 0.0,
+            },
+            &keep_clear,
+        );
 
         // 6. Bake world-shader inputs: [height_px, gloss, kind_code, canopy_density].
         //    Consumed by `world_shader.wesl` for height-field sun shadows, contact AO, sky
@@ -5713,6 +9222,7 @@ impl WaterSim {
                 ];
             }
         }
+        self.bake_boulder_world_relief(&rock_stamps);
     }
 
     /// Builds the crisp cel-shaded `480×270` **Sunlit Cove Beach** pixel art scene:
@@ -5742,11 +9252,11 @@ impl WaterSim {
 
         // Coastal headland boulders framing left & right edges of the bay
         let headland_rocks: [(f32, f32, f32, f32); 5] = [
-            (18.0, 116.0, 18.0, 11.5),
+            (20.0, 116.0, 18.0, 11.5),
             (44.0, 130.0, 12.5, 8.0),
-            (12.0, 144.0, 13.0, 8.8),
+            (14.0, 144.0, 13.0, 8.8),
             (462.0, 126.0, 16.0, 10.5),
-            (470.0, 148.0, 12.5, 8.5),
+            (466.0, 148.0, 12.5, 8.5),
         ];
 
         let mut all_rocks: Vec<(f32, f32, f32, f32)> = Vec::new();
@@ -6095,21 +9605,15 @@ impl WaterSim {
                 }
                 self.view_shadow[idx] = sh;
 
-                for d in 1..=28usize {
+                for d in 1..=REFL_DIST_MAX {
                     if y < d {
                         break;
                     }
                     let up_k = self.view_kinds[self.vidx(x, y - d)];
                     if !matches!(up_k, TileKind::Water | TileKind::LilyPad) {
-                        if matches!(
-                            up_k,
-                            TileKind::CliffWall
-                                | TileKind::CliffTop
-                                | TileKind::Rock
-                                | TileKind::Tree
-                        ) {
-                            self.view_refl_dist[idx] = d as u8;
-                        }
+                        // First land row north of this water pixel: the shoreline the water
+                        // shader mirrors scene art across (grass, sand, trees, rocks, cliffs).
+                        self.view_refl_dist[idx] = d as u8;
                         break;
                     }
                 }
@@ -6217,33 +9721,24 @@ impl WaterSim {
                     }
                     TileKind::Waterfall => COLOR_SHALLOW,
                     TileKind::FlatShoreStone => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else {
-                            let mut c = COAST_ROCK_MID;
-                            for &(sx, sy, srx, sry) in &shore_stones {
-                                let nx = (fx - sx) / srx;
-                                let ny = (fy - sy) / sry;
-                                if nx * nx + ny * ny <= 1.0 {
-                                    c = if nx + ny < -0.2 {
-                                        COAST_ROCK_HI
-                                    } else if ny > 0.35 {
-                                        COAST_ROCK_SHAD
-                                    } else {
-                                        COAST_ROCK_MID
-                                    };
-                                }
+                        let mut c = COAST_ROCK_MID;
+                        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+                            let nx = (fx - sx) / srx;
+                            let ny = (fy - sy) / sry;
+                            if nx * nx + ny * ny <= 1.05 {
+                                let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 73);
+                                c = paint_shore_stone_pixel(sk, fx, fy, nx, ny, si as i32 + 73);
                             }
-                            c
                         }
+                        c
                     }
                     TileKind::Rock => {
-                        if any_neighbor_diff {
-                            ROCK_OUTLINE
-                        } else if in_driftwood(fx, fy) {
+                        if in_driftwood(fx, fy) {
                             let grain = (fx * 0.45 + fy * 0.9).sin();
                             let dy_norm = (fy - drift_cy) / drift_hh;
-                            if dy_norm < -0.35 || grain > 0.72 {
+                            if any_neighbor_diff {
+                                DRIFTWOOD_SHAD
+                            } else if dy_norm < -0.35 || grain > 0.72 {
                                 DRIFTWOOD_HI
                             } else if dy_norm > 0.42 {
                                 DRIFTWOOD_SHAD
@@ -6252,22 +9747,26 @@ impl WaterSim {
                             }
                         } else {
                             let mut c = COAST_ROCK_MID;
-                            for &(rx, ry, rrx, rry) in &all_rocks {
+                            let wet_edge = south_water
+                                || (y + 2 < vh && self.view_kinds[self.vidx(x, y + 2)] == TileKind::Water);
+                            for (ri, &(rx, ry, rrx, rry)) in all_rocks.iter().enumerate() {
                                 if rock_d(fx, fy, rx, ry, rrx, rry) <= 1.02 {
                                     let nx = (fx - rx) / rrx;
                                     let ny = (fy - ry) / rry;
                                     let is_tp_rock = tide_pool_rocks
                                         .iter()
                                         .any(|&(bx, by, _, _)| (bx - rx).abs() < 1.0 && (by - ry).abs() < 1.0);
-                                    c = if ny < -0.26 && cl > 0.56 && (is_tp_rock || fy < 160.0) {
-                                        MOSS_MID
-                                    } else if nx * 0.6 + ny * 0.8 < -0.18 {
-                                        COAST_ROCK_HI
-                                    } else if ny > 0.30 || nx > 0.45 {
-                                        COAST_ROCK_SHAD
+                                    let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 53 + 19);
+                                    let rk = if is_tp_rock {
+                                        if ri % 2 == 0 {
+                                            WaterRockKind::TidePoolVolcanic
+                                        } else {
+                                            WaterRockKind::CoralLimestone
+                                        }
                                     } else {
-                                        COAST_ROCK_MID
+                                        pick_water_rock_kind(self.scene_kind, rk_seed)
                                     };
+                                    c = paint_water_rock_pixel(rk, fx, fy, nx, ny, rk_seed, wet_edge);
                                 }
                             }
                             c
@@ -6382,6 +9881,66 @@ impl WaterSim {
         }
 
         self.stamp_bed_dressing(BedStyle::Beach);
+        self.paint_procedural_shore_cobbles(self.scene_kind, (self.flora_seed & 0x7FFF) as i32, 0.24);
+        let mut rock_stamps = Vec::new();
+        for (si, &(sx, sy, srx, sry)) in shore_stones.iter().enumerate() {
+            let sk = pick_shore_stone_kind(self.scene_kind, si as i32 + 73);
+            if let Some(st) = self.paint_shore_stone(sx, sy, srx, sry, sk, si as i32 + 73) {
+                rock_stamps.push(st);
+            }
+        }
+        for (ri, &(rx, ry, rrx, rry)) in all_rocks.iter().enumerate() {
+            let is_tp_rock = tide_pool_rocks
+                .iter()
+                .any(|&(bx, by, _, _)| (bx - rx).abs() < 1.0 && (by - ry).abs() < 1.0);
+            let rk_seed = (self.flora_seed as i32).wrapping_add(ri as i32 * 53 + 19);
+            let rk = if is_tp_rock {
+                if ri % 2 == 0 {
+                    WaterRockKind::TidePoolVolcanic
+                } else {
+                    WaterRockKind::CoralLimestone
+                }
+            } else {
+                pick_water_rock_kind(self.scene_kind, rk_seed)
+            };
+            if let Some(st) = self.paint_water_boulder(rx, ry, rrx, rry, rk, rk_seed) {
+                rock_stamps.push(st);
+            }
+        }
+
+        // Procedural coastal flora: golden sea-oats on upper dunes near palms/headlands, and
+        // tide-pool coral fans/anemones/sea-lettuce inside any rock-sheltered calm pocket
+        // (keeps player start & starfish clear).
+        let mut keep_clear: Vec<(f32, f32, f32)> = vec![(BEACH_PLAYER_START_X, BEACH_PLAYER_START_Y, 24.0)];
+        for &(sx, sy) in &starfish {
+            keep_clear.push((sx as f32, sy as f32, 4.5));
+        }
+        self.generate_procedural_flora(
+            FloraProfile {
+                seed: (self.flora_seed & 0x7FFF) as i32,
+                lily_bloom: LilyBloom::CreamLily,
+                lily_prob: 0.0,
+                royal_lily_prob: 0.0,
+                hyacinth_prob: 0.0,
+                lettuce_prob: 0.0,
+                azolla_prob: 0.0,
+                max_calm_flow: 0.55,
+                lily_depth: (0.0, 0.0),
+                preserve_center_mirror: false,
+                reed_style: ReedStyle::CattailIris,
+                reed_prob: 0.0,
+                horsetail_prob: 0.0,
+                marigold_prob: 0.0,
+                fern_prob: 0.0,
+                taro_prob: 0.0,
+                liana_prob: 0.0,
+                duckweed_prob: 0.0,
+                sea_oats_prob: 0.58,
+                morning_glory_prob: 0.52,
+                tide_pool_prob: 0.78,
+            },
+            &keep_clear,
+        );
 
         // 7. Bake world-shader inputs: [height_px, gloss, kind_code, canopy_density].
         //    Consumed by `world_shader.wesl` for height-field sun shadows, contact AO, sky
@@ -6487,6 +10046,7 @@ impl WaterSim {
                 ];
             }
         }
+        self.bake_boulder_world_relief(&rock_stamps);
     }
 
     /// Packs `solid`, `depth`, `refl_dist`, and `shadow` into `meta_tex` (`Rgba8Unorm`).
@@ -6508,7 +10068,7 @@ impl WaterSim {
             } else if self.view_kinds[i] == TileKind::LilyPad {
                 242u8
             } else {
-                ((self.view_refl_dist[i] as f32 / 28.0).clamp(0.0, 1.0) * 230.0).round() as u8
+                ((self.view_refl_dist[i] as f32 / REFL_DIST_MAX as f32).clamp(0.0, 1.0) * REFL_DIST_PACK).round() as u8
             };
             let shadow_b = (self.view_shadow[i].clamp(0.0, 1.0) * 255.0).round() as u8;
             out[off] = solid_b;
@@ -6676,36 +10236,55 @@ fn make_image_nearest(
 fn make_sky_target_image(width: u32, height: u32) -> Image {
     let mut image = Image::new_target_texture(width, height, TextureFormat::Rgba8UnormSrgb, None);
     image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        label: Some("sky_equirect_nearest".into()),
+        label: Some("sky_equirect_linear".into()),
         address_mode_u: ImageAddressMode::Repeat,
         address_mode_v: ImageAddressMode::ClampToEdge,
         address_mode_w: ImageAddressMode::ClampToEdge,
-        mag_filter: ImageFilterMode::Nearest,
-        min_filter: ImageFilterMode::Nearest,
-        mipmap_filter: ImageFilterMode::Nearest,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
         ..default()
     });
     image
 }
 
-/// Render-target image for the real-time cloud-shadow map (R = shadow coverage 0..1).
+/// Render-target image for the real-time cloud-shadow map (R = soft shadow coverage 0..1).
 fn make_cloud_shadow_target_image(width: u32, height: u32) -> Image {
     let mut image = Image::new_target_texture(width, height, TextureFormat::Rgba8Unorm, None);
     image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        label: Some("cloud_shadow_nearest".into()),
+        label: Some("cloud_shadow_linear".into()),
         address_mode_u: ImageAddressMode::ClampToEdge,
         address_mode_v: ImageAddressMode::ClampToEdge,
         address_mode_w: ImageAddressMode::ClampToEdge,
-        mag_filter: ImageFilterMode::Nearest,
-        min_filter: ImageFilterMode::Nearest,
-        mipmap_filter: ImageFilterMode::Nearest,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
         ..default()
     });
     image
 }
 
-/// The 6-cell pixel-art cloud atlas, embedded at compile time from
-/// `assets/clouds/cloud_atlas.png` (the same PNGs are the editable source textures).
+/// Render-target image for the real-time world shadow mask (R = hard shadow coverage,
+/// G = contact closeness 1 at ground contact .. 0 at tall crown/peak tips). Linear-filtered
+/// so the world shader's contact-hardening Gaussian composite reads smooth penumbrae.
+fn make_world_shadow_target_image(width: u32, height: u32) -> Image {
+    let mut image = Image::new_target_texture(width, height, TextureFormat::Rgba8Unorm, None);
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        label: Some("world_shadow_mask_linear".into()),
+        address_mode_u: ImageAddressMode::ClampToEdge,
+        address_mode_v: ImageAddressMode::ClampToEdge,
+        address_mode_w: ImageAddressMode::ClampToEdge,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        ..default()
+    });
+    image
+}
+
+/// Legacy 6-cell pixel-cloud atlas, embedded at compile time from
+/// `assets/clouds/cloud_atlas.png` (retained for compatibility; the live sky now renders
+/// procedural cumulus banks in `sky_pass.wesl`).
 fn make_cloud_atlas_image() -> Image {
     const CLOUD_ATLAS_PNG: &[u8] = include_bytes!("../assets/clouds/cloud_atlas.png");
     let decoded = image::load_from_memory_with_format(CLOUD_ATLAS_PNG, image::ImageFormat::Png)
@@ -6763,6 +10342,7 @@ fn setup_water_scene(
     let world_handle = images.add(world_img);
     let sky_tex_handle = images.add(make_sky_target_image(SKY_TEX_WIDTH, SKY_TEX_HEIGHT));
     let cloud_shadow_tex_handle = images.add(make_cloud_shadow_target_image(vw, vh));
+    let world_shadow_mask_tex_handle = images.add(make_world_shadow_target_image(vw, vh));
     let cloud_tex_handle = images.add(make_cloud_atlas_image());
 
     let initial_scene = startup.0;
@@ -6809,7 +10389,12 @@ fn setup_water_scene(
             char_info: Vec4::ZERO,
             char_anim: Vec4::ZERO,
             sun_info: Vec4::new(0.0, 1.0, 0.0, 1.0),
-            flow_params: Vec4::new(scene_mode, 32.0, 0.85, 0.0),
+            flow_params: Vec4::new(
+                scene_mode,
+                32.0,
+                0.85,
+                (default_flora_seed(initial_scene) & 0x3FF) as f32,
+            ),
             sky_params: sky_params_for_scene(initial_scene),
             sky_rot: Vec4::new(
                 1.0,
@@ -6823,6 +10408,7 @@ fn setup_water_scene(
             ),
             sky_mood: Vec4::new(1.0, 0.0, 0.0, 0.53),
             sky_wind: Vec4::new(7.0, 2.5, 0.0, 0.0),
+            world_origin: Vec4::ZERO,
         },
         scene_tex: scene_handle.clone(),
         meta_tex: meta_handle.clone(),
@@ -6830,6 +10416,7 @@ fn setup_water_scene(
         flow_tex: flow_handle.clone(),
         sky_tex: sky_tex_handle.clone(),
         cloud_tex: cloud_tex_handle.clone(),
+        blend: false,
     });
 
     let mut sim = WaterSim::new_with_scene(
@@ -6847,6 +10434,7 @@ fn setup_water_scene(
     sim.world_tex = world_handle.clone();
     sim.sky_tex = sky_tex_handle;
     sim.cloud_shadow_tex = cloud_shadow_tex_handle;
+    sim.world_shadow_mask_tex = world_shadow_mask_tex_handle;
     sim.cloud_tex = cloud_tex_handle;
 
     if let Some(mut img) = images.get_mut(&scene_handle)
@@ -6959,7 +10547,7 @@ fn emit_ambient_and_waterfall_ripples(
                 // Extra live ripple inside the fast narrows chute (x ≈ 255..345)
                 let cx = 250.0 + sim.next_rand_f32() * 90.0;
                 let cy = river_center_y(cx) + (sim.next_rand_f32() - 0.5) * 44.0;
-                sim.inject_disturbance_view(cx, cy, 2.3, -0.46);
+                sim.inject_disturbance_view(cx, cy, 2.3, -0.36);
             }
         }
         WaterSceneKind::Beach => {
@@ -7431,7 +11019,7 @@ fn sync_water_shader_and_textures(
             } else {
                 0.85
             },
-            0.0,
+            (sim.flora_seed & 0x3FF) as f32,
         );
         mat.uniforms.sky_params = sky_params_for_scene(sim.scene_kind);
         // The dynamic sky texture is rendered in world space (sun/moon/stars/clouds at their
@@ -8646,4 +12234,156 @@ mod tests {
         }
     }
 
+    #[test]
+    fn procedural_flora_varies_by_seed_and_respects_habitat() {
+        for (scene, min_lily_px) in [
+            (WaterSceneKind::River, 100usize),
+            (WaterSceneKind::Pond, 120usize),
+            (WaterSceneKind::Cenote, 120usize),
+        ] {
+            let mut sim = WaterSim::new_with_scene(
+                scene,
+                VIEW_WIDTH,
+                VIEW_HEIGHT,
+                SIM_WIDTH,
+                SIM_HEIGHT,
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+                Handle::default(),
+            );
+            sim.rebuild_with_flora_seed(111);
+            let kinds_a = sim.view_kinds.clone();
+            let lily_a = kinds_a.iter().filter(|k| **k == TileKind::LilyPad).count();
+            assert!(
+                lily_a >= min_lily_px,
+                "{scene:?}: expected >= {min_lily_px} procedural flora pixels, got {lily_a}"
+            );
+            // Same seed must be strictly deterministic.
+            sim.rebuild_with_flora_seed(111);
+            assert_eq!(sim.view_kinds, kinds_a, "{scene:?}: same seed should be deterministic");
+
+            // Different seed produces a genuinely different layout.
+            sim.rebuild_with_flora_seed(999);
+            assert_ne!(sim.view_kinds, kinds_a, "{scene:?}: different seeds should shift flora");
+
+            // Player start stays walkable after procedural generation.
+            let start = scene.player_start();
+            assert!(sim.can_player_stand(start.x, start.y), "{scene:?}: player start blocked");
+        }
+
+        // Beach procedural sea-oats & tide-pool flora must vary by seed too.
+        let mut beach = test_beach_sim();
+        beach.rebuild_with_flora_seed(101);
+        let rgba_a = beach.terrain_rgba.clone();
+        beach.rebuild_with_flora_seed(202);
+        assert_ne!(beach.terrain_rgba, rgba_a, "Beach procedural flora should vary by seed");
+    }
+
+    #[test]
+    fn pond_reflection_map_mirrors_first_land_row_including_deep_water() {
+        let sim = test_pond_sim();
+        let heart = sim.vidx(POND_CX as usize, POND_CY as usize);
+        let d = sim.view_refl_dist[heart];
+        assert!(
+            d > 28,
+            "deep pond heart should mirror the far bank, not stop at the old 28px limit (got {d})"
+        );
+        assert!(
+            (d as usize) <= REFL_DIST_MAX,
+            "reflection distance {d} must fit the 96px packing range"
+        );
+
+        // Packed meta byte round-trips through the shader's decode to the same distance.
+        let mut meta = vec![0u8; VIEW_WIDTH * VIEW_HEIGHT * 4];
+        sim.pack_meta_rgba(&mut meta);
+        let code = meta[heart * 4 + 2];
+        assert!(code > 0, "water reflection code must be non-zero");
+        let decoded = ((code as f32 / 255.0) * (255.0 / REFL_DIST_PACK) * REFL_DIST_MAX as f32)
+            .round() as usize;
+        assert_eq!(decoded, d as usize, "meta.b must decode back to the baked distance");
+
+        // Mirroring across the north shoreline lands on solid bank art (trees/grass), so the
+        // shader's reflected source is a real land pixel rather than water.
+        let src_y = POND_CY as isize - 2 * d as isize;
+        assert!(src_y >= 0, "mirror source above the map: {src_y}");
+        let src = sim.vidx(POND_CX as usize, src_y as usize);
+        assert!(
+            sim.view_solid[src],
+            "mirrored bank pixel should be solid land art at y={src_y}"
+        );
+        assert_ne!(sim.view_kinds[src], TileKind::Water);
+
+        // Every water pixel in the pond has a first-land row north of it (reflection code > 0).
+        let mut water_px = 0usize;
+        let mut with_refl = 0usize;
+        for y in 0..VIEW_HEIGHT {
+            for x in 0..VIEW_WIDTH {
+                let idx = sim.vidx(x, y);
+                if sim.view_kinds[idx] == TileKind::Water {
+                    water_px += 1;
+                    if sim.view_refl_dist[idx] > 0 {
+                        with_refl += 1;
+                    }
+                }
+            }
+        }
+        assert!(water_px > 1000, "expected a substantial pond, got {water_px}px");
+        assert_eq!(
+            with_refl, water_px,
+            "every pond water pixel should find a shoreline/land row to mirror"
+        );
+    }
+
+    #[test]
+    fn pixel_crawler_rock_library_covers_variety_and_preserves_gully() {
+        let mut seen_kinds = std::collections::HashSet::new();
+        let mut seen_shapes = std::collections::HashSet::new();
+        let all_scenes = [
+            WaterSceneKind::Cenote,
+            WaterSceneKind::Pond,
+            WaterSceneKind::River,
+            WaterSceneKind::Beach,
+            WaterSceneKind::Swamp,
+        ];
+        for scene in all_scenes {
+            for seed in 0..200 {
+                let k = pick_water_rock_kind(scene, seed);
+                seen_kinds.insert(format!("{k:?}"));
+                for rx in [8.0_f32, 14.0, 22.0] {
+                    let s = pick_water_rock_shape(k, rx, seed);
+                    seen_shapes.insert(format!("{s:?}"));
+                }
+            }
+        }
+        assert_eq!(seen_kinds.len(), 14, "expected all 14 Pixel Crawler rock archetypes reachable");
+        assert_eq!(seen_shapes.len(), 7, "expected all 7 Pixel Crawler rock shapes reachable");
+
+        let mut seen_shore = std::collections::HashSet::new();
+        for scene in all_scenes {
+            for seed in 0..100 {
+                seen_shore.insert(format!("{:?}", pick_shore_stone_kind(scene, seed)));
+            }
+        }
+        assert_eq!(seen_shore.len(), 6, "expected all 6 Pixel Crawler shore stone kinds reachable");
+
+        // Ensure painting rocks never alters the open Cenote waterfall plunge gully.
+        let sim = WaterSim::new_with_scene(
+            WaterSceneKind::Cenote,
+            VIEW_WIDTH,
+            VIEW_HEIGHT,
+            SIM_WIDTH,
+            SIM_HEIGHT,
+            Handle::default(),
+            Handle::default(),
+            Handle::default(),
+            Handle::default(),
+            Handle::default(),
+        );
+        for gx in (WATERFALL_X as usize - 15)..=(WATERFALL_X as usize + 14) {
+            assert_eq!(sim.view_kinds[59 * VIEW_WIDTH + gx], TileKind::Water);
+            assert_eq!(sim.view_kinds[60 * VIEW_WIDTH + gx], TileKind::Water);
+        }
+    }
 }

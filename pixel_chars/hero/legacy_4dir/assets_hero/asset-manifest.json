@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "docs/art-direction.md",
+  "sheet": "assets/hero/hero_traversal_sheet.png",
+  "generated_by": "pixel_chars/hero/tools/build_traversal_sheet.py",
+  "assets": [
+    {
+      "id": "hero-traversal-atlas",
+      "role": "player traversal master atlas (idle, walk, run, jump, float x S/E/N/W)",
+      "path": "assets/hero/hero_traversal_sheet.png",
+      "metadata": "assets/hero/hero_traversal_sheet.json",
+      "status": "built-pending-engine-integration",
+      "technical": {
+        "dimensions": "160x640",
+        "cell": "20x32",
+        "grid": "20 rows x 8 frame columns (clip-major; rows S,E,N,W)",
+        "alpha": true,
+        "anchor": "full body: pixel (10,31), ground row 31; float: pixel (10,15), waterline row 15",
+        "frames": "160 (5 clips x 4 dirs x 8)",
+        "filtering": "nearest, no mipmaps, sRGB, straight alpha 0/255",
+        "palette": ["#3A2218", "#763C28", "#A56341", "#BE7C4F", "#DCA064", "#FCCC96", "#1C263C", "#2181B2", "#CEEEFD"]
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "warm-umber 1px outline", "native 20x32 pixel grid"],
+      "source": {
+        "kind": "mixed: AI-generated (Google Nano Banana 3 via Gemini web) + deterministic derivation/assembly + hand-posed jump rig",
+        "url_or_tool": "Gemini web (Nano Banana 3), manual cards; pixel_chars/hero/tools/build_traversal_sheet.py; pixel_chars/hero/tools/jump_poses.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-28",
+        "license": "project-owned assembly; NB3-generated pixels; Run N derived from Anokolisa World Build Character Pack 0.2 (commercial use allowed, no standalone redistribution)",
+        "attribution": "Anokolisa - World Build Character Pack 0.2 (Body_A, reference and Run N base)",
+        "prompt_or_source_record": "pixel_chars/hero/raw/, pixel_chars/hero/ref/, pixel_chars/hero/prompts/",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-idle-4dir",
+      "role": "player idle loop, 4 directions",
+      "path": "assets/hero/hero_idle_4dir.png",
+      "status": "built-pending-engine-integration",
+      "technical": {
+        "dimensions": "160x128",
+        "cell": "20x32",
+        "grid": "4 rows x 8 frame columns (S, E, N, W)",
+        "alpha": true,
+        "anchor": "pixel (10,31), ground row 31",
+        "frames": 32,
+        "filtering": "nearest, no mipmaps, sRGB"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "derived from locked native stand frames (1px breathing bob)",
+        "url_or_tool": "pixel_chars/hero/tools/build_traversal_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-28",
+        "license": "project-owned; NB3-derived base pose",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/strips/hero_idle_*_native.png"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-walk-4dir",
+      "role": "player walk loop, 4 directions",
+      "path": "assets/hero/hero_walk_4dir.png",
+      "status": "built-pending-engine-integration",
+      "technical": {
+        "dimensions": "160x128",
+        "cell": "20x32",
+        "grid": "4 rows x 8 frame columns (S, E, N, W)",
+        "alpha": true,
+        "anchor": "pixel (10,31), ground row 31",
+        "frames": 32,
+        "filtering": "nearest, no mipmaps, sRGB"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "AI-generated frames (Google Nano Banana 3 via Gemini web) + baseline alignment + palette snap",
+        "url_or_tool": "Gemini web; pixel_chars/hero/tools/build_traversal_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-28",
+        "license": "project-owned; generated frames",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/raw/hero_walk_*_native_2x4.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-run-4dir",
+      "role": "player run loop, 4 directions",
+      "path": "assets/hero/hero_run_4dir.png",
+      "status": "built-pending-engine-integration",
+      "technical": {
+        "dimensions": "160x128",
+        "cell": "20x32",
+        "grid": "4 rows x 8 frame columns (S, E, N, W)",
+        "alpha": true,
+        "anchor": "pixel (10,31), ground row 31",
+        "frames": 32,
+        "filtering": "nearest, no mipmaps, sRGB"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "mixed: AI-generated S/E frames (Google Nano Banana 3) + recoloured native Body_A back cycle for N; W mirror",
+        "url_or_tool": "Gemini web; Anokolisa Body_A; pixel_chars/hero/tools/build_traversal_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-28",
+        "license": "project-owned assembly; NB3-generated S/E frames; N derived from Anokolisa World Build Character Pack 0.2 (commercial use allowed, no standalone redistribution)",
+        "attribution": "Anokolisa - World Build Character Pack 0.2 (Body_A)",
+        "prompt_or_source_record": "pixel_chars/hero/raw/hero_run_*_native_2x4.png; pixel_chars/hero/tmp/bodya_native_Run_Up.png",
+        "contains_ai_generated_pixels": true
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-jump-4dir",
+      "role": "player jump phase sheet, 4 directions",
+      "path": "assets/hero/hero_jump_4dir.png",
+      "status": "built-pending-engine-integration",
+      "technical": {
+        "dimensions": "160x128",
+        "cell": "20x32",
+        "grid": "4 rows x 8 frame columns (S, E, N, W)",
+        "alpha": true,
+        "anchor": "grounded frames (0,1,6,7): pixel (10,31), ground row 31; airborne frames (2-5): lifted/tucked above row 31",
+        "frames": 32,
+        "filtering": "nearest, no mipmaps, sRGB",
+        "phases": "takeoff [0,1], rise [2], apex [3], fall [4,5], land [6,7]",
+        "poses": "crouch, launch, rise, apex, fall1, fall2, land, recover",
+        "grounded_frames": [0, 1, 6, 7],
+        "airborne_frames": [2, 3, 4, 5]
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction"],
+      "source": {
+        "kind": "hand-posed rig frames authored from aligned idle head/shoulders + custom limb paths (no walk/run slices)",
+        "url_or_tool": "pixel_chars/hero/tools/jump_poses.py; pixel_chars/hero/tools/build_traversal_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-28",
+        "license": "project-owned; derived from locked idle frames",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/tools/jump_poses.py; pixel_chars/hero/strips/hero_jump_{S,E,N}_native.png"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "hero-float-4dir",
+      "role": "player water float loop (head + shoulders), 4 directions",
+      "path": "assets/hero/hero_float_4dir.png",
+      "status": "built-pending-engine-integration",
+      "technical": {
+        "dimensions": "160x128",
+        "cell": "20x32",
+        "grid": "4 rows x 8 frame columns (S, E, N, W)",
+        "alpha": true,
+        "anchor": "pixel (10,15), waterline row 15; rows 16-31 fully transparent",
+        "frames": 32,
+        "filtering": "nearest, no mipmaps, sRGB"
+      },
+      "visual_locks": ["palette", "silhouette", "proportions", "facing", "light-direction", "no baked water"],
+      "source": {
+        "kind": "derived from locked idle frames (head + shoulders only)",
+        "url_or_tool": "pixel_chars/hero/tools/build_traversal_sheet.py",
+        "creator": "Devank (project owner) + Aria (DSH orchestrator)",
+        "created_at": "2026-12-28",
+        "license": "project-owned; NB3-derived source frames",
+        "attribution": "",
+        "prompt_or_source_record": "pixel_chars/hero/strips/hero_float_*_native.png"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,7304 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/rock_gen/build_rock_library.py",
+  "art_license": "project-owned, 100% original procedural pixel art (no third-party pixels)",
+  "artcraft_tools": [
+    "r1_engine.py",
+    "r1_formations.py",
+    "r1_roster.py",
+    "r1_entries.py",
+    "palettes_r1.py",
+    "photocraft-cli lossless pass"
+  ],
+  "atlas": {
+    "path": "assets/rocks/rock_atlas.png",
+    "width": 1020,
+    "height": 1000,
+    "padding_px": 2,
+    "bytes": 227479,
+    "sha256": "3a4704584da82380766c328430e4bba1ceda44b0dd4c81caa22bdde451327ff7",
+    "lossless_pass": "photocraft-cli"
+  },
+  "counts": {
+    "total": 266,
+    "by_biome": {
+      "EmeraldMeadow": 25,
+      "AutumnWoodland": 25,
+      "BorealTaiga": 25,
+      "SnowyAlpine": 25,
+      "GloamfenMarsh": 25,
+      "SunlitSavanna": 25,
+      "SunbakedDesert": 25,
+      "Rainforest": 25,
+      "HighlandRock": 25,
+      "Coastal": 23,
+      "Special": 18
+    },
+    "by_category": {
+      "pebbles": 49,
+      "small": 49,
+      "boulders": 60,
+      "outcrops": 30,
+      "spires": 21,
+      "giants": 39,
+      "special": 18
+    },
+    "by_size_class": {
+      "pebble": 49,
+      "small": 49,
+      "boulder": 64,
+      "outcrop": 36,
+      "spire": 25,
+      "giant": 43
+    }
+  },
+  "qa": {
+    "all_checks_passed": true,
+    "checks": [
+      "art alpha is strictly 0 or 255",
+      "soft pixels are strictly RGB (12,18,28) with 0<alpha<255 (zero halos)",
+      "base_offset_y >= 2; contact row non-empty; no opaque art in shadow band",
+      "every sprite inside its size-class window",
+      "216 unique pixel buffers (SHA-256)",
+      "atlas byte-identical to packed sprites after photocraft-cli pass",
+      "atlas dims multiple of 4, 2px shelf padding",
+      "deterministic rebuild (two runs, identical SHA-256)"
+    ],
+    "unique_buffers": 266,
+    "sprite_errors": 0
+  },
+  "assets": [
+    {
+      "id": "crystal_amethyst",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "amethyst cluster boulder",
+      "tags": [
+        "crystal",
+        "amethyst"
+      ],
+      "file": "assets/rocks/special/crystal_amethyst.png",
+      "x": 869,
+      "y": 591,
+      "w": 56,
+      "h": 47,
+      "base_offset_y": 4,
+      "opaque_px": 1483,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b118d37af9b6dd68193749c36ca3931977fcd248fbaeab01303e7c93cdc43be4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "crystal_cyan_arcane",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "arcane cyan crystal spire",
+      "tags": [
+        "crystal",
+        "cyan_arcane"
+      ],
+      "file": "assets/rocks/special/crystal_cyan_arcane.png",
+      "x": 919,
+      "y": 2,
+      "w": 61,
+      "h": 98,
+      "base_offset_y": 3,
+      "opaque_px": 3939,
+      "shadow_px": 147,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "42ddf8386e96f78f3495dbb826836d959e58cd8ddd2f0e0f6f9133139826b72b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "crystal_emerald",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant twin-host emerald cluster",
+      "tags": [
+        "crystal",
+        "emerald"
+      ],
+      "file": "assets/rocks/special/crystal_emerald.png",
+      "x": 531,
+      "y": 2,
+      "w": 95,
+      "h": 101,
+      "base_offset_y": 5,
+      "opaque_px": 6074,
+      "shadow_px": 399,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "89014d07482b462161967545c95fbdbe7d530f26832ffad7b3314b5e236b50cf",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "crystal_ruby",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "ruby cluster boulder",
+      "tags": [
+        "crystal",
+        "ruby"
+      ],
+      "file": "assets/rocks/special/crystal_ruby.png",
+      "x": 927,
+      "y": 591,
+      "w": 53,
+      "h": 47,
+      "base_offset_y": 4,
+      "opaque_px": 1418,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "15c0818f9e2bd48c7d379b41186f2fa0c02cee5d0a80f894ec71f5170d460c71",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "crystal_sapphire_ice",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "sapphire ice crystal spire",
+      "tags": [
+        "crystal",
+        "sapphire_ice"
+      ],
+      "file": "assets/rocks/special/crystal_sapphire_ice.png",
+      "x": 236,
+      "y": 225,
+      "w": 59,
+      "h": 95,
+      "base_offset_y": 3,
+      "opaque_px": 3501,
+      "shadow_px": 143,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "113c0727cc968fdb96d9fe7ceaa761baf38f7c25c0bc0aa447e4036fffc5754d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "geode_quartz",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "open quartz geode boulder",
+      "tags": [
+        "geode",
+        "quartz"
+      ],
+      "file": "assets/rocks/special/geode_quartz.png",
+      "x": 615,
+      "y": 591,
+      "w": 57,
+      "h": 50,
+      "base_offset_y": 4,
+      "opaque_px": 2090,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "4676f1bced68a14ebf4bba4cb237db22214dc77c3cc0550f46dcc8a3e2887680",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "landmark_basalt_columns",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "basalt column colonnade",
+      "tags": [
+        "landmark",
+        "basalt"
+      ],
+      "file": "assets/rocks/special/landmark_basalt_columns.png",
+      "x": 741,
+      "y": 324,
+      "w": 107,
+      "h": 89,
+      "base_offset_y": 5,
+      "opaque_px": 6655,
+      "shadow_px": 463,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6aa7d8df03a4b770f4ac2fc8c7b67ab44272ed5892a38ea05932845965387523",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "landmark_lava_boulder",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "glowing lava-cracked boulder",
+      "tags": [
+        "landmark",
+        "lava"
+      ],
+      "file": "assets/rocks/special/landmark_lava_boulder.png",
+      "x": 742,
+      "y": 591,
+      "w": 57,
+      "h": 48,
+      "base_offset_y": 4,
+      "opaque_px": 1957,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "39ee196472386254d41c0a7e47f7ed3045e5f962b850fd6d75c43098b0742f51",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "landmark_meteor_crater",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "scorched meteor impact crater",
+      "tags": [
+        "landmark",
+        "crater"
+      ],
+      "file": "assets/rocks/special/landmark_meteor_crater.png",
+      "x": 119,
+      "y": 591,
+      "w": 114,
+      "h": 74,
+      "base_offset_y": 5,
+      "opaque_px": 6650,
+      "shadow_px": 441,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "c1a7ab9c6cb88a5ac52cc75ee5ec53c183e58068dea22a745af0e4f73a5d3b93",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "landmark_runestone_mossy",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "mossy carved runestone",
+      "tags": [
+        "landmark",
+        "runestone"
+      ],
+      "file": "assets/rocks/special/landmark_runestone_mossy.png",
+      "x": 444,
+      "y": 510,
+      "w": 40,
+      "h": 77,
+      "base_offset_y": 3,
+      "opaque_px": 2477,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "fe87fa4a3a05ee481ca649fed15f6dafb4f7665c2a507c50d90e3b9524fb3103",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "landmark_stone_arch",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "ancient mossy stone arch",
+      "tags": [
+        "landmark",
+        "arch"
+      ],
+      "file": "assets/rocks/special/landmark_stone_arch.png",
+      "x": 761,
+      "y": 225,
+      "w": 107,
+      "h": 93,
+      "base_offset_y": 5,
+      "opaque_px": 5963,
+      "shadow_px": 433,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "836752fdeddd308587bfe4c0048d4cac19891563f54579c04917d58351860e6c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "landmark_traveler_cairn",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "traveler's stacked cairn",
+      "tags": [
+        "landmark",
+        "cairn"
+      ],
+      "file": "assets/rocks/special/landmark_traveler_cairn.png",
+      "x": 235,
+      "y": 591,
+      "w": 43,
+      "h": 66,
+      "base_offset_y": 3,
+      "opaque_px": 1503,
+      "shadow_px": 109,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2ce4e382a4d605334d4a0d122b4cca3f1ce3a0011cad543c3238f9762ab1bbd0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ore_amber_quartz_outcrop",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "amber quartz crystal outcrop",
+      "tags": [
+        "ore",
+        "amber_quartz"
+      ],
+      "file": "assets/rocks/special/ore_amber_quartz_outcrop.png",
+      "x": 280,
+      "y": 591,
+      "w": 61,
+      "h": 56,
+      "base_offset_y": 4,
+      "opaque_px": 2119,
+      "shadow_px": 198,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "eb0595663ea17deb86e345036bddcb4d7291a086c478dddb4650d9a2bef55dab",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ore_coal_outcrop",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "clefted coal-seam block",
+      "tags": [
+        "ore",
+        "coal"
+      ],
+      "file": "assets/rocks/special/ore_coal_outcrop.png",
+      "x": 488,
+      "y": 591,
+      "w": 62,
+      "h": 51,
+      "base_offset_y": 4,
+      "opaque_px": 2363,
+      "shadow_px": 202,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ad736432be1e63a0f31cf79006ad064c57b2619053093fef9a749f2e26e3c6e4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ore_copper_outcrop",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "domed copper mound outcrop",
+      "tags": [
+        "ore",
+        "copper"
+      ],
+      "file": "assets/rocks/special/ore_copper_outcrop.png",
+      "x": 801,
+      "y": 591,
+      "w": 66,
+      "h": 48,
+      "base_offset_y": 4,
+      "opaque_px": 2491,
+      "shadow_px": 218,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "93e90d2d9485fafe8d7afb488248837e64ec43979f1eda956acef82ef18bfe47",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ore_gold_outcrop",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "broad gold boulder outcrop",
+      "tags": [
+        "ore",
+        "gold"
+      ],
+      "file": "assets/rocks/special/ore_gold_outcrop.png",
+      "x": 424,
+      "y": 591,
+      "w": 62,
+      "h": 52,
+      "base_offset_y": 4,
+      "opaque_px": 2459,
+      "shadow_px": 198,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0c102b9014a911bf76ac27f77358f8d4ae72674c6fccf21b5bbe348e65ade889",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ore_iron_outcrop",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "rust-seamed iron slab outcrop",
+      "tags": [
+        "ore",
+        "iron"
+      ],
+      "file": "assets/rocks/special/ore_iron_outcrop.png",
+      "x": 552,
+      "y": 591,
+      "w": 61,
+      "h": 51,
+      "base_offset_y": 4,
+      "opaque_px": 2361,
+      "shadow_px": 202,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "567e021c9479e07b0a158a6a8aed7c0b2d44603ed73c96de6cf725e188b56d83",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "ore_silver_outcrop",
+      "category": "special",
+      "biome": "Special",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "low silver shelf outcrop",
+      "tags": [
+        "ore",
+        "silver"
+      ],
+      "file": "assets/rocks/special/ore_silver_outcrop.png",
+      "x": 674,
+      "y": 591,
+      "w": 66,
+      "h": 49,
+      "base_offset_y": 4,
+      "opaque_px": 2455,
+      "shadow_px": 216,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6c299462b231d42a93c8978e1a7c210b28d7c64fbcd9c19a39d3f423c1425b53",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_boulder_01",
+      "category": "boulders",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky alpine boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_boulder_01.png",
+      "x": 817,
+      "y": 809,
+      "w": 44,
+      "h": 38,
+      "base_offset_y": 4,
+      "opaque_px": 1194,
+      "shadow_px": 144,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8ca3089891369e64f3fce271ed689fe647e6aa59d8a254be1d3b954402121b75",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_boulder_eroded",
+      "category": "boulders",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "glacially eroded twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_boulder_eroded.png",
+      "x": 900,
+      "y": 669,
+      "w": 52,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1526,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f62a66efb2a65835332c4db929e882c5c352fff302fbbdd6405278ac025c02a5",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_boulder_smooth",
+      "category": "boulders",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "snow-capped smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_boulder_smooth.png",
+      "x": 954,
+      "y": 669,
+      "w": 48,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1541,
+      "shadow_px": 160,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "889459ff4324c52d1b372955c963e4e9357c7dad800940e6072437a7b4f35cad",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_boulder_snowcap",
+      "category": "boulders",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "snow-crowned alpine boulder",
+      "tags": [
+        "boulder",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_boulder_snowcap.png",
+      "x": 224,
+      "y": 764,
+      "w": 47,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1405,
+      "shadow_px": 160,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e8f72f349ad6ebb1a13ced19b6d0ae31c44a3eb2b69602aaa2de4c1aa5d45feb",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_boulder_split",
+      "category": "boulders",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "frost-split alpine boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_boulder_split.png",
+      "x": 368,
+      "y": 809,
+      "w": 53,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1556,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "966f70f3caf983cead09528c09ac88d154a9f4fd801f5296dbe4c94b21b862b6",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_boulder_twin",
+      "category": "boulders",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin alpine boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_boulder_twin.png",
+      "x": 273,
+      "y": 764,
+      "w": 56,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1665,
+      "shadow_px": 182,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f868743ce6cc6c62d27bcd51cb92a2afff6ec3c5b0febe7ab9438d56d0c307a3",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_giant_crag",
+      "category": "giants",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant snow-laden crag",
+      "tags": [
+        "giant",
+        "crag"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_giant_crag.png",
+      "x": 309,
+      "y": 2,
+      "w": 112,
+      "h": 114,
+      "base_offset_y": 5,
+      "opaque_px": 8570,
+      "shadow_px": 428,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "294e62f2f25dc5f2aa6bd0c1830804be89d57ab0e198b891a05803912a26c922",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_giant_hero",
+      "category": "giants",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant snow-capped boulder",
+      "tags": [
+        "giant",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_giant_hero.png",
+      "x": 218,
+      "y": 324,
+      "w": 104,
+      "h": 91,
+      "base_offset_y": 5,
+      "opaque_px": 6734,
+      "shadow_px": 428,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f197fa933235bec0a7ae15003d8640cc1bdf13e445928c3680da3b3f99c9ceca",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_giant_split",
+      "category": "giants",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant glacial split boulder",
+      "tags": [
+        "giant",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_giant_split.png",
+      "x": 870,
+      "y": 225,
+      "w": 112,
+      "h": 93,
+      "base_offset_y": 5,
+      "opaque_px": 8221,
+      "shadow_px": 462,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "20a92cc6af509eea976c9e65c4e3856814b7e4152d81fe76ad83b3a361f120d9",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_giant_whaleback",
+      "category": "giants",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "snow-laden whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_giant_whaleback.png",
+      "x": 833,
+      "y": 510,
+      "w": 117,
+      "h": 76,
+      "base_offset_y": 5,
+      "opaque_px": 6579,
+      "shadow_px": 467,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "065cd1591da422e829913f3e93bc5984071e4508bace0689759c00c68501cf6c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "snowy three-tier ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_outcrop_ledges.png",
+      "x": 2,
+      "y": 669,
+      "w": 73,
+      "h": 47,
+      "base_offset_y": 4,
+      "opaque_px": 2243,
+      "shadow_px": 228,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "39880d553739ab730fd5f199ca7885bdd1ccb15d3b2b67bd091eff4110067c1d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_outcrop_ridge",
+      "category": "outcrops",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "frost-bitten rock ridge",
+      "tags": [
+        "outcrop",
+        "ridge"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_outcrop_ridge.png",
+      "x": 528,
+      "y": 669,
+      "w": 72,
+      "h": 45,
+      "base_offset_y": 4,
+      "opaque_px": 2170,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b4884c5fe787c2cc06f8a4aabec8f20a45af190d8212bcfbd58d1e822d670c95",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_outcrop_snow_shelf",
+      "category": "outcrops",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "snow-laden shelf slab",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_outcrop_snow_shelf.png",
+      "x": 2,
+      "y": 851,
+      "w": 76,
+      "h": 37,
+      "base_offset_y": 4,
+      "opaque_px": 2100,
+      "shadow_px": 250,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "34ffe727b1e77611175e57a9cdc1adc99d51e545d8fa5672be2a9d464690f3fa",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_pebble_01",
+      "category": "pebbles",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin alpine cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_pebble_01.png",
+      "x": 712,
+      "y": 957,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 306,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "22fdd325db7b0d1390f5c85269e1ea8a99075019548e34c01e6bba3f15a3e965",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_pebble_02",
+      "category": "pebbles",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three scree shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_pebble_02.png",
+      "x": 738,
+      "y": 957,
+      "w": 26,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 346,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "c732c39ef69aabaf108c23fcb512150b2a32d9baa902813ca7a72917d77918dd",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "snow-dusted scree heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_pebble_cluster_gravel.png",
+      "x": 110,
+      "y": 979,
+      "w": 28,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 350,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e0a2a0b44f34d29b73733693778b0484d11cfaf213a37b9f5abc8661bfbad5ee",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_pebble_smooth",
+      "category": "pebbles",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "snow-dusted river pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_pebble_smooth.png",
+      "x": 987,
+      "y": 928,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 335,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "17a4e06051f5fa750f0771d76c4cc1a746e7568f0078273cce74b8215020b087",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_pebble_snowdrift",
+      "category": "pebbles",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "snow-capped cobbles",
+      "tags": [
+        "pebble",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_pebble_snowdrift.png",
+      "x": 2,
+      "y": 957,
+      "w": 24,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 338,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0ceba4d1a63c66cfe1585e38b77cf7f4bf2d4fb9071473ccc0daf1100c51328d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_small_01",
+      "category": "small",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular alpine stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_small_01.png",
+      "x": 747,
+      "y": 928,
+      "w": 30,
+      "h": 25,
+      "base_offset_y": 3,
+      "opaque_px": 515,
+      "shadow_px": 73,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "edee48d72ae7d43ae981058797aee0dcd472a892b451a0ac8a07009529dab349",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_small_cracked",
+      "category": "small",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "frost-cracked stone",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_small_cracked.png",
+      "x": 2,
+      "y": 928,
+      "w": 34,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 633,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "728d52fb0985bd6b57eb9d21340eda9055b2837e15b592293ac515e44f40f344",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_small_smooth",
+      "category": "small",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "frost-worn smooth cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_small_smooth.png",
+      "x": 555,
+      "y": 890,
+      "w": 33,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 642,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2cc1cf357ef6d38ffcc835f832b182721bbc9179d09906606c5da2f0d101a70f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_small_snowcap",
+      "category": "small",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "snow-capped alpine stone",
+      "tags": [
+        "small",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_small_snowcap.png",
+      "x": 380,
+      "y": 890,
+      "w": 32,
+      "h": 29,
+      "base_offset_y": 3,
+      "opaque_px": 684,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2a25e3aae97890e1f314e1edf3a81d8aca57c77164fe77c8b317e8c73dfb0314",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_small_stepping",
+      "category": "small",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "frosted stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_small_stepping.png",
+      "x": 28,
+      "y": 957,
+      "w": 37,
+      "h": 20,
+      "base_offset_y": 3,
+      "opaque_px": 501,
+      "shadow_px": 95,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "156a91a229c05393cd05a8179e833d63bba8982085065e6350460d04f7c3b070",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_spire_crag",
+      "category": "spires",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "snow-laden alpine crag",
+      "tags": [
+        "spire",
+        "snow"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_spire_crag.png",
+      "x": 297,
+      "y": 225,
+      "w": 51,
+      "h": 95,
+      "base_offset_y": 3,
+      "opaque_px": 3192,
+      "shadow_px": 125,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1eb42a2c31d6be240884a04792b1b6975ccd5b40414f3b3194bd1640afe3b593",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_alpine_spire_notched",
+      "category": "spires",
+      "biome": "SnowyAlpine",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "notched ice spire",
+      "tags": [
+        "spire",
+        "notched"
+      ],
+      "file": "assets/rocks/rocks/snowyalpine/rock_alpine_spire_notched.png",
+      "x": 2,
+      "y": 324,
+      "w": 49,
+      "h": 93,
+      "base_offset_y": 3,
+      "opaque_px": 2905,
+      "shadow_px": 122,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dfc47c402bf8f46241f5ef4bd7f691973ca81e13bbb4c2132c97846df3ba102b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_boulder_01",
+      "category": "boulders",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "shouldered woodland boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_boulder_01.png",
+      "x": 423,
+      "y": 809,
+      "w": 44,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1247,
+      "shadow_px": 136,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "3afc42366aa59efe134cfa28bb28c028d75c97f7301b97c996e0cc263293feae",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_boulder_eroded",
+      "category": "boulders",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "weathered autumn twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_boulder_eroded.png",
+      "x": 2,
+      "y": 718,
+      "w": 52,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1503,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a5e43bd55d5924d2f88aab933328156cac4b888fc3bce9134407702d168a5d5f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_boulder_leaf_pile",
+      "category": "boulders",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "leaf-covered boulder",
+      "tags": [
+        "boulder",
+        "leaves"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_boulder_leaf_pile.png",
+      "x": 331,
+      "y": 764,
+      "w": 49,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1426,
+      "shadow_px": 152,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "61004788bf43a1e5a5ecf0d408bc36772c226d26d062f708729a0c31c735bdd0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_boulder_smooth",
+      "category": "boulders",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "leaf-capped smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "leaves"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_boulder_smooth.png",
+      "x": 56,
+      "y": 718,
+      "w": 49,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1504,
+      "shadow_px": 156,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2bc6b64ac2c924d32f4753aca3a3db60da0408e7ebe5e454f570b44e6c72ae3d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_boulder_split",
+      "category": "boulders",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "clefted autumn boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_boulder_split.png",
+      "x": 802,
+      "y": 764,
+      "w": 53,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1508,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a938b9ff07abd7e67d509f46f0b7b9f86c7bf1f6384f0624416f8ab32e68bfee",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_boulder_twin",
+      "category": "boulders",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin autumn boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_boulder_twin.png",
+      "x": 586,
+      "y": 718,
+      "w": 56,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1636,
+      "shadow_px": 186,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2a679bee55ec34ace65891300b2945f322cfacda4aa66ff10baa5397a20f20e9",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_giant_hero",
+      "category": "giants",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant autumn boulder",
+      "tags": [
+        "giant",
+        "hero"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_giant_hero.png",
+      "x": 850,
+      "y": 324,
+      "w": 106,
+      "h": 89,
+      "base_offset_y": 5,
+      "opaque_px": 6654,
+      "shadow_px": 433,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "96ae1b9743ef9518673467fd72dfa8ca7c75f1cf01e32aa5fec9223456106931",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_giant_split",
+      "category": "giants",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant split autumn boulder",
+      "tags": [
+        "giant",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_giant_split.png",
+      "x": 53,
+      "y": 324,
+      "w": 113,
+      "h": 92,
+      "base_offset_y": 5,
+      "opaque_px": 7988,
+      "shadow_px": 462,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0ab3fe7861e27349257e6cedf012c069fba4ad513e6c0fbc74e2d4b54000c135",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_giant_tor",
+      "category": "giants",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "leaf-strewn autumn tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_giant_tor.png",
+      "x": 350,
+      "y": 225,
+      "w": 113,
+      "h": 95,
+      "base_offset_y": 5,
+      "opaque_px": 7611,
+      "shadow_px": 457,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f8b3e766341a74b61dcb445785d09ba154bcbbab007eb67a7159719a5677064d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_giant_whaleback",
+      "category": "giants",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "leaf-strewn whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_giant_whaleback.png",
+      "x": 486,
+      "y": 510,
+      "w": 115,
+      "h": 77,
+      "base_offset_y": 5,
+      "opaque_px": 6474,
+      "shadow_px": 475,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "941ac9a9c592d795cd385da82bfee088bb4ea9eb53abd947633293cb8a468e9e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_outcrop_leaf_bed",
+      "category": "outcrops",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "leaf-littered rock bed",
+      "tags": [
+        "outcrop",
+        "bed"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_outcrop_leaf_bed.png",
+      "x": 81,
+      "y": 890,
+      "w": 72,
+      "h": 35,
+      "base_offset_y": 4,
+      "opaque_px": 1765,
+      "shadow_px": 230,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dad02819a0567669f0f2a78f163472496c49aa09b3b68661a46a12360cb9f037",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "two-tier woodland ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_outcrop_ledges.png",
+      "x": 602,
+      "y": 669,
+      "w": 72,
+      "h": 45,
+      "base_offset_y": 4,
+      "opaque_px": 2225,
+      "shadow_px": 234,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "df10132b42c2f093600b49d67c6000441171028f0b951f4dcd4fd86494c82e7c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "wide autumn shelf slab",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_outcrop_shelf.png",
+      "x": 80,
+      "y": 851,
+      "w": 76,
+      "h": 37,
+      "base_offset_y": 4,
+      "opaque_px": 2010,
+      "shadow_px": 250,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "035317df00bd498854776c2254a3f3e140641fcf64b6c0793cd134274273c577",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_pebble_01",
+      "category": "pebbles",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin russet cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_pebble_01.png",
+      "x": 140,
+      "y": 979,
+      "w": 24,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 305,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9e19d41ca0820e1088a26e9054f513cbc879e29e22e80bdb5ecdb13a9473b257",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_pebble_02",
+      "category": "pebbles",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "leaf-strewn shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_pebble_02.png",
+      "x": 766,
+      "y": 957,
+      "w": 26,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 338,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "30eb64fc0df6b7975cba0131ee96ec1ffc4a64d4f7b6c1da7ee687ab1edcc01e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "russet gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_pebble_cluster_gravel.png",
+      "x": 315,
+      "y": 979,
+      "w": 29,
+      "h": 17,
+      "base_offset_y": 2,
+      "opaque_px": 353,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9e9bf1bbc337723ce3063764e0f0522eff916b531c46a72b49fbf64b9e00ebba",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_pebble_leafy",
+      "category": "pebbles",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "leaf-capped twin cobbles",
+      "tags": [
+        "pebble",
+        "leaves"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_pebble_leafy.png",
+      "x": 816,
+      "y": 928,
+      "w": 24,
+      "h": 21,
+      "base_offset_y": 2,
+      "opaque_px": 345,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "288954c8eadff150970c7b92d0ea2b915950e5deb0783446580b1f2fc2cbd417",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_pebble_smooth",
+      "category": "pebbles",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "river pebbles with fallen leaves",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_pebble_smooth.png",
+      "x": 67,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 337,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b291bfd5b4b39b37a5a0849710193c2df48f5157d477835f24ca67bfab6dda36",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_small_01",
+      "category": "small",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular woodland stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_small_01.png",
+      "x": 457,
+      "y": 928,
+      "w": 31,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 548,
+      "shadow_px": 76,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1d2432471f9ea4cef6f4f7fa349991ef1ac18e9565782b3b95918b5872db210f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_small_cracked",
+      "category": "small",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "cracked autumn rock",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_small_cracked.png",
+      "x": 490,
+      "y": 928,
+      "w": 33,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 640,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1f45cd8b8df06ec2aeccf996d1a26ef3cc2bcbfff539a8e9c5efd6d636498090",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_small_leafy",
+      "category": "small",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "leaf-draped stone",
+      "tags": [
+        "small",
+        "leaves"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_small_leafy.png",
+      "x": 590,
+      "y": 890,
+      "w": 33,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 649,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e53ba5f066f4b63488c91b76b9f29cf956ae9fd1c676afe5419afb85a8a82a79",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_small_smooth",
+      "category": "small",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "smooth woodland cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_small_smooth.png",
+      "x": 414,
+      "y": 890,
+      "w": 32,
+      "h": 29,
+      "base_offset_y": 3,
+      "opaque_px": 641,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "79321fbd3cfd95cbfcb0c7d46854d7e8187d0b4b88d35d8fafb0c762127b6800",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_small_stepping",
+      "category": "small",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "leaf-littered stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_small_stepping.png",
+      "x": 842,
+      "y": 928,
+      "w": 39,
+      "h": 21,
+      "base_offset_y": 3,
+      "opaque_px": 518,
+      "shadow_px": 100,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b3595d519fd789b0fe77f45a88f862c907c2cc982a205feefa75de1d723f3840",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_spire_leaning",
+      "category": "spires",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "leaning autumn spire",
+      "tags": [
+        "spire",
+        "leaning"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_spire_leaning.png",
+      "x": 324,
+      "y": 324,
+      "w": 44,
+      "h": 91,
+      "base_offset_y": 3,
+      "opaque_px": 2680,
+      "shadow_px": 106,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "51fe8fd58e0cd68fdddbbc9539922d483d6f6502358e8e05fc6703a4dd27096b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_autumn_spire_menhir",
+      "category": "spires",
+      "biome": "AutumnWoodland",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "mossy autumn menhir",
+      "tags": [
+        "spire",
+        "menhir"
+      ],
+      "file": "assets/rocks/rocks/autumnwoodland/rock_autumn_spire_menhir.png",
+      "x": 775,
+      "y": 419,
+      "w": 40,
+      "h": 79,
+      "base_offset_y": 3,
+      "opaque_px": 2504,
+      "shadow_px": 99,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "37eb53172eb00899286135487b526b7bfcca5ed51a790ace2ff8c0656de816f2",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_arch_giant",
+      "category": "giants",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant limestone sea arch",
+      "tags": [
+        "giant",
+        "arch"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_arch_giant.png",
+      "x": 238,
+      "y": 125,
+      "w": 123,
+      "h": 97,
+      "base_offset_y": 5,
+      "opaque_px": 7011,
+      "shadow_px": 501,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "422d8652d7a6b854b6d56d30152292f391a92a699197464c5d265c723f204c83",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_boulder_01",
+      "category": "boulders",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky sea-worn boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_boulder_01.png",
+      "x": 469,
+      "y": 809,
+      "w": 43,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1252,
+      "shadow_px": 140,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "7e858d9bc56d6a7012c18eaed4c56e0999f6f75f5554a4df0a4513d3ca0874e4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_boulder_barnacle",
+      "category": "boulders",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "barnacle-crusted boulder",
+      "tags": [
+        "boulder",
+        "barnacle"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_boulder_barnacle.png",
+      "x": 646,
+      "y": 764,
+      "w": 50,
+      "h": 41,
+      "base_offset_y": 4,
+      "opaque_px": 1425,
+      "shadow_px": 160,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e37f186a7ae10513eba59a789d82489c0862a6f67eab8a721d800444fb65716a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_boulder_driftwood",
+      "category": "boulders",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "driftwood-wedged boulder",
+      "tags": [
+        "boulder",
+        "driftwood"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_boulder_driftwood.png",
+      "x": 382,
+      "y": 764,
+      "w": 52,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1588,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e57cb181e406be3fa2692cacea4d7089f2517ce2dd61d75351654c3e2df89f3e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_boulder_smooth",
+      "category": "boulders",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "wave-worn smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_boulder_smooth.png",
+      "x": 676,
+      "y": 669,
+      "w": 46,
+      "h": 45,
+      "base_offset_y": 4,
+      "opaque_px": 1547,
+      "shadow_px": 160,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "634f006775e81dcf68dfed0aa7abd39fe918a6136d32330ad79ed0c2e28f5a11",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_boulder_tidepool",
+      "category": "boulders",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "tidepool hollow boulder",
+      "tags": [
+        "boulder",
+        "tidepool"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_boulder_tidepool.png",
+      "x": 857,
+      "y": 764,
+      "w": 52,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1579,
+      "shadow_px": 166,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "cdfd9a8b2a9b3c946bbbdb8178f3f4e658ab840cd58ee6f904f39431bfff63eb",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_boulder_tideworn",
+      "category": "boulders",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "barnacled tide-worn twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_boulder_tideworn.png",
+      "x": 644,
+      "y": 718,
+      "w": 52,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1540,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "83eca21b96968e1af2f7fde285737b5e20a4bc3ddc7a69c433b6b8a47eee3b3b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_giant_whaleback",
+      "category": "giants",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "sea-worn whaleback islet",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_giant_whaleback.png",
+      "x": 2,
+      "y": 591,
+      "w": 115,
+      "h": 76,
+      "base_offset_y": 5,
+      "opaque_px": 6387,
+      "shadow_px": 467,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "05e318495838e63c6252710435ae93851fd08d77b4d6f886542c45802a24d12b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_ledge",
+      "category": "outcrops",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "layered sea ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_ledge.png",
+      "x": 77,
+      "y": 669,
+      "w": 76,
+      "h": 47,
+      "base_offset_y": 4,
+      "opaque_px": 2329,
+      "shadow_px": 230,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a265dddc66b519f1c8326e57e21dcca070357b8e635cf7b08d56879c0de0a284",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_pebble_01",
+      "category": "pebbles",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin wave-worn cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_pebble_01.png",
+      "x": 794,
+      "y": 957,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 308,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "394edf812822978eef0ce73dee2d7810cdda430f558384694dd1c3baf438ed63",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_pebble_02",
+      "category": "pebbles",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three sea shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_pebble_02.png",
+      "x": 820,
+      "y": 957,
+      "w": 26,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 332,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "7e36b9793c6571cd84e9b9c5fb0deb52d0c9b6aa1598ab7dff9cc9e76cd9f0f0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_pebble_cobble_heap",
+      "category": "pebbles",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "wave-worn cobble heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_pebble_cobble_heap.png",
+      "x": 346,
+      "y": 979,
+      "w": 29,
+      "h": 17,
+      "base_offset_y": 2,
+      "opaque_px": 348,
+      "shadow_px": 52,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2afd62cab845484f87a9ee91ad2117494e63cfbd0187e4bdb4e6a557e2e2ab91",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_pebble_smooth",
+      "category": "pebbles",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "wave-tumbled beach pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_pebble_smooth.png",
+      "x": 95,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 324,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0ae7dd0e0bebe88cb3172c9fb322fa4aac999361c707b58d2ca31be97f64acca",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_sea_stack_01",
+      "category": "spires",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "tall limestone sea stack",
+      "tags": [
+        "spire",
+        "sea_stack"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_sea_stack_01.png",
+      "x": 628,
+      "y": 2,
+      "w": 52,
+      "h": 99,
+      "base_offset_y": 3,
+      "opaque_px": 3526,
+      "shadow_px": 134,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0e32b9ac6d28222971166aa05251f9c38186b5c4ba63e599a0190e902f968b55",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_sea_stack_02",
+      "category": "spires",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "ledged double sea stack",
+      "tags": [
+        "spire",
+        "sea_stack"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_sea_stack_02.png",
+      "x": 682,
+      "y": 2,
+      "w": 57,
+      "h": 99,
+      "base_offset_y": 3,
+      "opaque_px": 3817,
+      "shadow_px": 147,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "7d115f66830cb469ada93874cb978903975eaff5af283b60b7ebf06d6a2c11a6",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_shelf",
+      "category": "outcrops",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "wave-cut shelf slab",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_shelf.png",
+      "x": 383,
+      "y": 851,
+      "w": 78,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2020,
+      "shadow_px": 256,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6724de1492a22ff10d904383b1eab78880cab92462d3eb25eb1cce41a9ca3c42",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_small_barnacle",
+      "category": "small",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "barnacle-crusted stone",
+      "tags": [
+        "small",
+        "barnacle"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_small_barnacle.png",
+      "x": 38,
+      "y": 928,
+      "w": 32,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 622,
+      "shadow_px": 79,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "eb88a760baa7f3bc503d150296fa913935a585db231909c046fc194fffaaa7cd",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_small_cobble",
+      "category": "small",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "rounded shore cobble",
+      "tags": [
+        "small",
+        "cobble"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_small_cobble.png",
+      "x": 525,
+      "y": 928,
+      "w": 30,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 558,
+      "shadow_px": 73,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "df5e9d1e8ce5f993d793865c2669e451eb8c6bbbbed7cb0569e63d1f564903ef",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_small_kelp",
+      "category": "small",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "kelp-draped shore stone",
+      "tags": [
+        "small",
+        "kelp"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_small_kelp.png",
+      "x": 72,
+      "y": 928,
+      "w": 34,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 649,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "72d030756631076395061a2ff8f1206ec91e39d9a0d457b15e8d87696ecdad38",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_small_smooth",
+      "category": "small",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "wave-worn smooth cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_small_smooth.png",
+      "x": 625,
+      "y": 890,
+      "w": 33,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 654,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "882de5f4a8b32fadd8917512dbf23c49966d9fafa9bbc5adabec3ae56c4fd2e3",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_spire_limestone",
+      "category": "spires",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "slanted limestone pinnacle",
+      "tags": [
+        "spire",
+        "pinnacle"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_spire_limestone.png",
+      "x": 452,
+      "y": 419,
+      "w": 38,
+      "h": 81,
+      "base_offset_y": 3,
+      "opaque_px": 2048,
+      "shadow_px": 95,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "07e36d50c42984498bdf450215b19430d8def86489d656af5baa15c8794b7fe8",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_stack_giant",
+      "category": "giants",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "massive sea stack islet",
+      "tags": [
+        "giant",
+        "sea_stack"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_stack_giant.png",
+      "x": 2,
+      "y": 2,
+      "w": 92,
+      "h": 121,
+      "base_offset_y": 5,
+      "opaque_px": 7008,
+      "shadow_px": 386,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "55abf57d96c481542ffa7a0e5db3919f19398d5c7f46cdaf655d24e83cb91fad",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_coastal_tide_bed",
+      "category": "outcrops",
+      "biome": "Coastal",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "tidepool rock bed",
+      "tags": [
+        "outcrop",
+        "tidepool"
+      ],
+      "file": "assets/rocks/coastal/rock_coastal_tide_bed.png",
+      "x": 463,
+      "y": 851,
+      "w": 76,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2093,
+      "shadow_px": 250,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ed17e133e506ec4a2d901c37c24a6f908ef814cbcb410ab522a3e701684f46a1",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_boulder_01",
+      "category": "boulders",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky sandstone boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_boulder_01.png",
+      "x": 514,
+      "y": 809,
+      "w": 43,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1203,
+      "shadow_px": 136,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "70d85b276986d72d45458aa69caf28721905d8576a397bebb4797bfb90a033d4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_boulder_eroded",
+      "category": "boulders",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "wind-sculpted desert twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_boulder_eroded.png",
+      "x": 724,
+      "y": 669,
+      "w": 51,
+      "h": 45,
+      "base_offset_y": 4,
+      "opaque_px": 1545,
+      "shadow_px": 176,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "038dff634e556bdd8413871708b5f18e7498600af30eef45f88af781d4926ca6",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_boulder_red",
+      "category": "boulders",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "red sandstone boulder",
+      "tags": [
+        "boulder",
+        "red"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_boulder_red.png",
+      "x": 436,
+      "y": 764,
+      "w": 50,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1448,
+      "shadow_px": 160,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "5e86fb153a7ead531c260cbf4cc8999ab3eafc7b47d83b0c6d595ddca204c22b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_boulder_smooth",
+      "category": "boulders",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "sand-blasted smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_boulder_smooth.png",
+      "x": 107,
+      "y": 718,
+      "w": 48,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1512,
+      "shadow_px": 162,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "33c16980f3c749b2ad33e4aa4d96f20978f6430222da59a12ee885929cb01549",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_boulder_split",
+      "category": "boulders",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "sun-split sandstone boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_boulder_split.png",
+      "x": 911,
+      "y": 764,
+      "w": 52,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1551,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ed8f5cca280e435997d88977ed68fc04074347e7ae7c2e27c367feeba6e489bd",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_boulder_twin",
+      "category": "boulders",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin desert boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_boulder_twin.png",
+      "x": 698,
+      "y": 718,
+      "w": 56,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1619,
+      "shadow_px": 186,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a73d772697c8424978f79df414b8386fb925b423b3316ef9499d50b0eb41dd40",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_butte_giant",
+      "category": "giants",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "steep-sided sandstone butte",
+      "tags": [
+        "giant",
+        "butte"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_butte_giant.png",
+      "x": 423,
+      "y": 2,
+      "w": 106,
+      "h": 103,
+      "base_offset_y": 5,
+      "opaque_px": 6751,
+      "shadow_px": 441,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d10060b222f7fd7006a29f03ec835a3dae1786d55bfccba5948773304a68c24e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_canyon_arch",
+      "category": "giants",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant red canyon arch",
+      "tags": [
+        "giant",
+        "arch"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_canyon_arch.png",
+      "x": 465,
+      "y": 225,
+      "w": 123,
+      "h": 95,
+      "base_offset_y": 5,
+      "opaque_px": 6534,
+      "shadow_px": 501,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1e1e02fd648fd8a120cecce1e9c6c67669bd6798eccaced0d23af7d26cd82984",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_giant_whaleback",
+      "category": "giants",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "eroded sandstone whaleback",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_giant_whaleback.png",
+      "x": 206,
+      "y": 510,
+      "w": 118,
+      "h": 78,
+      "base_offset_y": 5,
+      "opaque_px": 6628,
+      "shadow_px": 472,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "055e6f22777594431d7673229f673a1163943a6fc00272741fbcd806c3bd8aa7",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_hoodoo_tall",
+      "category": "spires",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "tall desert hoodoo",
+      "tags": [
+        "spire",
+        "hoodoo"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_hoodoo_tall.png",
+      "x": 363,
+      "y": 125,
+      "w": 47,
+      "h": 97,
+      "base_offset_y": 3,
+      "opaque_px": 3108,
+      "shadow_px": 115,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a500b4ed317f972bac2b649272f6ccb6ccb0969a235fdd9d802e15050cff492f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_mesa_giant",
+      "category": "giants",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "terraced desert mesa",
+      "tags": [
+        "giant",
+        "mesa"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_mesa_giant.png",
+      "x": 325,
+      "y": 419,
+      "w": 125,
+      "h": 82,
+      "base_offset_y": 5,
+      "opaque_px": 6685,
+      "shadow_px": 475,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "adbcdc1522a1e55774b3817e4c8ab92ceb8f030aac78831d2a83b41b875d9292",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_pebble_01",
+      "category": "pebbles",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin sandstone cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_pebble_01.png",
+      "x": 848,
+      "y": 957,
+      "w": 25,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 314,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "65a81abfa5a99ee132825f0cb5fba84f1cfdadd8497e8173b482f27bd2effbcd",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_pebble_02",
+      "category": "pebbles",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three canyon shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_pebble_02.png",
+      "x": 123,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 338,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e71b11e76bf7905326a5af01134f6668b133c191b764e2e0ec8e4693ebf1d23e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "desert gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_pebble_cluster_gravel.png",
+      "x": 166,
+      "y": 979,
+      "w": 28,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 347,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0a0161192c2ae7d0a1d716e3797caefad93ed273f978c44d3587fee3c7137620",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_pebble_red",
+      "category": "pebbles",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "red sandstone chips",
+      "tags": [
+        "pebble",
+        "red"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_pebble_red.png",
+      "x": 151,
+      "y": 957,
+      "w": 23,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 324,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "29793b8dd1234fd45489546244ef580348f8e5b8878d05a493ca728daa8278a7",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_pebble_smooth",
+      "category": "pebbles",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "sand-polished desert pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_pebble_smooth.png",
+      "x": 176,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 327,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "da4f309ba057f0c7e14804dcc6e1a8d081b327c10ee5787303400cad1027f1f7",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_shelf_slab",
+      "category": "outcrops",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "wide desert shelf slab",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_shelf_slab.png",
+      "x": 302,
+      "y": 890,
+      "w": 76,
+      "h": 34,
+      "base_offset_y": 4,
+      "opaque_px": 1841,
+      "shadow_px": 242,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "69708ebd939086e15a6d7800db8b66b2efa6393785c9db435256e9acd0cca98a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_small_01",
+      "category": "small",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular desert stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_small_01.png",
+      "x": 557,
+      "y": 928,
+      "w": 28,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 528,
+      "shadow_px": 74,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2c12da18f1ad93a52ce3ed9325ad61a81b8cef322da9a2b635c84ec997274036",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_small_cracked",
+      "category": "small",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "sun-cracked sandstone",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_small_cracked.png",
+      "x": 108,
+      "y": 928,
+      "w": 34,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 647,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "43cd8b7419f0b81bfa75999f6433198fa0ddca3251b59ab9e1c14a66b5bf26b2",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_small_red",
+      "category": "small",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "red sandstone block",
+      "tags": [
+        "small",
+        "red"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_small_red.png",
+      "x": 144,
+      "y": 928,
+      "w": 33,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 640,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "286c2757a99a2ff1f74359aea68de56a9fb1f93f631843421e53b195a3264933",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_small_smooth",
+      "category": "small",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "ventifact smooth cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_small_smooth.png",
+      "x": 660,
+      "y": 890,
+      "w": 34,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 652,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "fcb4958271d998abc51ea993db59bf93ac744311ade6d14f53721332ebbfc1ff",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_small_stepping",
+      "category": "small",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "flat desert stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_small_stepping.png",
+      "x": 204,
+      "y": 957,
+      "w": 40,
+      "h": 20,
+      "base_offset_y": 3,
+      "opaque_px": 501,
+      "shadow_px": 100,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "3aa51f7bb96a4d35205954f0f569b35c002524b7897721d54be7647d7bda6520",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_spire_banded",
+      "category": "spires",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "banded sandstone pinnacle",
+      "tags": [
+        "spire",
+        "banded"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_spire_banded.png",
+      "x": 741,
+      "y": 2,
+      "w": 53,
+      "h": 99,
+      "base_offset_y": 3,
+      "opaque_px": 3465,
+      "shadow_px": 131,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a0477d0c35590284ebb4747e633f4ac3bc57dfb715d793c6120488e4dcb8f87d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_strata_arch",
+      "category": "outcrops",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "weathered sandstone window arch",
+      "tags": [
+        "outcrop",
+        "arch"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_strata_arch.png",
+      "x": 343,
+      "y": 591,
+      "w": 79,
+      "h": 53,
+      "base_offset_y": 4,
+      "opaque_px": 2498,
+      "shadow_px": 256,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0f98b77256d9860506f25dec68d3ad8dad4f991e7415e55d504c05f99ec6963e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_desert_strata_bed",
+      "category": "outcrops",
+      "biome": "SunbakedDesert",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "layered sandstone bed",
+      "tags": [
+        "outcrop",
+        "strata"
+      ],
+      "file": "assets/rocks/rocks/sunbakeddesert/rock_desert_strata_bed.png",
+      "x": 559,
+      "y": 809,
+      "w": 74,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 2090,
+      "shadow_px": 234,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8cb0cd7ba2e5d787e329c62b88888767ea36f62d696a0e5cfd9204dd9c0ad686",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_boulder_01",
+      "category": "boulders",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky highland boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_boulder_01.png",
+      "x": 863,
+      "y": 809,
+      "w": 43,
+      "h": 38,
+      "base_offset_y": 4,
+      "opaque_px": 1235,
+      "shadow_px": 136,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "94e7fa35ec8316cbb17620d5e5c5a01777d87d9e8d9f8020d9838eea56204151",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_boulder_eroded",
+      "category": "boulders",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "granite whaleback twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_boulder_eroded.png",
+      "x": 756,
+      "y": 718,
+      "w": 54,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1536,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6bc3c4a1301e9d289d29f8991a36e77c9bfd5d7e6fcf0da00ca1be6f4135fdde",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_boulder_lichen",
+      "category": "boulders",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "lichen-mottled boulder",
+      "tags": [
+        "boulder",
+        "lichen"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_boulder_lichen.png",
+      "x": 488,
+      "y": 764,
+      "w": 48,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1363,
+      "shadow_px": 152,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f01525d7f96dd80495a9bcbf3e6d3be0441c21de4b4c94f6adfe75de14a1b97a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_boulder_smooth",
+      "category": "boulders",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "lichen-spotted smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_boulder_smooth.png",
+      "x": 812,
+      "y": 718,
+      "w": 49,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1545,
+      "shadow_px": 162,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1664f5d7e031b574ce78dc879093ab6b3e71ec9e69877f2843770f2f9aa9b647",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_boulder_split",
+      "category": "boulders",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "clefted granite boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_boulder_split.png",
+      "x": 965,
+      "y": 764,
+      "w": 53,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1555,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6b1dd7f69bf00aef8b057df3d3266ce34926c68d554a31ea5f27af4c308fc4ff",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_boulder_twin",
+      "category": "boulders",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin granite boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_boulder_twin.png",
+      "x": 157,
+      "y": 718,
+      "w": 57,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1632,
+      "shadow_px": 186,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "daf112ce75b76b56135b372ad0d52ec53c024303876edd4d8d0a9dade6e93953",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_giant_crag",
+      "category": "giants",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant highland crag",
+      "tags": [
+        "giant",
+        "crag"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_giant_crag.png",
+      "x": 196,
+      "y": 2,
+      "w": 111,
+      "h": 115,
+      "base_offset_y": 5,
+      "opaque_px": 8686,
+      "shadow_px": 446,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "195545d613bcea6ebb30e451b1fdbfa2ebd218e6f27a119257a66062f7a51157",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_giant_split",
+      "category": "giants",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant split highland boulder",
+      "tags": [
+        "giant",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_giant_split.png",
+      "x": 518,
+      "y": 324,
+      "w": 113,
+      "h": 90,
+      "base_offset_y": 5,
+      "opaque_px": 7893,
+      "shadow_px": 449,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ae18df211b765a714b660871e005ad3d8ae19e0b1e6adc42bd71ced3b1734fea",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_giant_tor",
+      "category": "giants",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "angular highland tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_giant_tor.png",
+      "x": 412,
+      "y": 125,
+      "w": 118,
+      "h": 97,
+      "base_offset_y": 5,
+      "opaque_px": 7539,
+      "shadow_px": 457,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "7384892736758436fdff340db2c0257e4bc1d69c17e4cdbb7ad03170c55c401d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_giant_whaleback",
+      "category": "giants",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "highland whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_giant_whaleback.png",
+      "x": 603,
+      "y": 510,
+      "w": 111,
+      "h": 77,
+      "base_offset_y": 5,
+      "opaque_px": 6409,
+      "shadow_px": 462,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "17ecb736425ffa0bb807f45294c6f1682517e61603c8af07207f8a6b26a66fc8",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_outcrop_crag_bed",
+      "category": "outcrops",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "lichen-crusted crag bed",
+      "tags": [
+        "outcrop",
+        "bed"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_outcrop_crag_bed.png",
+      "x": 155,
+      "y": 890,
+      "w": 71,
+      "h": 35,
+      "base_offset_y": 4,
+      "opaque_px": 1842,
+      "shadow_px": 228,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ba01dbe6ad7a8db2af4f8d37f0d8e4776ad4a934a3610db728468413b1d4099a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "two-tier granite ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_outcrop_ledges.png",
+      "x": 229,
+      "y": 669,
+      "w": 72,
+      "h": 46,
+      "base_offset_y": 4,
+      "opaque_px": 2261,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f9a50e25ab2ae201fea6a83e778c25ee7f8ca9ac18b7a3e78b293372948a2510",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "highland rock shelf",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_outcrop_shelf.png",
+      "x": 158,
+      "y": 851,
+      "w": 78,
+      "h": 37,
+      "base_offset_y": 4,
+      "opaque_px": 2049,
+      "shadow_px": 250,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "74bd00cb1a3b81c4168f46cf7b48b89d451c8b1813ed6868da25e830fe3bcfd4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_pebble_01",
+      "category": "pebbles",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin granite cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_pebble_01.png",
+      "x": 875,
+      "y": 957,
+      "w": 25,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 310,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d613abb0bf9e0822f0366d006709ee19387e5c7234f1b3cb7e51497ba02e2e71",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_pebble_02",
+      "category": "pebbles",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three granite shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_pebble_02.png",
+      "x": 902,
+      "y": 957,
+      "w": 26,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 333,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f0ace8d77edda2c731f9bdd80b95049c109865661b9def1cb9d76138b20b6c6a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "granite scree heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_pebble_cluster_gravel.png",
+      "x": 196,
+      "y": 979,
+      "w": 27,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 341,
+      "shadow_px": 48,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "53034918fd02a7e8f40fe5801d551e4996729e68aa085d113351693046d423cc",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_pebble_lichen",
+      "category": "pebbles",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "lichen-flecked cobbles",
+      "tags": [
+        "pebble",
+        "lichen"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_pebble_lichen.png",
+      "x": 883,
+      "y": 928,
+      "w": 24,
+      "h": 21,
+      "base_offset_y": 2,
+      "opaque_px": 342,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "954e522801e3c6589da4d690f0c94f97a133387ca07f379586b1ebdf64be6d42",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_pebble_smooth",
+      "category": "pebbles",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "highland river pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_pebble_smooth.png",
+      "x": 246,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 333,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dc0c8b4650c389a13ccdd0452eef5f87bd3a3cfb90cb2c859761f1deed251dc9",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_small_01",
+      "category": "small",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular granite stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_small_01.png",
+      "x": 587,
+      "y": 928,
+      "w": 30,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 522,
+      "shadow_px": 73,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "c605c7ae10ac0abe378027664214a6aa5848414a6826ee1b4756e3d36adae0a1",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_small_cracked",
+      "category": "small",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "fractured granite rock",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_small_cracked.png",
+      "x": 179,
+      "y": 928,
+      "w": 34,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 639,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "54edaa4800549a7c449a9e16d8eb730aded33a266a44b01f4cef5daff022f3d1",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_small_lichen",
+      "category": "small",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "lichen-spotted granite",
+      "tags": [
+        "small",
+        "lichen"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_small_lichen.png",
+      "x": 696,
+      "y": 890,
+      "w": 32,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 624,
+      "shadow_px": 79,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "5250350c94c4c488d6a681b41c4d74efa0f83a4af05a8b87d1655ae0c847e123",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_small_smooth",
+      "category": "small",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "lichen-flecked smooth cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_small_smooth.png",
+      "x": 730,
+      "y": 890,
+      "w": 34,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 649,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "03ec4ef7d2deeebc58c302934c69c517fd5017022dc249c0605ecb02828f27d9",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_small_stepping",
+      "category": "small",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "granite stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_small_stepping.png",
+      "x": 274,
+      "y": 957,
+      "w": 38,
+      "h": 20,
+      "base_offset_y": 3,
+      "opaque_px": 494,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f1417fa667d3dde14e02ec2211e2b87acd3ead6534a01bfba8f34f4dae5f5bcd",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_spire_crag",
+      "category": "spires",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "jagged highland crag",
+      "tags": [
+        "spire",
+        "crag"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_spire_crag.png",
+      "x": 590,
+      "y": 225,
+      "w": 51,
+      "h": 95,
+      "base_offset_y": 3,
+      "opaque_px": 3192,
+      "shadow_px": 125,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9b59b9c476b66ae197f9f8f5d6b6f7e8de471ac322c51383b03e3a5c817fa580",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_highland_spire_monolith",
+      "category": "spires",
+      "biome": "HighlandRock",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "highland standing monolith",
+      "tags": [
+        "spire",
+        "monolith"
+      ],
+      "file": "assets/rocks/rocks/highlandrock/rock_highland_spire_monolith.png",
+      "x": 492,
+      "y": 419,
+      "w": 40,
+      "h": 81,
+      "base_offset_y": 3,
+      "opaque_px": 2599,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "7bc20b2fda3ae400097139e8d79e432265698a6151914dd96d94c6ded60fc030",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_boulder_01",
+      "category": "boulders",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky marsh boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_boulder_01.png",
+      "x": 908,
+      "y": 809,
+      "w": 44,
+      "h": 38,
+      "base_offset_y": 4,
+      "opaque_px": 1187,
+      "shadow_px": 136,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ea4c440b2ac00224a1c0859db319bc2e3441306e5effaac2f12bfc1f27ba9f7a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_boulder_eroded",
+      "category": "boulders",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "water-worn marsh twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_boulder_eroded.png",
+      "x": 863,
+      "y": 718,
+      "w": 52,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1535,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "276efa1d94b021ab06298c0d9a63c13fdf7eb079641e92ee9c576417e8717b2a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_boulder_mossy",
+      "category": "boulders",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "bog-moss boulder",
+      "tags": [
+        "boulder",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_boulder_mossy.png",
+      "x": 698,
+      "y": 764,
+      "w": 47,
+      "h": 41,
+      "base_offset_y": 4,
+      "opaque_px": 1421,
+      "shadow_px": 152,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d928720407d1b423e2b69005c6b29ac39819d7556a3d2c0c669a87d25ea899d6",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_boulder_smooth",
+      "category": "boulders",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "moss-draped smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_boulder_smooth.png",
+      "x": 216,
+      "y": 718,
+      "w": 48,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1566,
+      "shadow_px": 162,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "cba0a138f626ea591b9e4f494865ff8dc61f2836eadac7b372af6c6a653b64e4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_boulder_split",
+      "category": "boulders",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "clefted marsh boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_boulder_split.png",
+      "x": 2,
+      "y": 809,
+      "w": 53,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1544,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0e73912c08c0ff778be88dfae4fe216fc0b3bfa1419e6a49137329c7d80a23ea",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_boulder_twin",
+      "category": "boulders",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin bog boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_boulder_twin.png",
+      "x": 917,
+      "y": 718,
+      "w": 57,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1651,
+      "shadow_px": 186,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e1d2f118b9f915c9897b5e68b51d4214ec24d98a95da339e50f96db19d765d9c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_giant_arch",
+      "category": "giants",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "overgrown marsh arch",
+      "tags": [
+        "giant",
+        "arch"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_giant_arch.png",
+      "x": 532,
+      "y": 125,
+      "w": 121,
+      "h": 97,
+      "base_offset_y": 5,
+      "opaque_px": 6590,
+      "shadow_px": 495,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ef654b568037bdbb3a9f01279b6ba02cda9eee0f1562874629e518d5446fa033",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_giant_hero",
+      "category": "giants",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant marsh boulder",
+      "tags": [
+        "giant",
+        "hero"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_giant_hero.png",
+      "x": 633,
+      "y": 324,
+      "w": 106,
+      "h": 90,
+      "base_offset_y": 4,
+      "opaque_px": 6731,
+      "shadow_px": 354,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "85081623cac2980acb16d2d2eb3d98d471305456c119c17920c746d6dc96b33c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_giant_tor",
+      "category": "giants",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "moss-drenched marsh tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_giant_tor.png",
+      "x": 2,
+      "y": 125,
+      "w": 116,
+      "h": 98,
+      "base_offset_y": 5,
+      "opaque_px": 7646,
+      "shadow_px": 462,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8a75e80cf26e2aaaeb17cdef6d1deb5721a6860b05b21d248ef89d492f2b23aa",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_giant_whaleback",
+      "category": "giants",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "moss-blanketed whaleback",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_giant_whaleback.png",
+      "x": 817,
+      "y": 419,
+      "w": 115,
+      "h": 79,
+      "base_offset_y": 5,
+      "opaque_px": 6709,
+      "shadow_px": 485,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f6fc773a0910d99cb3516ca830296878498e1188d952356bcef3a7bf5b7af4da",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_outcrop_bog_bed",
+      "category": "outcrops",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "reed-lined bog rock bed",
+      "tags": [
+        "outcrop",
+        "bed"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_outcrop_bog_bed.png",
+      "x": 541,
+      "y": 851,
+      "w": 70,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 1833,
+      "shadow_px": 226,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0abfba8aafa207f8b6ede81e2ae13fd3614bd0e5e98f868989bc3ff2688ae17c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "two-tier soggy ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_outcrop_ledges.png",
+      "x": 303,
+      "y": 669,
+      "w": 72,
+      "h": 46,
+      "base_offset_y": 4,
+      "opaque_px": 2236,
+      "shadow_px": 234,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "543ddd4181f11e0195128f3381cc8ef9478c7f8a2085722ecafd9c382cf4cf14",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "low mossy marsh shelf",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_outcrop_shelf.png",
+      "x": 613,
+      "y": 851,
+      "w": 78,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2080,
+      "shadow_px": 250,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b8a199e8d2c904e2885475736ce5a7ba8b37815df0fb5ffb9b95ee24b01888c9",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_pebble_01",
+      "category": "pebbles",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin bog cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_pebble_01.png",
+      "x": 930,
+      "y": 957,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 325,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "eefe5e6c0c8d0b214c4e9f99f3211ec04f921515b0f17b7b3409cd872b7d15f1",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_pebble_02",
+      "category": "pebbles",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three marsh shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_pebble_02.png",
+      "x": 314,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 350,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "22277636b56f9802572badc757980fef55ab9961598375adb6b50ee4c43a3a20",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "wet gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_pebble_cluster_gravel.png",
+      "x": 225,
+      "y": 979,
+      "w": 28,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 349,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "79d1a3a4c0df699f2677cad52785cc1c7f8c269fcbfdc983287bf8fe8401affb",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_pebble_mossy",
+      "category": "pebbles",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "mossy bog cobbles",
+      "tags": [
+        "pebble",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_pebble_mossy.png",
+      "x": 342,
+      "y": 957,
+      "w": 23,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 324,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dd5dec7142d14032140a9d992d7e830d721dee560a573e4de9634d07174f716b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_pebble_smooth",
+      "category": "pebbles",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "wet bog pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_pebble_smooth.png",
+      "x": 367,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 333,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1251467075bea58ff189fada26b1c98cb1a6c7f3c49aa00684cfd8d0cba1d2e4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_small_01",
+      "category": "small",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular marsh stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_small_01.png",
+      "x": 215,
+      "y": 928,
+      "w": 30,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 553,
+      "shadow_px": 76,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "bd72edbf233bd054a1806c3e99cce5308872a17fad99d292f7e9b3644e8ccc2d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_small_cracked",
+      "category": "small",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "cracked marsh rock",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_small_cracked.png",
+      "x": 247,
+      "y": 928,
+      "w": 33,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 636,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "31f41c31bcd0cf278286a2b156ff6bd8cc6da067d3f0116a3f8995ff9286885a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_small_half_sunk",
+      "category": "small",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "half-submerged bog stone",
+      "tags": [
+        "small",
+        "sunken"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_small_half_sunk.png",
+      "x": 779,
+      "y": 928,
+      "w": 35,
+      "h": 25,
+      "base_offset_y": 3,
+      "opaque_px": 573,
+      "shadow_px": 89,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "210504a3b21c253e38d72fcf1a3b16d6fc90e1e31d3b73874f1e0c922663b2e3",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_small_mossy",
+      "category": "small",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "moss-draped marsh stone",
+      "tags": [
+        "small",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_small_mossy.png",
+      "x": 766,
+      "y": 890,
+      "w": 32,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 632,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8f484a9c1d4e339acba9a18516e28409fa07fcdd66a7ef1354e4fb92ff554297",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_small_smooth",
+      "category": "small",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "smooth bog cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_small_smooth.png",
+      "x": 800,
+      "y": 890,
+      "w": 33,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 645,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "bff8d65d945446898c7f53aea5c37cb0b98f05e20a37a30c45f2e26f153972b4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_spire_leaning",
+      "category": "spires",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "leaning drowned spire",
+      "tags": [
+        "spire",
+        "leaning"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_spire_leaning.png",
+      "x": 370,
+      "y": 324,
+      "w": 44,
+      "h": 91,
+      "base_offset_y": 3,
+      "opaque_px": 2592,
+      "shadow_px": 112,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0ba93250eebcac5712e507c6eccd70717aca9401ee5bb0dc549ff548de4cc2b4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_marsh_spire_menhir",
+      "category": "spires",
+      "biome": "GloamfenMarsh",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "overgrown bog menhir",
+      "tags": [
+        "spire",
+        "menhir"
+      ],
+      "file": "assets/rocks/rocks/gloamfenmarsh/rock_marsh_spire_menhir.png",
+      "x": 934,
+      "y": 419,
+      "w": 40,
+      "h": 79,
+      "base_offset_y": 3,
+      "opaque_px": 2502,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6706f0d70345a9c5aa42ac7f60e393255275c266d3a61880f5b5c52345018ae1",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_boulder_01",
+      "category": "boulders",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky shouldered boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_boulder_01.png",
+      "x": 635,
+      "y": 809,
+      "w": 44,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1221,
+      "shadow_px": 144,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0c349402074b465b32bce00efa50ac5006da9b909d03ca35516b5ee81c1da66d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_boulder_eroded",
+      "category": "boulders",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "grooved meadow boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_boulder_eroded.png",
+      "x": 266,
+      "y": 718,
+      "w": 53,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1519,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "89a010fa0582e3619ffad99bc144283b56db0c59233d7e7ff33ee01372b65e85",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_boulder_mossy",
+      "category": "boulders",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "moss-crowned boulder",
+      "tags": [
+        "boulder",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_boulder_mossy.png",
+      "x": 57,
+      "y": 809,
+      "w": 48,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1451,
+      "shadow_px": 148,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6413b0854f98a5d7456cd9de1b00d817511eaaffc6e83c27ce140ee3d5356952",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_boulder_smooth",
+      "category": "boulders",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "soft eroded meadow boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_boulder_smooth.png",
+      "x": 2,
+      "y": 764,
+      "w": 49,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1530,
+      "shadow_px": 156,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d4c05b44406de2420e66376e7ae790f6b8d42217ec7d0424fc2f1832aa05ccde",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_boulder_split",
+      "category": "boulders",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "clefted meadow boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_boulder_split.png",
+      "x": 107,
+      "y": 809,
+      "w": 53,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1589,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "90ea4bfd6ce103338562eb0139706f1fcb55b34e89dcd5329e56d53087852dbb",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_boulder_twin",
+      "category": "boulders",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin flank boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_boulder_twin.png",
+      "x": 53,
+      "y": 764,
+      "w": 56,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1622,
+      "shadow_px": 186,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "12b78efd414c7eefc3fd0e2107f284de3428ec088bf3026a3975507152e77b04",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_giant_arch",
+      "category": "giants",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "mossy meadow stone arch",
+      "tags": [
+        "giant",
+        "arch"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_giant_arch.png",
+      "x": 655,
+      "y": 125,
+      "w": 121,
+      "h": 97,
+      "base_offset_y": 5,
+      "opaque_px": 6845,
+      "shadow_px": 495,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dc6bf1885ea34948dd389b1df6823d7dea84a2c7764750d70094b211a139650a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_giant_hero",
+      "category": "giants",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant meadow boulder",
+      "tags": [
+        "giant",
+        "hero"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_giant_hero.png",
+      "x": 219,
+      "y": 419,
+      "w": 104,
+      "h": 88,
+      "base_offset_y": 5,
+      "opaque_px": 6607,
+      "shadow_px": 436,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "aceff7c81c1c8ff483eeba7c6738417930149e2b3048cd8cd6931297a3be23a2",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_giant_tor",
+      "category": "giants",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "moss-capped tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_giant_tor.png",
+      "x": 643,
+      "y": 225,
+      "w": 116,
+      "h": 94,
+      "base_offset_y": 5,
+      "opaque_px": 7560,
+      "shadow_px": 436,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9e8727e5e3908752e479f41cfe63ddf54edbfd6747a241ee0cb3dca9e44b9519",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_giant_whaleback",
+      "category": "giants",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "mossy whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_giant_whaleback.png",
+      "x": 716,
+      "y": 510,
+      "w": 115,
+      "h": 77,
+      "base_offset_y": 5,
+      "opaque_px": 6493,
+      "shadow_px": 480,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "82033500a81cc283bcdf0ec10cbee0a7c7cd25daf5c729f046a2aedbcd8ccff5",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "mossy three-tier ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_outcrop_ledges.png",
+      "x": 377,
+      "y": 669,
+      "w": 72,
+      "h": 46,
+      "base_offset_y": 4,
+      "opaque_px": 2261,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f22dd1eda6e28d88849db8c4a3decee40a4ff0468fb9b9dbcedc65f233bd37bf",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_outcrop_moss_bed",
+      "category": "outcrops",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "low mossy rock bed",
+      "tags": [
+        "outcrop",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_outcrop_moss_bed.png",
+      "x": 228,
+      "y": 890,
+      "w": 72,
+      "h": 35,
+      "base_offset_y": 4,
+      "opaque_px": 1894,
+      "shadow_px": 228,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f5d16a5b7ef8d801867402f30063f799d21a04ecb187daa165a78ee8a26c256b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "flat limestone shelf",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_outcrop_shelf.png",
+      "x": 693,
+      "y": 851,
+      "w": 76,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2021,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f2cdfc0c050f238663b0fef1178a08f494d9697d4c18c6e6bf81caa0e9cca6a3",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_pebble_01",
+      "category": "pebbles",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin stream cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_pebble_01.png",
+      "x": 956,
+      "y": 957,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 307,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9c3d6f524438db9e10e5fb7a72d0bdd661ea76f0ec04b18ccebe4be4acae4b98",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_pebble_02",
+      "category": "pebbles",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three meadow shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_pebble_02.png",
+      "x": 395,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 348,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "eae8a4ef8d3028453d7bba5b86ea8f6c3f1d17da3ed8434e04eea1d2c25f5c0e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "cobble gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_pebble_cluster_gravel.png",
+      "x": 377,
+      "y": 979,
+      "w": 29,
+      "h": 17,
+      "base_offset_y": 2,
+      "opaque_px": 349,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "803c1c85176abf7c5d9898a8cbe8dac8b6b65e129598e6976be96673a99f9a17",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_pebble_mossy",
+      "category": "pebbles",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "moss-capped twin cobbles",
+      "tags": [
+        "pebble",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_pebble_mossy.png",
+      "x": 423,
+      "y": 957,
+      "w": 23,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 321,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9ac0563470e6038ec1ba36094b4b5e8dcbb16773196a1337abff3b8d0bd6f2a4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_pebble_smooth",
+      "category": "pebbles",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "water-worn meadow pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_pebble_smooth.png",
+      "x": 448,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 339,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dfcfdfbb2e25bc35209f47f638909182b5ccdaffb575dd0f77ebdc6cc3a4c399",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_small_01",
+      "category": "small",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular fieldstone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_small_01.png",
+      "x": 619,
+      "y": 928,
+      "w": 30,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 539,
+      "shadow_px": 76,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6acb37b35fb7f4b807562fee09b8c6010b7334c7e3bbd900f3f863cb16e93db3",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_small_cracked",
+      "category": "small",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "weathered cracked stone",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_small_cracked.png",
+      "x": 282,
+      "y": 928,
+      "w": 34,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 630,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6bd5fb808b948c5f29ac99aa8a3a17f69024a94794ae5ad42768b22a1bfde56f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_small_mossy",
+      "category": "small",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "moss-backed fieldstone",
+      "tags": [
+        "small",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_small_mossy.png",
+      "x": 318,
+      "y": 928,
+      "w": 31,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 612,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "db13f8c9a7c6b057c3b88658aecdcf055e34cb7c667bc300d51abe3f88b2442d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_small_smooth",
+      "category": "small",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "smooth meadow cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_small_smooth.png",
+      "x": 835,
+      "y": 890,
+      "w": 33,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 650,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d57785a91ca3ee1f115322d4d97161eb8e322b9706e9e7872d80485e9f49c92c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_small_stepping",
+      "category": "small",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "flat stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_small_stepping.png",
+      "x": 476,
+      "y": 957,
+      "w": 40,
+      "h": 20,
+      "base_offset_y": 3,
+      "opaque_px": 496,
+      "shadow_px": 99,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e22eca0f83c4adcb76ee1bcdae50984b608d4baaf1b129bda951d75c39b70d76",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_spire_menhir",
+      "category": "spires",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "mossy standing menhir",
+      "tags": [
+        "spire",
+        "menhir"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_spire_menhir.png",
+      "x": 976,
+      "y": 419,
+      "w": 40,
+      "h": 79,
+      "base_offset_y": 3,
+      "opaque_px": 2535,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "757d4bac370ec34f68a85b564b33190cc12cae42e6e1ae6c7b197c96bec55651",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_meadow_spire_notched",
+      "category": "spires",
+      "biome": "EmeraldMeadow",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "twin pinnacle stack",
+      "tags": [
+        "spire",
+        "notched"
+      ],
+      "file": "assets/rocks/rocks/emeraldmeadow/rock_meadow_spire_notched.png",
+      "x": 416,
+      "y": 324,
+      "w": 49,
+      "h": 91,
+      "base_offset_y": 3,
+      "opaque_px": 2834,
+      "shadow_px": 121,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "547476ee3c3cd58d6508a53cfab5a1709b8495352e9bc430e66f1e7d2112935e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_boulder_01",
+      "category": "boulders",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky jungle boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_boulder_01.png",
+      "x": 681,
+      "y": 809,
+      "w": 44,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1217,
+      "shadow_px": 148,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8c3f6cd0e0174d0c820ec3078387160809023acbeb9829f2e459a962a26997eb",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_boulder_eroded",
+      "category": "boulders",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "mossy eroded twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_boulder_eroded.png",
+      "x": 321,
+      "y": 718,
+      "w": 52,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1526,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1cf26d364c8913b481043a4d20b4bc895770b04262a44a607bdc8e81bfe7b1d6",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_boulder_mossy",
+      "category": "boulders",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "lush mossy boulder",
+      "tags": [
+        "boulder",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_boulder_mossy.png",
+      "x": 162,
+      "y": 809,
+      "w": 46,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1352,
+      "shadow_px": 156,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "cab5773a92bdcabafc206ca03109423154438325c63ee86ef7e2a0b32da50171",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_boulder_smooth",
+      "category": "boulders",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "lush smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_boulder_smooth.png",
+      "x": 375,
+      "y": 718,
+      "w": 50,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1588,
+      "shadow_px": 160,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "384c087f4e335279357c16e7053f8af28f40a78831f371dccaca95fae7fd669f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_boulder_split",
+      "category": "boulders",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "clefted jungle boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_boulder_split.png",
+      "x": 747,
+      "y": 764,
+      "w": 53,
+      "h": 41,
+      "base_offset_y": 4,
+      "opaque_px": 1583,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "814c7e64955d23960fb0bac5b4d24bc7acb882b51914f8c9722cf68190053726",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_boulder_vine",
+      "category": "boulders",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "vine-draped boulder",
+      "tags": [
+        "boulder",
+        "vine"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_boulder_vine.png",
+      "x": 427,
+      "y": 718,
+      "w": 53,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1681,
+      "shadow_px": 170,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "4e63731f033d7c9210ed12ffbf5b67025a0587728f557f431329b63fbd88247b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_giant_arch",
+      "category": "giants",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "moss-draped jungle arch",
+      "tags": [
+        "giant",
+        "arch"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_giant_arch.png",
+      "x": 796,
+      "y": 2,
+      "w": 121,
+      "h": 99,
+      "base_offset_y": 5,
+      "opaque_px": 6660,
+      "shadow_px": 495,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "91b7a4f3abace8b770a42c34e41e46fa2e554152a54dd1dc312ecb7073645e02",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_giant_karst",
+      "category": "giants",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant karst tower",
+      "tags": [
+        "giant",
+        "karst"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_giant_karst.png",
+      "x": 96,
+      "y": 2,
+      "w": 98,
+      "h": 121,
+      "base_offset_y": 5,
+      "opaque_px": 7410,
+      "shadow_px": 407,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "487823cb89868bfc2042ee14d8807a7b05c65da8f7ef1dcf28651cb48f8ca195",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_giant_tor",
+      "category": "giants",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "vine-wrapped jungle tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_giant_tor.png",
+      "x": 778,
+      "y": 125,
+      "w": 114,
+      "h": 97,
+      "base_offset_y": 5,
+      "opaque_px": 7727,
+      "shadow_px": 475,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b87043b7980f94f66876856359973af44315a3559b895355cd241c767624586d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_giant_whaleback",
+      "category": "giants",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "vine-draped whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_giant_whaleback.png",
+      "x": 534,
+      "y": 419,
+      "w": 117,
+      "h": 81,
+      "base_offset_y": 5,
+      "opaque_px": 6519,
+      "shadow_px": 472,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "44c9b94ac7ca4eaa9f5d940459668130295117331f0c72821728cc3240b10412",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "mossy karst ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_outcrop_ledges.png",
+      "x": 155,
+      "y": 669,
+      "w": 72,
+      "h": 47,
+      "base_offset_y": 4,
+      "opaque_px": 2290,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "37f357a6b8345760500592088b305f5f641d03300607e55d6f9bdeb2de614228",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_outcrop_moss_bed",
+      "category": "outcrops",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "thick-moss rock bed",
+      "tags": [
+        "outcrop",
+        "bed"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_outcrop_moss_bed.png",
+      "x": 771,
+      "y": 851,
+      "w": 68,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 1816,
+      "shadow_px": 226,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "858919d511bc92a70a26b489aceb0b9c07dd209be0d3de8b237b7fe873267a16",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "overgrown jungle shelf",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_outcrop_shelf.png",
+      "x": 841,
+      "y": 851,
+      "w": 77,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2044,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a178c16ecfbb096d3987ebd48e4f9e7d727d607e10925727013e7236f84ba1d8",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_pebble_01",
+      "category": "pebbles",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin jungle cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_pebble_01.png",
+      "x": 982,
+      "y": 957,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 312,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "295ea3320cb67246a3398da4156b6c6aaa06498856c0be3b79a779bb57028ea2",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_pebble_02",
+      "category": "pebbles",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three mossy shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_pebble_02.png",
+      "x": 2,
+      "y": 979,
+      "w": 26,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 348,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "246a20740e4026fda901ca197cba538cd4c0e93e96f3b0b4be943b4b12696693",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "mossy gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_pebble_cluster_gravel.png",
+      "x": 408,
+      "y": 979,
+      "w": 28,
+      "h": 17,
+      "base_offset_y": 2,
+      "opaque_px": 347,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "4224678a252ad177c61436713e443a047819624fb1f9360c491f6628e86f3e25",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_pebble_mossy",
+      "category": "pebbles",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "moss-capped jungle cobbles",
+      "tags": [
+        "pebble",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_pebble_mossy.png",
+      "x": 909,
+      "y": 928,
+      "w": 23,
+      "h": 21,
+      "base_offset_y": 2,
+      "opaque_px": 327,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0773acbff49fa123890c138fff0c42bb2c089c319628f94be34216d2699527dd",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_pebble_smooth",
+      "category": "pebbles",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "jungle stream pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_pebble_smooth.png",
+      "x": 518,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 327,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1a46db044d8ffc27127f15b2d798d48fd8f3c8e213830f26ccc23c24182aaffe",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_small_01",
+      "category": "small",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular jungle stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_small_01.png",
+      "x": 651,
+      "y": 928,
+      "w": 30,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 532,
+      "shadow_px": 76,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "23cd10246b8eabc63b3545bdac4d83cf02667bf91c697375c019650df4db9412",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_small_cracked",
+      "category": "small",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "cracked jungle rock",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_small_cracked.png",
+      "x": 351,
+      "y": 928,
+      "w": 34,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 646,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "5449e522788e8dded7ebadf28d09ab0ff3756b306ba73ac3e9797f1f91862d33",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_small_mossy",
+      "category": "small",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "moss-blanketed stone",
+      "tags": [
+        "small",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_small_mossy.png",
+      "x": 870,
+      "y": 890,
+      "w": 32,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 615,
+      "shadow_px": 79,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d860b9781f0f31534639fb977b4814fac843381ba25fcaef25c5a3bb78adc48f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_small_smooth",
+      "category": "small",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "mossy smooth cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_small_smooth.png",
+      "x": 904,
+      "y": 890,
+      "w": 33,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 646,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9ed0e23265c00ebaa03d14705daa2da9b22de9620226d2d3b5169274bd20a9d8",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_small_vine",
+      "category": "small",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "vine-draped stone",
+      "tags": [
+        "small",
+        "vine"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_small_vine.png",
+      "x": 448,
+      "y": 890,
+      "w": 34,
+      "h": 29,
+      "base_offset_y": 3,
+      "opaque_px": 689,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "46b7008d16fa01d58771fabe0ecfbfae79a9543dadc550c7a6446239e2c2bb51",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_spire_karst",
+      "category": "spires",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "moss-draped karst tower",
+      "tags": [
+        "spire",
+        "karst"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_spire_karst.png",
+      "x": 894,
+      "y": 125,
+      "w": 54,
+      "h": 97,
+      "base_offset_y": 3,
+      "opaque_px": 3560,
+      "shadow_px": 134,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1c6b1aa679451c821b2353d68e30fd568841421cf7937af8933951cc39eee52a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_rainforest_spire_karst_twin",
+      "category": "spires",
+      "biome": "Rainforest",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "leaning twin karst pinnacle",
+      "tags": [
+        "spire",
+        "karst"
+      ],
+      "file": "assets/rocks/rocks/rainforest/rock_rainforest_spire_karst_twin.png",
+      "x": 950,
+      "y": 125,
+      "w": 57,
+      "h": 97,
+      "base_offset_y": 3,
+      "opaque_px": 3814,
+      "shadow_px": 143,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b1a5c3b64f7f4dca70e5ec9787fee9176a962839add5125a1ced5349772a700f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_boulder_01",
+      "category": "boulders",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky savanna boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_boulder_01.png",
+      "x": 727,
+      "y": 809,
+      "w": 44,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1242,
+      "shadow_px": 136,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a09bd0e9042ee20dcf65aebf4cefd36663904c23d936e667c662e4741cc3d0eb",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_boulder_eroded",
+      "category": "boulders",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "wind-carved savanna twosome",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_boulder_eroded.png",
+      "x": 111,
+      "y": 764,
+      "w": 53,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1550,
+      "shadow_px": 180,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2b1c1de269319f29e6a29d41b9bd8b62dba2f531c86282f3de82600e94427a87",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_boulder_grass",
+      "category": "boulders",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "dry-grass boulder",
+      "tags": [
+        "boulder",
+        "grass"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_boulder_grass.png",
+      "x": 538,
+      "y": 764,
+      "w": 48,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1435,
+      "shadow_px": 152,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1d0eaf96b15289a03d42914a26c86bd9038037010e0d3f99d09f9912543a2382",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_boulder_smooth",
+      "category": "boulders",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "sand-polished smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_boulder_smooth.png",
+      "x": 482,
+      "y": 718,
+      "w": 48,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1585,
+      "shadow_px": 166,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6560da2043204844e50b3eba1cff50a399b02d224ce3ccd09db60cfde74f8e24",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_boulder_split",
+      "category": "boulders",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "sun-split boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_boulder_split.png",
+      "x": 210,
+      "y": 809,
+      "w": 52,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1535,
+      "shadow_px": 174,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "3e39d9f98ff7440cb2d588e3f815385201b9ddaa61983df7b02d286f0e99d904",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_boulder_twin",
+      "category": "boulders",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin savanna boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_boulder_twin.png",
+      "x": 166,
+      "y": 764,
+      "w": 56,
+      "h": 43,
+      "base_offset_y": 4,
+      "opaque_px": 1647,
+      "shadow_px": 186,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e3419a169acb91ba6ee9d987105829b81426ac5b4f436c3d1c993b9dd87eb818",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_giant_hero",
+      "category": "giants",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant savanna boulder",
+      "tags": [
+        "giant",
+        "hero"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_giant_hero.png",
+      "x": 2,
+      "y": 419,
+      "w": 106,
+      "h": 89,
+      "base_offset_y": 5,
+      "opaque_px": 6408,
+      "shadow_px": 428,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8e13912c6222fb46d0836716dafb5b54c188f7505b7de4fb275afeb184d3c4c8",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_giant_kopje",
+      "category": "giants",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant savanna kopje",
+      "tags": [
+        "giant",
+        "kopje"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_giant_kopje.png",
+      "x": 120,
+      "y": 125,
+      "w": 116,
+      "h": 98,
+      "base_offset_y": 5,
+      "opaque_px": 7497,
+      "shadow_px": 452,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6a05f338452ff137814a2904c9bb80f36ffe4093560a46f4e517284cc1e666a2",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_giant_tor",
+      "category": "giants",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "split-top savanna tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_giant_tor.png",
+      "x": 117,
+      "y": 225,
+      "w": 117,
+      "h": 96,
+      "base_offset_y": 5,
+      "opaque_px": 7787,
+      "shadow_px": 472,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "caf8411811afeda7bf440af54aba8593ee097700bb4d55981f1cb5393f9efffc",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_giant_whaleback",
+      "category": "giants",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "sun-baked whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_giant_whaleback.png",
+      "x": 2,
+      "y": 510,
+      "w": 118,
+      "h": 79,
+      "base_offset_y": 5,
+      "opaque_px": 6536,
+      "shadow_px": 467,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "7f8cc685bcf06b0b96c441887bc1af102fe727b2d36a2e9511a199d90efa9f6d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_outcrop_grass_bed",
+      "category": "outcrops",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "grass-fringed rock bed",
+      "tags": [
+        "outcrop",
+        "bed"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_outcrop_grass_bed.png",
+      "x": 238,
+      "y": 851,
+      "w": 70,
+      "h": 37,
+      "base_offset_y": 4,
+      "opaque_px": 1914,
+      "shadow_px": 228,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "ea0c95f3f318ae45e0f7ff450c7f4101d7653a6b4ed77504a78f6fb6f943466e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "dry three-tier ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_outcrop_ledges.png",
+      "x": 777,
+      "y": 669,
+      "w": 71,
+      "h": 45,
+      "base_offset_y": 4,
+      "opaque_px": 2186,
+      "shadow_px": 230,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "8ae975e6fd9f7cfd1f9b90e4bc7b1725465cc8adbdfc59e48fa90ed2e75e34bf",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "sun-baked shelf slab",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_outcrop_shelf.png",
+      "x": 920,
+      "y": 851,
+      "w": 78,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2034,
+      "shadow_px": 246,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "97beae7dc2a30357a3e3789397bd51bad0ed9e35f759068828b0e3217de4961b",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_pebble_01",
+      "category": "pebbles",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin sun-bleached cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_pebble_01.png",
+      "x": 30,
+      "y": 979,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 314,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "09938a03261e1e50d77c0d44f53ff9ead725b360bfc710d4a492754dfd1c472c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_pebble_02",
+      "category": "pebbles",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three dry shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_pebble_02.png",
+      "x": 546,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 342,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f9732f2b39190f7aa7328aa00873a35c0f6fd7e1c7bc1d5c66efc51544b5eb41",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "ochre gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_pebble_cluster_gravel.png",
+      "x": 255,
+      "y": 979,
+      "w": 28,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 347,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b7709137a4988b4fde0d122f4c68bdcdd4abb1466f4b6990adf5cdcf1c54bafe",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_pebble_grass",
+      "category": "pebbles",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "grass-tufted cobbles",
+      "tags": [
+        "pebble",
+        "grass"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_pebble_grass.png",
+      "x": 934,
+      "y": 928,
+      "w": 25,
+      "h": 21,
+      "base_offset_y": 2,
+      "opaque_px": 341,
+      "shadow_px": 42,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "06730d651d4abe259b5b08d02d892f8e4da5b64cb5566f1b0bba055d7537963f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_pebble_smooth",
+      "category": "pebbles",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "sun-warmed river pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_pebble_smooth.png",
+      "x": 574,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 334,
+      "shadow_px": 46,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d5999c1a40c3c075fdc115c4db41cc1fc6d4bae19bbd9ed48dfb2032f31e896c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_small_01",
+      "category": "small",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular savanna stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_small_01.png",
+      "x": 683,
+      "y": 928,
+      "w": 30,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 554,
+      "shadow_px": 76,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e3b2e34fc2c0bc07096607356ec0598175cf4591ac3b5ecf214df34cee4e8827",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_small_cracked",
+      "category": "small",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "sun-cracked stone",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_small_cracked.png",
+      "x": 387,
+      "y": 928,
+      "w": 33,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 622,
+      "shadow_px": 83,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1969eb9fdebf1880246d85f486aadd77d8749ea0bd1f0eeb3cdb7bb69a1c744f",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_small_grass",
+      "category": "small",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "grass-skirted stone",
+      "tags": [
+        "small",
+        "grass"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_small_grass.png",
+      "x": 939,
+      "y": 890,
+      "w": 32,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 649,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "64aa338ef40c8de9c033228d0bcf15cb212c184fae95aa303b5fed1a9b232db4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_small_smooth",
+      "category": "small",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "sun-bleached smooth cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_small_smooth.png",
+      "x": 484,
+      "y": 890,
+      "w": 34,
+      "h": 29,
+      "base_offset_y": 3,
+      "opaque_px": 677,
+      "shadow_px": 90,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "a09cdf5eacc61e958c4db5a174fd066300a1294411f5e761ebfc2b870241aa62",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_small_stepping",
+      "category": "small",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "dry stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_small_stepping.png",
+      "x": 602,
+      "y": 957,
+      "w": 39,
+      "h": 20,
+      "base_offset_y": 3,
+      "opaque_px": 480,
+      "shadow_px": 92,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "3f1499460ed5e419cde297d7f70371d981915310644c4f0790b147eba283de05",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_spire_menhir",
+      "category": "spires",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "sun-bleached menhir",
+      "tags": [
+        "spire",
+        "menhir"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_spire_menhir.png",
+      "x": 122,
+      "y": 510,
+      "w": 40,
+      "h": 79,
+      "base_offset_y": 3,
+      "opaque_px": 2529,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "e04300c8216135fa89f7579745db7ce11bc98607907acc6e76d4d5a924493687",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_savanna_spire_notched",
+      "category": "spires",
+      "biome": "SunlitSavanna",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "notched savanna pinnacle",
+      "tags": [
+        "spire",
+        "notched"
+      ],
+      "file": "assets/rocks/rocks/sunlitsavanna/rock_savanna_spire_notched.png",
+      "x": 467,
+      "y": 324,
+      "w": 49,
+      "h": 91,
+      "base_offset_y": 3,
+      "opaque_px": 2834,
+      "shadow_px": 121,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d9e61afc188df10d853381e9db7d1d45ebf17fca5874d151df5924657eac321c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_boulder_01",
+      "category": "boulders",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "chunky taiga boulder",
+      "tags": [
+        "boulder",
+        "faceted"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_boulder_01.png",
+      "x": 773,
+      "y": 809,
+      "w": 42,
+      "h": 39,
+      "base_offset_y": 4,
+      "opaque_px": 1194,
+      "shadow_px": 140,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "fa2342a08b2cb41ac7bf9d302298a227def04e6e123e81e9fb7da139a23c67c8",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_boulder_eroded",
+      "category": "boulders",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "rain-scoured taiga boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_boulder_eroded.png",
+      "x": 532,
+      "y": 718,
+      "w": 52,
+      "h": 44,
+      "base_offset_y": 4,
+      "opaque_px": 1529,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f01558a39c2d10fe1b526d73941a2d0c4e44d464f934ddd02c2dd5d396f824b6",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_boulder_mossy",
+      "category": "boulders",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "moss-backed taiga boulder",
+      "tags": [
+        "boulder",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_boulder_mossy.png",
+      "x": 264,
+      "y": 809,
+      "w": 47,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1429,
+      "shadow_px": 156,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "1ed34d3325f3bdd27218ea6d29296e12892d6b027c36d2c6d6823eecd993a36a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_boulder_smooth",
+      "category": "boulders",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "lichen-dotted smooth boulder",
+      "tags": [
+        "boulder",
+        "smooth",
+        "eroded"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_boulder_smooth.png",
+      "x": 850,
+      "y": 669,
+      "w": 48,
+      "h": 45,
+      "base_offset_y": 4,
+      "opaque_px": 1567,
+      "shadow_px": 168,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "73af38798b9b43923cbe47e035c19554d51373b55dd9c1bc427a10136490ed5c",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_boulder_split",
+      "category": "boulders",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "clefted taiga boulder",
+      "tags": [
+        "boulder",
+        "split"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_boulder_split.png",
+      "x": 313,
+      "y": 809,
+      "w": 53,
+      "h": 40,
+      "base_offset_y": 4,
+      "opaque_px": 1583,
+      "shadow_px": 178,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "dc2a922e6bfb3e8596e434d90dc611cd9f9701a755b1683d7ab621e298cd8e2d",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_boulder_twin",
+      "category": "boulders",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "boulder",
+      "archetype": "twin taiga boulders",
+      "tags": [
+        "boulder",
+        "twin"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_boulder_twin.png",
+      "x": 588,
+      "y": 764,
+      "w": 56,
+      "h": 42,
+      "base_offset_y": 4,
+      "opaque_px": 1624,
+      "shadow_px": 182,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "01da731bf210f8d07c5e65fabd7d1de4ba1e858094864e2f39c144777662436e",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_giant_hero",
+      "category": "giants",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "giant taiga boulder",
+      "tags": [
+        "giant",
+        "hero"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_giant_hero.png",
+      "x": 110,
+      "y": 419,
+      "w": 107,
+      "h": 89,
+      "base_offset_y": 5,
+      "opaque_px": 6852,
+      "shadow_px": 441,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "c36a021b8d96ea556d45a8afa2805f5c6d7ff9e0d561ab039095d081396ca756",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_giant_ridge",
+      "category": "giants",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "long glacial ridge boulder",
+      "tags": [
+        "giant",
+        "ridge"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_giant_ridge.png",
+      "x": 653,
+      "y": 419,
+      "w": 120,
+      "h": 81,
+      "base_offset_y": 5,
+      "opaque_px": 6776,
+      "shadow_px": 475,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "82d9e239f30f9c9514ec4c36db6ece3e9d108bf9233af51a81d1ec2b40deb7ea",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_giant_tor",
+      "category": "giants",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "mossy taiga tor",
+      "tags": [
+        "giant",
+        "tor"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_giant_tor.png",
+      "x": 2,
+      "y": 225,
+      "w": 113,
+      "h": 97,
+      "base_offset_y": 5,
+      "opaque_px": 7327,
+      "shadow_px": 441,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "d837ede8b1c201d27aff993d0573fd2b30b876f9473d56f67e1aef9ebe2f6651",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_giant_whaleback",
+      "category": "giants",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "giant",
+      "archetype": "moss-backed whaleback dome",
+      "tags": [
+        "giant",
+        "smooth",
+        "whaleback"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_giant_whaleback.png",
+      "x": 326,
+      "y": 510,
+      "w": 116,
+      "h": 78,
+      "base_offset_y": 5,
+      "opaque_px": 6492,
+      "shadow_px": 472,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "693256af8a0f13edbb533326a787bd87ff7e10fc40e93616131a1ef24db15406",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_outcrop_bog_bed",
+      "category": "outcrops",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "mossy taiga rock bed",
+      "tags": [
+        "outcrop",
+        "bed"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_outcrop_bog_bed.png",
+      "x": 310,
+      "y": 851,
+      "w": 71,
+      "h": 37,
+      "base_offset_y": 4,
+      "opaque_px": 1838,
+      "shadow_px": 230,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "51ebcb6413cd708af5da0966dd084abd756c18aecf900fea058016e0db419adf",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_outcrop_ledges",
+      "category": "outcrops",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "three-tier taiga ledge",
+      "tags": [
+        "outcrop",
+        "ledges"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_outcrop_ledges.png",
+      "x": 451,
+      "y": 669,
+      "w": 75,
+      "h": 46,
+      "base_offset_y": 4,
+      "opaque_px": 2253,
+      "shadow_px": 238,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "2786b941455b6a414592850715d562726ba170435ff133017ed9c6e35e53d2c4",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_outcrop_shelf",
+      "category": "outcrops",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "outcrop",
+      "archetype": "cold granite shelf",
+      "tags": [
+        "outcrop",
+        "shelf"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_outcrop_shelf.png",
+      "x": 2,
+      "y": 890,
+      "w": 77,
+      "h": 36,
+      "base_offset_y": 4,
+      "opaque_px": 2055,
+      "shadow_px": 250,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "cf59c45f6544df8f10d145cc7be8b106ca7d758a4f857de494ab47138cc3202a",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_pebble_01",
+      "category": "pebbles",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "twin taiga cobbles",
+      "tags": [
+        "pebble",
+        "pair"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_pebble_01.png",
+      "x": 56,
+      "y": 979,
+      "w": 24,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 315,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "734e943bde1dbce09bc0f221c4d5169212e1ecca6970ef1c3aa0580c0833a263",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_pebble_02",
+      "category": "pebbles",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "three cool shards",
+      "tags": [
+        "pebble",
+        "triple"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_pebble_02.png",
+      "x": 82,
+      "y": 979,
+      "w": 26,
+      "h": 19,
+      "base_offset_y": 2,
+      "opaque_px": 351,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "b55f33da8e5edecfbae59f2ff6844f5328e36711a64d72cd93e14de57b94d9e5",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_pebble_cluster_gravel",
+      "category": "pebbles",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "glacial gravel heap",
+      "tags": [
+        "pebble",
+        "heap"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_pebble_cluster_gravel.png",
+      "x": 285,
+      "y": 979,
+      "w": 28,
+      "h": 18,
+      "base_offset_y": 2,
+      "opaque_px": 340,
+      "shadow_px": 50,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f8be7286ed99eb8a0764eb291885a6da93c537f66e9367e742d8f403b7c72a67",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_pebble_lichen",
+      "category": "pebbles",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "lichen-spotted cobbles",
+      "tags": [
+        "pebble",
+        "lichen"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_pebble_lichen.png",
+      "x": 961,
+      "y": 928,
+      "w": 24,
+      "h": 21,
+      "base_offset_y": 2,
+      "opaque_px": 338,
+      "shadow_px": 40,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "3260963e8c69ca703df0e2a940391a4ffa9f090e05709b899c39d950d2d4d2b2",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_pebble_smooth",
+      "category": "pebbles",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "pebble",
+      "archetype": "glacial river pebbles",
+      "tags": [
+        "pebble",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_pebble_smooth.png",
+      "x": 643,
+      "y": 957,
+      "w": 26,
+      "h": 20,
+      "base_offset_y": 2,
+      "opaque_px": 329,
+      "shadow_px": 44,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "0649c921ee75e42930760b40dcba4f4b1cee0fe4191c84ed398dc4a09686f0c0",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_small_01",
+      "category": "small",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "angular taiga stone",
+      "tags": [
+        "small",
+        "angular"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_small_01.png",
+      "x": 715,
+      "y": 928,
+      "w": 30,
+      "h": 26,
+      "base_offset_y": 3,
+      "opaque_px": 547,
+      "shadow_px": 76,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "4673c2b4dd50f365142c2931954e9923e066adad97f3cb620a0fffd9d4953a24",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_small_cracked",
+      "category": "small",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "frost-split taiga rock",
+      "tags": [
+        "small",
+        "cracked"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_small_cracked.png",
+      "x": 422,
+      "y": 928,
+      "w": 33,
+      "h": 27,
+      "base_offset_y": 3,
+      "opaque_px": 614,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "33ab6844531d329ea8f999ff4bb24bcf787465376df8fe57eefc8b4d5f6cb3c5",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_small_mossy",
+      "category": "small",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "mossy taiga stone",
+      "tags": [
+        "small",
+        "moss"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_small_mossy.png",
+      "x": 973,
+      "y": 890,
+      "w": 31,
+      "h": 28,
+      "base_offset_y": 3,
+      "opaque_px": 639,
+      "shadow_px": 80,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6fba271ddcc477f829bc2531747cd9ce6b2821351f576aaf1cb81a88e89d4730",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_small_smooth",
+      "category": "small",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "smooth taiga cobble",
+      "tags": [
+        "small",
+        "smooth",
+        "round"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_small_smooth.png",
+      "x": 520,
+      "y": 890,
+      "w": 33,
+      "h": 29,
+      "base_offset_y": 3,
+      "opaque_px": 675,
+      "shadow_px": 86,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "9473aa9a0ce96d7fb13c65de7312763dfbb240ae685d4810f359ce09da951dad",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_small_stepping",
+      "category": "small",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "small",
+      "archetype": "lichen stepping slab",
+      "tags": [
+        "small",
+        "slab"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_small_stepping.png",
+      "x": 671,
+      "y": 957,
+      "w": 39,
+      "h": 20,
+      "base_offset_y": 3,
+      "opaque_px": 477,
+      "shadow_px": 95,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "6f70e508c7c1b9f6013cd87166fa21e4f6c8675b061ba05015f091da04590c88",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_spire_menhir",
+      "category": "spires",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "lichen menhir",
+      "tags": [
+        "spire",
+        "menhir"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_spire_menhir.png",
+      "x": 164,
+      "y": 510,
+      "w": 40,
+      "h": 79,
+      "base_offset_y": 3,
+      "opaque_px": 2535,
+      "shadow_px": 98,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "4564acd7d40091c8ec33877c29fdf708bfa573b0b500d2b5a069fd59ca106274",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "rock_taiga_spire_stacked",
+      "category": "spires",
+      "biome": "BorealTaiga",
+      "prop_kind": "Rock",
+      "size_class": "spire",
+      "archetype": "stacked taiga tor spire",
+      "tags": [
+        "spire",
+        "stacked"
+      ],
+      "file": "assets/rocks/rocks/borealtaiga/rock_taiga_spire_stacked.png",
+      "x": 168,
+      "y": 324,
+      "w": 48,
+      "h": 92,
+      "base_offset_y": 3,
+      "opaque_px": 2911,
+      "shadow_px": 115,
+      "shadow_alpha_levels": [
+        42,
+        78,
+        122
+      ],
+      "buffer_sha256": "f8229a2416bbc719dd9ed93812dbe52f4c18635ef5afe7665dc127ed667d2530",
+      "technical_checks_passed": true
+    }
+  ]
+}

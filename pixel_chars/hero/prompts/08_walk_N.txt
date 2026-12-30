@@ -1,0 +1,28 @@
+Stamp the exact native-resolution pixel-art character onto ALL 8 greyscale pose-guide figures in Image 2 (2 rows x 4 columns: Top row = Frames 1-4, Bottom row = Frames 5-8).
+
+USE THREE INPUTS:
+- Image 1 = locked native 20x32 character reference (front): palette, bare athletic body, 1px warm-umber outline, proportions.
+- Image 2 = 104x78 pose-guide card (8 slots of 26x39 blocks), built from the real native BACK-view walk poses (North, facing away from camera). Slots 3-4 and 7-8 hold the passing pose as held beats. Copy ONLY its slot positions and pose choreography; ignore its grey colors and shading — never draw grey skin, grey clothes or grey outlines.
+- Image 3 = the SAME character seen from the back (facing away, zero face). Use it ONLY to lock the back-view identity: back-of-head silhouette, zero eyes, nape/neck, shoulder blades, back, arm thickness, hips, legs and height. Do NOT copy Image 3's standing pose into the walk frames; Image 2 supplies every pose.
+
+NATIVE 20x32 RESOLUTION LOCK (most important):
+- Author natively on our 20x32 pixel cell: each frame is 11-14 native pixels wide and 28-29 native pixels tall, matching the chunky native pixel density, body length and head size of Image 1 and Image 3. NEVER render a 32px, 48px or 64px character; NEVER add detail finer than one native pixel. Each authored pixel is a flat crisp square block.
+- Output a 4:3 image, 2 rows x 4 columns = 8 frames, on a 100% flat solid #FF00FF magenta background.
+- Match Image 2's EXACT 104x78 virtual-block card layout: one authored block = one final game pixel. Keep all 8 frames strictly inside their slots with clean magenta gaps; no head, hand or foot touching a neighbouring frame.
+- Match Image 2's exact pose sequence and left/right limb order.
+
+CHARACTER LOCK:
+- Use Image 1's adult lean-athletic Body_A build: warm tan skin, completely bald head, bare hands and bare feet; broad-ish shoulders, defined back/shoulders/arms, narrow waist, strong legs. NEVER chubby, stocky, pot-bellied, chibi, child-like or doll-like.
+- Use ONLY Image 1's native palette: outline #3A2218, deep #763C28, shade #A56341, base #DCA064, highlight #FCCC96, optional mid #BE7C4F. 1px closed warm-umber outline around the silhouette; hard flat cel shading only, no gradients, no dithering, no noisy pixels.
+- Bare base body: smooth featureless non-explicit mannequin anatomy; NO clothing, NO underwear, NO bodysuit, NO seams or straps, NO shoes, NO hair, NO accessories, NO body hair, NO genital detail, NO nipples.
+- Keep the back of the head, skin palette, build and proportions 100% consistent across all 8 frames.
+
+BACK VIEW LOCK:
+- BACK VIEW ONLY (3/4 top-down facing North, away from the camera). ZERO eyes, ZERO face, ZERO eyebrows, ZERO mouth in EVERY frame. The face must NEVER be visible, not even in profile or for one frame.
+- Show only the back of the bald head (plain warm tan, with back-of-head facet shading), nape, shoulders, back, and backs of arms and legs. The character faces away in all 8 frames; never turn around.
+
+MOTION:
+- WALK CYCLE: a steady 8-frame walk following Image 2's stride — alternating foot contacts, passing poses, opposite arm swing, 1-2px vertical bounce. Do not stand still and do not repeat the same pose in every frame.
+- Natural connected living skeleton: head, torso, pelvis, arms and legs move together; feet stay on the slot's ground row, never floating; limbs stay attached; hands and bare feet crisp and readable.
+- Keep the same camera facing in all 8 frames.
+- ZERO ground shadow, ZERO anti-aliasing, ZERO blur, ZERO text, labels, borders or grid lines, ZERO decorative sparkles or stars, ZERO watermark, ZERO magenta halo; keep all non-figure areas flat magenta.

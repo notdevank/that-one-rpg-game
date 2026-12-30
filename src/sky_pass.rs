@@ -1,12 +1,14 @@
-// Dynamic procedural sky + volumetric 3D cloud passes (GPU, offscreen cameras).
+// Dynamic procedural sky + cloud-shadow passes (GPU, offscreen cameras).
 //
 // Two tiny offscreen 2D cameras render `sky_pass.wesl` into live textures every frame:
-//   * SKY pass (equirect 512x256 sRGB): atmosphere gradient, sun disc + glow, moon disc +
-//     glow, twinkling stars, and a raymarched 3D volumetric cloud layer (wind-advected 3D
-//     noise field with self-shadowed sunlight / moonlight and forward scattering).
-//   * CLOUD-SHADOW pass (480x270): marches the SAME 3D cloud field along the active light
-//     direction (sun by day, moon by night) from every ground point -> real-time cloud
-//     shadows that move with the clouds seen in the sky and in the water reflections.
+//   * SKY pass (equirect 512x256 sRGB): Rayleigh/Mie atmospheric-scattering gradient with
+//     Belt-of-Venus twilight, Mie sun corona, cratered moon + aureole, chunky pixel-scale
+//     twinkling stars (cores sized so they also read in downsampled water reflections) + faint
+//     Milky Way, wispy high cirrus veils and domain-warped cumulus cloud banks lit by the live
+//     sun/moon (Henyey-Greenstein forward scattering + silver lining).
+//   * CLOUD-SHADOW pass (480x270): projects every ground point along the active light
+//     direction (sun by day, moon by night) onto the EXACT SAME cumulus cloud field -> soft
+//     feathered real-time cloud shadows locked to the clouds seen in the sky and water.
 //
 // Water & world materials sample the equirect sky texture through `sky_uv(dir)` and the
 // world shadow pass samples the cloud-shadow texture. `SkyState` owns time-of-day, the
@@ -48,6 +50,10 @@ pub struct SkyState {
     pub cloud_wind: Vec2,
     /// Elapsed cloud animation clock (seconds); always advances.
     pub cloud_time: f32,
+    /// Weather-driven scale on direct light/shadow strength (1.0 = clear weather; cloud,
+    /// precipitation and dust dim it). Written by the smooth-terrain weather system; stays
+    /// 1.0 in the fixed water scenes and tests.
+    pub weather_light: f32,
 }
 
 impl Default for SkyState {
@@ -60,6 +66,7 @@ impl Default for SkyState {
             cloud_coverage: 0.53,
             cloud_wind: Vec2::new(7.0, 2.5),
             cloud_time: 0.0,
+            weather_light: 1.0,
         }
     }
 }
@@ -111,11 +118,12 @@ impl SkyState {
     /// Strength of the active light for cloud lighting & ground shadows: sun by day, fainter moon at night.
     pub fn light_strength(&self) -> f32 {
         let s = self.sun_dir();
-        if s.y > 0.0 {
+        let clear = if s.y > 0.0 {
             smoothstep_f(0.0, 0.18, s.y)
         } else {
             0.34 * smoothstep_f(0.0, 0.18, -s.y)
-        }
+        };
+        clear * self.weather_light.clamp(0.0, 1.0)
     }
 
     /// Disc visibility (fades as the body dips below the horizon).
@@ -156,6 +164,10 @@ pub struct SkyPassUniforms {
     pub mood: Vec4,
     /// (view_width, view_height, perspective_y_scale, unused)
     pub map_params: Vec4,
+    /// World-plane origin (x, z) of the cloud-shadow map at `uv = 0.5`. The fixed scenes leave
+    /// this at zero; the open-world terrain game passes its camera's ground position so live
+    /// cloud shadows stay world-anchored while the camera scrolls.
+    pub map_origin: Vec4,
 }
 
 impl Default for SkyPassUniforms {
@@ -168,6 +180,7 @@ impl Default for SkyPassUniforms {
             cloud_params: Vec4::new(0.46, 1.0, 7.0, 2.5),
             mood: Vec4::new(1.0, 0.0, 0.0, 0.0),
             map_params: Vec4::new(VIEW_WIDTH as f32, VIEW_HEIGHT as f32, 0.64, 0.0),
+            map_origin: Vec4::ZERO,
         }
     }
 }
@@ -177,7 +190,8 @@ impl Default for SkyPassUniforms {
 pub struct SkyPassMaterial {
     #[uniform(0)]
     pub uniforms: SkyPassUniforms,
-    /// 6-cell horizontal pixel-art cloud atlas (64x64 cells, nearest-filtered).
+    /// Legacy 6-cell pixel-cloud atlas binding (retained for compatibility; the live sky now
+    /// renders procedural atmospheric cumulus in `sky_pass.wesl`).
     #[texture(1)]
     #[sampler(2)]
     pub cloud_tex: Handle<Image>,
@@ -241,17 +255,34 @@ pub struct NightTintCanvas;
 /// Night overlay z: above the world-FX overlay (50) and every sprite, below the HUD UI pass.
 pub const NIGHT_TINT_Z: f32 = 60.0;
 
+#[derive(Resource, Default)]
+struct SkyEmbeddedRegistered;
+
+/// Registers `sky_pass.wesl` and `night_tint.wesl` as embedded assets. Idempotent so the
+/// smooth-terrain game can share the fixed scenes' sky/night materials without duplicating
+/// the embedded asset.
+pub fn register_embedded_sky_shaders(app: &mut App) {
+    if app.world().contains_resource::<SkyEmbeddedRegistered>() {
+        return;
+    }
+    embedded_asset!(app, "sky_pass.wesl");
+    embedded_asset!(app, "night_tint.wesl");
+    app.init_resource::<SkyEmbeddedRegistered>();
+}
+
 pub struct SkyPassPlugin;
 
 impl Plugin for SkyPassPlugin {
     fn build(&self, app: &mut App) {
-        embedded_asset!(app, "sky_pass.wesl");
-        embedded_asset!(app, "night_tint.wesl");
+        register_embedded_sky_shaders(app);
 
-        app.add_plugins((
-            Material2dPlugin::<SkyPassMaterial>::default(),
-            Material2dPlugin::<NightTintMaterial>::default(),
-        ))
+        if !app.is_plugin_added::<Material2dPlugin<SkyPassMaterial>>() {
+            app.add_plugins(Material2dPlugin::<SkyPassMaterial>::default());
+        }
+        if !app.is_plugin_added::<Material2dPlugin<NightTintMaterial>>() {
+            app.add_plugins(Material2dPlugin::<NightTintMaterial>::default());
+        }
+        app
         .init_resource::<SkyState>()
         .add_systems(Update, advance_sky_state)
         .add_systems(

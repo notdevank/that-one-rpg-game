@@ -1,0 +1,179 @@
+{
+  "tool": "create-game-assets/scripts/asset_report.py",
+  "results": [
+    {
+      "file": "assets/hero/hero_traversal_sheet.png",
+      "returncode": 0,
+      "report": {
+        "ok": true,
+        "assets": [
+          {
+            "path": "assets/hero/hero_traversal_sheet.png",
+            "format": "PNG",
+            "mode": "RGBA",
+            "width": 640,
+            "height": 256,
+            "bytes": 45267,
+            "color_count": 11,
+            "has_alpha": true,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "transparent_pixels": 99276,
+            "content_bounds": [
+              2,
+              1,
+              637,
+              256
+            ],
+            "problems": []
+          }
+        ]
+      }
+    },
+    {
+      "file": "assets/hero/hero_idle_8dir.png",
+      "returncode": 0,
+      "report": {
+        "ok": true,
+        "assets": [
+          {
+            "path": "assets/hero/hero_idle_8dir.png",
+            "format": "PNG",
+            "mode": "RGBA",
+            "width": 80,
+            "height": 256,
+            "bytes": 9100,
+            "color_count": 11,
+            "has_alpha": true,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "transparent_pixels": 11317,
+            "content_bounds": [
+              2,
+              2,
+              78,
+              256
+            ],
+            "problems": []
+          }
+        ]
+      }
+    },
+    {
+      "file": "assets/hero/hero_walk_8dir.png",
+      "returncode": 0,
+      "report": {
+        "ok": true,
+        "assets": [
+          {
+            "path": "assets/hero/hero_walk_8dir.png",
+            "format": "PNG",
+            "mode": "RGBA",
+            "width": 120,
+            "height": 256,
+            "bytes": 12976,
+            "color_count": 11,
+            "has_alpha": true,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "transparent_pixels": 17001,
+            "content_bounds": [
+              2,
+              2,
+              118,
+              256
+            ],
+            "problems": []
+          }
+        ]
+      }
+    },
+    {
+      "file": "assets/hero/hero_run_8dir.png",
+      "returncode": 0,
+      "report": {
+        "ok": true,
+        "assets": [
+          {
+            "path": "assets/hero/hero_run_8dir.png",
+            "format": "PNG",
+            "mode": "RGBA",
+            "width": 120,
+            "height": 256,
+            "bytes": 13337,
+            "color_count": 11,
+            "has_alpha": true,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "transparent_pixels": 17479,
+            "content_bounds": [
+              2,
+              2,
+              118,
+              256
+            ],
+            "problems": []
+          }
+        ]
+      }
+    },
+    {
+      "file": "assets/hero/hero_jump_8dir.png",
+      "returncode": 0,
+      "report": {
+        "ok": true,
+        "assets": [
+          {
+            "path": "assets/hero/hero_jump_8dir.png",
+            "format": "PNG",
+            "mode": "RGBA",
+            "width": 160,
+            "height": 256,
+            "bytes": 10746,
+            "color_count": 11,
+            "has_alpha": true,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "transparent_pixels": 21239,
+            "content_bounds": [
+              1,
+              1,
+              158,
+              256
+            ],
+            "problems": []
+          }
+        ]
+      }
+    },
+    {
+      "file": "assets/hero/hero_float_8dir.png",
+      "returncode": 0,
+      "report": {
+        "ok": true,
+        "assets": [
+          {
+            "path": "assets/hero/hero_float_8dir.png",
+            "format": "PNG",
+            "mode": "RGBA",
+            "width": 160,
+            "height": 256,
+            "bytes": 6845,
+            "color_count": 11,
+            "has_alpha": true,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "transparent_pixels": 32240,
+            "content_bounds": [
+              3,
+              1,
+              157,
+              240
+            ],
+            "problems": []
+          }
+        ]
+      }
+    }
+  ]
+}

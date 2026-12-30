@@ -1,0 +1,28 @@
+Stamp the exact native-resolution pixel-art character onto ALL 8 greyscale pose-guide figures in Image 2 (2 rows x 4 columns: Top row = Frames 1-4, Bottom row = Frames 5-8).
+
+USE THREE INPUTS:
+- Image 1 = locked native 20x32 character reference (front): palette, bare athletic body, 1px warm-umber outline, 2x2 blue eyes, proportions.
+- Image 2 = 104x78 pose-guide card (8 slots of 26x39 blocks), built from the real native side-walk poses, facing screen-RIGHT. Slots 3-4 and 7-8 hold the passing pose as held beats. Copy ONLY its slot positions and pose choreography; ignore its grey colors and shading — never draw grey skin, grey clothes or grey outlines.
+- Image 3 = the SAME character seen from the side, facing screen-RIGHT. Use it ONLY to lock the side-view identity: profile head silhouette, single visible blue eye, brow/nose/chin, neck, shoulder and arm thickness, torso depth, hips, legs and height. Do NOT copy Image 3's standing pose into the walk frames; Image 2 supplies every pose.
+
+NATIVE 20x32 RESOLUTION LOCK (most important):
+- Author natively on our 20x32 pixel cell: each frame is 11-14 native pixels wide and 28-29 native pixels tall, matching the chunky native pixel density, body length and head size of Image 1 and Image 3. NEVER render a 32px, 48px or 64px character; NEVER add detail finer than one native pixel. Each authored pixel is a flat crisp square block.
+- Output a 4:3 image, 2 rows x 4 columns = 8 frames, on a 100% flat solid #FF00FF magenta background.
+- Match Image 2's EXACT 104x78 virtual-block card layout: one authored block = one final game pixel. Keep all 8 frames strictly inside their slots with clean magenta gaps; no head, hand or foot touching a neighbouring frame.
+- Match Image 2's exact pose sequence and left/right limb order.
+
+CHARACTER LOCK:
+- Use Image 1 and Image 3's adult lean-athletic Body_A build: warm tan skin, bright blue eyes, completely bald head, bare hands and bare feet; broad-ish shoulders, defined chest/shoulders/arms, narrow waist, strong legs. NEVER chubby, stocky, pot-bellied, chibi, child-like or doll-like.
+- Use ONLY Image 1's native palette: outline #3A2218, deep #763C28, shade #A56341, base #DCA064, highlight #FCCC96, optional mid #BE7C4F, eye lash #1C263C, iris #2181B2, glint #CEEEFD. 1px closed warm-umber outline around the silhouette; hard flat cel shading only, no gradients, no dithering, no noisy pixels.
+- Bare base body: smooth featureless non-explicit mannequin anatomy; NO clothing, NO underwear, NO bodysuit, NO seams or straps, NO shoes, NO hair, NO accessories, NO body hair, NO genital detail, NO nipples.
+- Keep the face, skin palette, build and proportions 100% consistent across all 8 frames.
+
+FACE & VIEW:
+- 3/4 side profile facing screen-RIGHT (East) in every frame. Exactly ONE visible 2px wide x 2px tall blue eye: dark navy #1C263C top lash row, bright blue #2181B2 iris below, 1px pale #CEEEFD catchlight at the outer corner. The far eye is hidden. Nose and front of the face point screen-RIGHT. NO mouth line, NO eyebrows, NEVER two eyes.
+- Never flip to face left, never turn to the front, never turn to the back.
+
+MOTION:
+- WALK CYCLE: a steady 8-frame walk following Image 2's stride — alternating foot contacts, passing poses, opposite arm swing, 1-2px vertical bounce. Do not stand still and do not repeat the same pose in every frame.
+- Natural connected living skeleton: head, torso, pelvis, arms and legs move together; feet stay on the slot's ground row, never floating; limbs stay attached; hands and bare feet crisp and readable.
+- Keep the same camera facing in all 8 frames.
+- ZERO ground shadow, ZERO anti-aliasing, ZERO blur, ZERO text, labels, borders or grid lines, ZERO decorative sparkles or stars, ZERO watermark, ZERO magenta halo; keep all non-figure areas flat magenta.

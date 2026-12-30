@@ -35,6 +35,7 @@ mod cells;
 mod fields;
 pub mod hash;
 pub mod noise;
+mod pack;
 pub mod paint;
 pub mod props;
 pub mod sand;
@@ -43,11 +44,12 @@ pub use biome::{
     Biome, BiomeDef, CliffPalette, CliffSkin, DetailStyle, PropPalette, RampPalette, RampStyle, Rgb,
     biome_def,
 };
-pub use cells::CellGrid;
+pub use cells::{CellGrid, ReachMap, ReachStats, cell_surface_z, ground_z_at_px, try_step};
+pub use fields::{BIOME_SAMPLE_REACH_MIN, MAX_BIOME_SCAN_CHUNKS, SPAWN_REACH_MIN};
 pub use props::{PropKind, PropSpawn};
 pub use sand::{
-    AMBIENT_GRAIN_TARGET, DuneField, FOOTPRINT_MAX, FOOTPRINT_TTL, Footprint, FootprintStamp,
-    GRAIN_CAP, GRAIN_COLORS, SandGrain, SandParticles, SandRegion, SandSim, dune_tone,
+    AMBIENT_GRAIN_TARGET, DuneBase, DuneField, FOOTPRINT_MAX, FOOTPRINT_TTL, Footprint, FootprintStamp,
+    GRAIN_CAP, GRAIN_COLORS, SAND_STEP, SandGrain, SandParticles, SandRegion, SandSim, dune_tone,
     dune_tone_compacted, render_sand_overlay, sand_palette, sand_region,
 };
 

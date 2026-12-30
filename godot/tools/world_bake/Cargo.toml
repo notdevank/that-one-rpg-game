@@ -1,0 +1,31 @@
+[package]
+name = "world_bake"
+version = "0.1.0"
+edition = "2024"
+description = "Bakes the smooth-terrain world prop manifest + atlas copies for the Godot main world (no Bevy dependency)"
+publish = false
+
+# Standalone workspace: this crate lives inside the Bevy repo directory tree but must not
+# become a member of the Bevy workspace (`../../..`).
+[workspace]
+
+[lib]
+name = "world_bake"
+path = "src/lib.rs"
+
+[[bin]]
+name = "world_bake"
+path = "src/main.rs"
+
+[dependencies]
+# Only PNG decoding of the already-embedded atlas bytes (the same `image` minor version as
+# godot/tools/ref_dump so the cargo cache is reused).
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The std-only terrain engine (Biome/PropKind/biome_def/types) and the smooth crate whose
+# Biom/PropKind enums the world iterates. No Bevy anywhere in this dependency graph.
+terrain_engine = { path = "../../../crates/terrain_engine" }
+terrain_smooth = { path = "../../../crates/terrain_smooth" }
+sha2 = "0.11"
+
+[profile.release]
+opt-level = 3

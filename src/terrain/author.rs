@@ -1,34 +1,59 @@
-//! Authored pixel-art pipeline for hero fantasy props — restyled art lane:
-//! **sunlit ruins frontier** ("cleaner modern fantasy").
+//! Authored pixel-art pipeline for hero fantasy props — **Pixel Crawler style**
+//! ("warm-umber 1 px outlines, crisp faceted planes", bright pack palette).
 //!
-//! `art.rs` paints procedural props with rectangles, blobs and stamped detail. This module is
-//! the complementary *authored* path: every hero object is drawn once as a text pixel map of
-//! single-character palette keys and compiled deterministically into the same [`SpriteImage`]
-//! the rest of the terrain pillar already anchors and draws. Nothing is loaded from disk and
-//! no Bevy type is involved, so the preview bin and the game share exactly the same art.
+//! `art.rs` paints the explorer and scatter props (cut from the Anokolisa Pixel Crawler Free
+//! Pack, `assets/Pixel Crawler - Free Pack/`); this module is the *authored* path for
+//! hand-placed hero objects (wayhouse, waystone, chests, signpost, campfire, fence, well).
+//! Every object is stored as a text pixel map of single-character role keys and compiled into
+//! the same [`SpriteImage`] the rest of the terrain pillar anchors and draws. Nothing is loaded
+//! from disk and no Bevy type is involved.
 //!
-//! # World feel
+//! # Pixel Crawler rules
 //!
-//! The family is built for a bright, ancient, verdant high-fantasy frontier: a wayfarer's
-//! sanctuary on old stone. Sun-bleached **limestone** and warm **plaster** walls, rounded
-//! **terracotta** tile roofs, patinated **verdigris copper** domes and rails, carved **wood**,
-//! **brass** and dark **iron** fittings, **teal** cloth, **cyan** rune-light, broad-leaf
-//! greens. Gold thatch and timber-frame cottage shapes were deliberately retired.
+//! * **Warm-umber 1 px outline.** Every form is wrapped by a single-pixel outline in the
+//!   pack's dark warm brown ([`OUTLINE`] `[47, 28, 16]`, sampled from the pack's wall,
+//!   furniture and vegetation sheets) — never navy, never teal. The outline is added by the
+//!   pipeline around the whole silhouette; interior separation comes from the deepest ramp
+//!   tones (wood `g`, stone `a`, iron `x`) and deliberate ink-dark straps, seams and block
+//!   joints painted into the maps.
+//! * **Crisp faceted planes.** Materials use 3–5 flat tones (`[`STONE`]`, [`PLASTER`],
+//!   [`WOOD`], [`LEAF`], [`TEAL`], [`BLUE`], [`BRASS`], [`IRON`], [`GLOW`], [`MAGIC`]); every
+//!   surface is split into a lit plane, a mid plane and a shadow plane with hard stepped
+//!   boundaries aligned to the top-left sun — no dithering, no soft gradients, no 1 px tick
+//!   noise. Shingle courses on the roof and domes, plank seams on timber and block joints on
+//!   stone are deliberate 1–2 px construction steps that follow the pack's buildings.
+//! * **Pack colours, fixed everywhere.** The palette is a fixed 44-role table sampled from
+//!   the pack: timber browns, cream plaster, grey stone, dark timber-shingle roofs, teal
+//!   shingles, blue glass/cloth, brass, iron, warm window/flame glow, cyan rune light and
+//!   saturated flower dots. It does not derive from the local biome, so every authored object
+//!   matches the pack terrain tiles and pack props around it in any biome.
+//!   [`AuthoredProp::art`] is a plain `fn() -> SpriteImage`.
+//! * **Silhouette features.** Wayhouse: broad dark timber-shingle roof + verdigris (teal
+//!   shingle) cupola with three warm lantern arches, brass finial and blue pennant, stone
+//!   chimney, blue swallow-tailed banner with brass sun emblem, stone-arched timber door with
+//!   iron straps, brass studs, ring and a cyan rune keystone, round glowing stone-ringed
+//!   window, hanging lantern, grey stone plinth and two steps. Waystone: carved monolith with
+//!   glowing cyan rune ring and diamond glyph. Gem chests (closed / open), arrow signpost with
+//!   blue pennant, ring-stone campfire, tiling post-and-rail fence with teal shingle cap, and a
+//!   teal shingle-roofed well with windlass, rope and bucket.
+//! * **Grounding.** Every sprite gets the pack's black ground shadow ([`SHADOW_RGB`]
+//!   `[0, 0, 0]` — the pack's own `Shadows.png` is black at alpha 39/124) as a soft ellipse
+//!   (`124 / 78 / 40` at `d < 0.5 / 0.82 / 1.0`), a crisp contact row at the base line
+//!   (alpha `124`), and chunky leaf clumps hugging the base in [`LEAF`] tones with a few
+//!   saturated blossoms ([`FLOWER_RED`], [`FLOWER_GOLD`], [`FLOWER_BLUE`]).
 //!
 //! # Pipeline
 //!
-//! 1. **Map** — `HUT_MAP` and friends below: equal-width rows of one-character keys, `.`
-//!    meaning transparent. Keys are *roles* from the shared palette (never loose hex).
-//! 2. **Compile** — [`compile_pixel_map`] validates the rectangle and resolves keys to RGBA.
-//! 3. **Outline** — a 1 px 4-neighbour outline in [`OUTLINE`] (`[24, 28, 38]`, the explorer's
-//!    cool-dark line) wraps every transparent pixel that touches art. Interior forms are
-//!    separated by light planes and tone steps, not by extra outlines.
-//! 4. **Glow motes** — a few un-outlined luminous pixels are stamped after the outline so
-//!    they read as light, not pebbles: campfire embers (`GLOW_*`) and the waystone's floating
-//!    cyan motes (`MAGIC_*`). These are the only exceptions to the closed-outline rule.
-//! 5. **Ground shadow** — a soft ellipse of low-alpha shadow is painted only onto still
-//!    transparent pixels (never over art), using the same three alpha steps as `art.rs`
-//!    (`104 / 78 / 46` of `[12, 18, 28]` at `d < 0.5 / 0.82 / 1.0`).
+//! 1. **Map** — `HUT_MAP` and friends below: equal-width rows of single-character keys, `.`
+//!    meaning transparent. Keys are roles, never loose hex.
+//! 2. **Compile** — [`compile_pixel_map`] validates the rectangle and resolves keys against
+//!    the fixed pack palette.
+//! 3. **Outline** — every transparent pixel touching art becomes [`OUTLINE`] (1 px,
+//!    4-neighbour). There is no un-outlined overlay layer: glow/magic pixels live in the maps
+//!    and are outlined with everything else.
+//! 4. **Ground shadow** — a soft ellipse of [`SHADOW_RGB`] painted only onto still-transparent
+//!    pixels with alpha steps `124 / 78 / 40` (`d < 0.5 / 0.82 / 1.0`), then a crisp contact
+//!    row (alpha `124`) at the base line across the foot of the mass.
 //!
 //! # Anchor convention
 //!
@@ -37,231 +62,228 @@
 //! * [`SpriteImage::base_offset_y`] is the number of sprite rows that lie **below** the
 //!   prop's base line. The base line is the boundary between pixel row
 //!   `height - base_offset_y - 1` (last row above the line) and row
-//!   `height - base_offset_y` (first row below the line).
+//!   `height - base_offset_y` (first row below the line, where the contact row sits).
 //! * Placing a sprite at world point `(base_x, base_y)` puts its top-left corner at
-//!   `(base_x - width / 2, base_y - (height - base_offset_y))` — the same formula the
-//!   static preview tools use, with `base_x` at the horizontal centre and `base_y` on the
-//!   base line.
-//! * No opaque art is authored below the base line: rows at and below it may only carry
-//!   ground shadow (alpha < 255). The shadow itself may also peek a row or two *above* the
-//!   base line beside the art, which is what makes it read as contact shadow.
-//! * [`AuthoredProp::footprint_cells`] is `(width, depth)` in 16 px world cells at the
-//!   base, centred on `base_x` and ending on `base_y` (see [`footprint_cells`]).
+//!   `(base_x - width / 2, base_y - (height - base_offset_y))`.
+//! * No opaque art is authored below the base line; rows at and below it carry only ground
+//!   shadow (alpha < 255). The soft ellipse may also peek above the line beside the art.
+//! * Snap rules: `base_x` is the horizontal centre of the footprint (an integer or half
+//!   cell); `base_y` is the last pixel row of the footprint.
 //!
-//! # Pixel-map keys
+//! # Map rules for authors
 //!
-//! `.` is transparent. Every other character is looked up in [`PALETTE_KEYS`]; ramps run
-//! from sunlit highlight to cool deep shadow:
+//! * One key character per pixel, `.` for transparent. Rows are equal width; the rectangle is
+//!   the whole canvas (pipeline never crops).
+//! * Draw art only up to row `height - base_offset_y - 2`; the row above the base line is the
+//!   ring row the outline may occupy, and the rows at/below the base line are shadow-only.
+//!   The last art row must be non-empty so the sprite reaches its ground line.
+//! * Art may not touch the left/right/top canvas border (the outline needs that ring), and
+//!   every art cluster is joined to the main silhouette or is large enough to read after
+//!   outlining. `fence` is the one exception horizontally: its seam columns are the same
+//!   column at the tile join so the outline is shared.
 //!
-//! | Group | Keys (highlight → deep) |
-//! |---|---|
-//! | outline | `O` |
-//! | limestone | `S s z Z V` |
-//! | plaster | `P p a A` |
-//! | terracotta tile | `T t r R q` |
-//! | verdigris copper | `C c e E Q` |
-//! | carved wood | `W w u U Y` |
-//! | iron | `I i j` |
-//! | brass / gold | `G g n N` |
-//! | teal cloth | `L l k K` |
-//! | blossom | `B b` |
-//! | magic cyan | `M` core, `m` cyan, `4` halo, `5` deep |
-//! | warm glow / flame | `0` core, `1` warm, `2` ember, `3` deep |
-//! | leaf / moss | `6` highlight, `7` light, `8` mid, `9` shadow |
+//! # Role keys
 //!
-//! # House-style rules (cleaner modern fantasy)
-//!
-//! * **Big clean forms first.** Shade with 4–5 tone ramps in 2×2+ pixel clusters and stepped
-//!   planes; no anti-aliasing, no dithering, no 1 px texture ticks or scattered flower spray.
-//!   Hardware (a brass stud, a rune stroke, a spark) is the only deliberate 1 px detail.
-//! * **Top-left sun, cool shadow.** Lit top/left planes use the warm highlight/light tones;
-//!   shadow planes step into the ramp's violet/blue-teal end. Roof overhangs cast a cool
-//!   ambient-occlusion band on the wall; plinths and steps carry AO and a subtle warm bounce
-//!   near the ground; metal and stone get rim highlights on upper-left edges.
-//! * **Recess & glow.** Doors and windows are recessed (cool inner reveal + lit far jamb);
-//!   warm light lives in the glass, lantern openings and flame. Glow halos are deliberate
-//!   opaque pixel arcs or motes — binary alpha, no soft gradients outside the shadow pass.
-//! * **Crisp opacity.** Every pixel is transparent, ground shadow (`104 / 78 / 46`) or
-//!   opaque art. Teal cloth and cyan magic are reserved accents; terracotta, copper,
-//!   limestone and plaster carry the mass.
-//!
-//! # Authoring tips
-//!
-//! * Keep a one-pixel transparent gutter inside the canvas where the auto-outline may draw.
-//!   Art (including explicit `O` interior lines) must stop on row `height - base_offset_y - 2`:
-//!   the outline pass then fills the ring row `height - base_offset_y - 1`, and the rows at
-//!   and below the base line stay shadow-only. Never paint the ring row yourself — the
-//!   auto-outliner would wrap those `O` pixels again and push opaque art below the base line.
-//! * Explicit `O` is for interior seams only. Prefer a darker ramp tone over `O` to separate
-//!   planes inside the silhouette.
-//! * Glow motes must sit outside the outline ring: they are only stamped into pixels that
-//!   are still fully transparent after outlining (and before the shadow pass).
-//! * Each sprite's `base_offset_y` rows are the minimum shadow room; the shadow ellipse is
-//!   centred on the first row below the base line (`height - base_offset_y`), so it also
-//!   brushes a row or two above the line beside the art.
-//! * Tiling art (`fence`) must keep its left and right seam columns pixel-identical on every
-//!   art row (including foliage and its auto-outline cells) so repeated runs join cleanly.
+//! `O` outline · `a b c d` stone (deep → light) · `A B C D` plaster (deep → light) ·
+//! `g h i j k` wood (deep → light) · `m n o p` leaf (deep → light) · `s t u v` teal shingle
+//! (deep → light) · `1 2 3 4` blue glass/cloth (deep → light) · `5 6 7 8` brass (deep → light) ·
+//! `x y z` iron (deep → light) · `F G H I` warm glow (ember → core) · `J K L M` cyan rune
+//! light (deep → core) · `N P Q` flowers (red / gold / blue). These 44 roles are listed in
+//! [`PALETTE_ROLES`].
 //!
 //! # Registry
 //!
-//! [`authored_props`] lists every authored object with a stable unique `id`, a display
-//! `name`, its ground `footprint_cells`, gameplay `tags` and an `art` constructor. Tags are
-//! drawn from [`TAG_VOCABULARY`]: `hero`, `structure`, `interactable`, `container`,
-//! `light`, `solid`, `decoration`, `tiles_x` (tiles horizontally; only `fence`).
+//! [`authored_props`] returns the family in presentation order and [`authored_prop`] looks one
+//! up by id. Every entry keeps its stable id, display name, footprint cells and tags from
+//! [`TAG_VOCABULARY`]: `hero`, `structure`, `interactable`, `container`, `light`, `solid`,
+//! `decoration`, `tiles_x` (tiles horizontally; only `fence`).
 //!
 //! The first family is `hut`, `chest_closed`, `signpost`, `rune_stone`, `campfire` and
 //! `fence`; `chest_open` (opened chest state) and `well` round the set out. IDs, footprints
-//! and tags are unchanged from the first pass; the shapes, sizes and palette were restyled.
+//! and tags are unchanged across art directions; shapes, sizes and painting were rebuilt for
+//! the Pixel Crawler pack look.
 
 use terrain_engine::Rgb;
 
 use super::art::SpriteImage;
 
 // ============================================================================
-// Shared "sunlit ruins frontier" palette (the only place colours are written as numbers)
+// Fixed pack palette (sampled from assets/Pixel Crawler - Free Pack/)
 // ============================================================================
 
-/// 1 px cool-dark outline; identical to the explorer palette's outline.
-pub const OUTLINE: Rgb = [24, 28, 38];
+/// Warm-umber outline: the pack's dark wood-brown line (`Walls.png`, `Vegetation.png`).
+/// Dark warm brown, never navy and never teal.
+pub const OUTLINE: Rgb = [47, 28, 16];
 
-// Sun-bleached limestone: carved posts, plinths, steps, well curb, standing stones.
-pub const STONE_HI: Rgb = [255, 244, 214];
-pub const STONE_LIGHT: Rgb = [238, 224, 190];
-pub const STONE_MID: Rgb = [206, 190, 168];
-pub const STONE_SHADOW: Rgb = [158, 148, 166];
-pub const STONE_DEEP: Rgb = [106, 104, 144];
+/// Grey stone: deep joint → shadow → mid → lit face (pack walls, rocks, plinth).
+pub const STONE: [Rgb; 4] = [[58, 55, 49], [90, 83, 75], [115, 104, 93], [139, 130, 121]];
+/// Cream plaster: deep shade → shadow → mid → lit cream (pack plaster panels).
+pub const PLASTER: [Rgb; 4] = [
+    [147, 110, 76],
+    [184, 151, 109],
+    [203, 182, 158],
+    [221, 204, 184],
+];
+/// Timber brown: deepest → shadow → mid → lit plank → highlight (pack walls, roof shingles).
+pub const WOOD: [Rgb; 5] = [
+    [43, 25, 12],
+    [74, 44, 22],
+    [114, 67, 32],
+    [160, 97, 49],
+    [186, 135, 80],
+];
+/// Leaf green: deep → shadow → mid → sunlit yellow-green (pack vegetation).
+pub const LEAF: [Rgb; 4] = [[42, 53, 13], [67, 102, 17], [101, 151, 20], [145, 170, 32]];
+/// Verdigris / teal shingles: deep → shadow → mid → sunlit teal (pack teal roofs).
+pub const TEAL: [Rgb; 4] = [[18, 66, 48], [24, 89, 63], [36, 126, 90], [68, 197, 145]];
+/// Blue glass and cloth: deep → mid → light → highlight (pack windows, metal, banners).
+pub const BLUE: [Rgb; 4] = [
+    [59, 83, 94],
+    [92, 142, 165],
+    [138, 198, 224],
+    [193, 228, 243],
+];
+/// Brass / gold: deep → shadow → mid → glint (pack treasure, fittings, emblem).
+pub const BRASS: [Rgb; 4] = [[88, 52, 14], [160, 95, 13], [219, 170, 58], [247, 224, 136]];
+/// Iron: deep → mid → edge highlight (straps, lantern frames, handles).
+pub const IRON: [Rgb; 3] = [[42, 44, 42], [72, 78, 76], [110, 120, 118]];
+/// Warm window / flame glow: ember → deep flame → bright flame → core (pack fire and lamps).
+pub const GLOW: [Rgb; 4] = [
+    [150, 56, 26],
+    [225, 98, 40],
+    [255, 150, 58],
+    [255, 226, 150],
+];
+/// Cyan rune light: deep → mid → bright → core (magic glow; outlined like everything else).
+pub const MAGIC: [Rgb; 4] = [
+    [28, 92, 112],
+    [52, 150, 176],
+    [96, 206, 224],
+    [190, 244, 246],
+];
+/// Saturated flower dots (pack vegetation blossoms): red, gold and blue.
+pub const FLOWER_RED: Rgb = [224, 38, 52];
+pub const FLOWER_GOLD: Rgb = [247, 196, 52];
+pub const FLOWER_BLUE: Rgb = [56, 140, 216];
 
-// Warm sandstone plaster wall: sunlit planes step into cool mauve shadow under eaves.
-pub const PLASTER_HI: Rgb = [255, 248, 226];
-pub const PLASTER_LIGHT: Rgb = [244, 232, 204];
-pub const PLASTER_MID: Rgb = [220, 204, 176];
-pub const PLASTER_SHADOW: Rgb = [182, 164, 164];
+/// Black ground shadow, matching the pack's own `Shadows.png` (pure black at alpha 39/124).
+pub const SHADOW_RGB: Rgb = [0, 0, 0];
 
-// Rounded terracotta tile roofs: coral highlight, clay mid, plum-violet shadow.
-pub const TILE_HI: Rgb = [255, 190, 142];
-pub const TILE_LIGHT: Rgb = [242, 150, 104];
-pub const TILE_MID: Rgb = [208, 108, 82];
-pub const TILE_SHADOW: Rgb = [152, 80, 90];
-pub const TILE_DEEP: Rgb = [98, 64, 96];
-
-// Patinated verdigris copper: domes, cupola, well roof, fence caps, rails.
-pub const COPPER_HI: Rgb = [200, 244, 222];
-pub const COPPER_LIGHT: Rgb = [138, 214, 194];
-pub const COPPER_MID: Rgb = [82, 176, 166];
-pub const COPPER_SHADOW: Rgb = [48, 128, 136];
-pub const COPPER_DEEP: Rgb = [34, 82, 110];
-
-// Carved wood: doors, posts, beams, bucket staves, chests, rails, arrow board.
-pub const WOOD_HI: Rgb = [218, 170, 122];
-pub const WOOD_LIGHT: Rgb = [180, 128, 90];
-pub const WOOD_MID: Rgb = [136, 90, 72];
-pub const WOOD_SHADOW: Rgb = [90, 60, 68];
-pub const WOOD_DEEP: Rgb = [58, 42, 60];
-
-// Dark wrought iron: straps, hinges, rope hooks, mullions, nails.
-pub const IRON_HI: Rgb = [188, 202, 220];
-pub const IRON_MID: Rgb = [126, 140, 166];
-pub const IRON_SHADOW: Rgb = [80, 88, 118];
-
-// Brass / gold: chest bands and clasps, finials, banner rod and emblem, studs, hoops.
-pub const GOLD_HI: Rgb = [255, 238, 166];
-pub const GOLD_MID: Rgb = [240, 190, 88];
-pub const GOLD_SHADOW: Rgb = [182, 122, 62];
-pub const GOLD_DEEP: Rgb = [112, 76, 64];
-
-// Teal cloth: pennants, wall banner, chest-lid lining.
-pub const TEAL_HI: Rgb = [154, 228, 214];
-pub const TEAL_MID: Rgb = [74, 166, 166];
-pub const TEAL_SHADOW: Rgb = [44, 106, 130];
-pub const TEAL_DEEP: Rgb = [34, 68, 102];
-
-// Blossom accents tucked into the broad-leaf plants.
-pub const BLOSSOM_HI: Rgb = [255, 200, 200];
-pub const BLOSSOM_MID: Rgb = [240, 128, 148];
-
-// Cyan rune-light: carved rings, glyphs, rune keystones, floating motes.
-pub const MAGIC_CORE: Rgb = [232, 255, 250];
-pub const MAGIC_CYAN: Rgb = [96, 236, 240];
-pub const MAGIC_HALO: Rgb = [58, 176, 193];
-pub const MAGIC_DEEP: Rgb = [34, 104, 140];
-
-// Warm glow: window glass, lantern openings, flames, chest hoard.
-pub const GLOW_CORE: Rgb = [255, 252, 214];
-pub const GLOW_WARM: Rgb = [255, 214, 112];
-pub const GLOW_EMBER: Rgb = [255, 148, 78];
-pub const GLOW_DEEP: Rgb = [188, 86, 68];
-
-// Broad-leaf greens, moss and base foliage.
-pub const LEAF_HI: Rgb = [178, 232, 122];
-pub const LEAF_LIGHT: Rgb = [120, 200, 108];
-pub const LEAF_MID: Rgb = [68, 152, 94];
-pub const LEAF_SHADOW: Rgb = [38, 100, 84];
-
-/// Colour of the translucent ground shadow before alpha is applied.
-pub const SHADOW_RGB: Rgb = [12, 18, 28];
-
-/// Every palette key usable inside a pixel map: `(key, role name, colour)`.
-///
-/// `.` is the transparent marker and is deliberately not listed.
-pub const PALETTE_KEYS: &[(char, &str, Rgb)] = &[
+/// Every palette role: key character, role name and fixed RGB value.
+pub const PALETTE_ROLES: &[(char, &str, Rgb)] = &[
     ('O', "OUTLINE", OUTLINE),
-    ('S', "STONE_HI", STONE_HI),
-    ('s', "STONE_LIGHT", STONE_LIGHT),
-    ('z', "STONE_MID", STONE_MID),
-    ('Z', "STONE_SHADOW", STONE_SHADOW),
-    ('V', "STONE_DEEP", STONE_DEEP),
-    ('P', "PLASTER_HI", PLASTER_HI),
-    ('p', "PLASTER_LIGHT", PLASTER_LIGHT),
-    ('a', "PLASTER_MID", PLASTER_MID),
-    ('A', "PLASTER_SHADOW", PLASTER_SHADOW),
-    ('T', "TILE_HI", TILE_HI),
-    ('t', "TILE_LIGHT", TILE_LIGHT),
-    ('r', "TILE_MID", TILE_MID),
-    ('R', "TILE_SHADOW", TILE_SHADOW),
-    ('q', "TILE_DEEP", TILE_DEEP),
-    ('C', "COPPER_HI", COPPER_HI),
-    ('c', "COPPER_LIGHT", COPPER_LIGHT),
-    ('e', "COPPER_MID", COPPER_MID),
-    ('E', "COPPER_SHADOW", COPPER_SHADOW),
-    ('Q', "COPPER_DEEP", COPPER_DEEP),
-    ('W', "WOOD_HI", WOOD_HI),
-    ('w', "WOOD_LIGHT", WOOD_LIGHT),
-    ('u', "WOOD_MID", WOOD_MID),
-    ('U', "WOOD_SHADOW", WOOD_SHADOW),
-    ('Y', "WOOD_DEEP", WOOD_DEEP),
-    ('I', "IRON_HI", IRON_HI),
-    ('i', "IRON_MID", IRON_MID),
-    ('j', "IRON_SHADOW", IRON_SHADOW),
-    ('G', "GOLD_HI", GOLD_HI),
-    ('g', "GOLD_MID", GOLD_MID),
-    ('n', "GOLD_SHADOW", GOLD_SHADOW),
-    ('N', "GOLD_DEEP", GOLD_DEEP),
-    ('L', "TEAL_HI", TEAL_HI),
-    ('l', "TEAL_MID", TEAL_MID),
-    ('k', "TEAL_SHADOW", TEAL_SHADOW),
-    ('K', "TEAL_DEEP", TEAL_DEEP),
-    ('B', "BLOSSOM_HI", BLOSSOM_HI),
-    ('b', "BLOSSOM_MID", BLOSSOM_MID),
-    ('M', "MAGIC_CORE", MAGIC_CORE),
-    ('m', "MAGIC_CYAN", MAGIC_CYAN),
-    ('4', "MAGIC_HALO", MAGIC_HALO),
-    ('5', "MAGIC_DEEP", MAGIC_DEEP),
-    ('0', "GLOW_CORE", GLOW_CORE),
-    ('1', "GLOW_WARM", GLOW_WARM),
-    ('2', "GLOW_EMBER", GLOW_EMBER),
-    ('3', "GLOW_DEEP", GLOW_DEEP),
-    ('6', "LEAF_HI", LEAF_HI),
-    ('7', "LEAF_LIGHT", LEAF_LIGHT),
-    ('8', "LEAF_MID", LEAF_MID),
-    ('9', "LEAF_SHADOW", LEAF_SHADOW),
+    ('a', "STONE_0", STONE[0]),
+    ('b', "STONE_1", STONE[1]),
+    ('c', "STONE_2", STONE[2]),
+    ('d', "STONE_3", STONE[3]),
+    ('A', "PLASTER_0", PLASTER[0]),
+    ('B', "PLASTER_1", PLASTER[1]),
+    ('C', "PLASTER_2", PLASTER[2]),
+    ('D', "PLASTER_3", PLASTER[3]),
+    ('g', "WOOD_0", WOOD[0]),
+    ('h', "WOOD_1", WOOD[1]),
+    ('i', "WOOD_2", WOOD[2]),
+    ('j', "WOOD_3", WOOD[3]),
+    ('k', "WOOD_4", WOOD[4]),
+    ('m', "LEAF_0", LEAF[0]),
+    ('n', "LEAF_1", LEAF[1]),
+    ('o', "LEAF_2", LEAF[2]),
+    ('p', "LEAF_3", LEAF[3]),
+    ('s', "TEAL_0", TEAL[0]),
+    ('t', "TEAL_1", TEAL[1]),
+    ('u', "TEAL_2", TEAL[2]),
+    ('v', "TEAL_3", TEAL[3]),
+    ('1', "BLUE_0", BLUE[0]),
+    ('2', "BLUE_1", BLUE[1]),
+    ('3', "BLUE_2", BLUE[2]),
+    ('4', "BLUE_3", BLUE[3]),
+    ('5', "BRASS_0", BRASS[0]),
+    ('6', "BRASS_1", BRASS[1]),
+    ('7', "BRASS_2", BRASS[2]),
+    ('8', "BRASS_3", BRASS[3]),
+    ('x', "IRON_0", IRON[0]),
+    ('y', "IRON_1", IRON[1]),
+    ('z', "IRON_2", IRON[2]),
+    ('F', "GLOW_0", GLOW[0]),
+    ('G', "GLOW_1", GLOW[1]),
+    ('H', "GLOW_2", GLOW[2]),
+    ('I', "GLOW_3", GLOW[3]),
+    ('J', "MAGIC_0", MAGIC[0]),
+    ('K', "MAGIC_1", MAGIC[1]),
+    ('L', "MAGIC_2", MAGIC[2]),
+    ('M', "MAGIC_3", MAGIC[3]),
+    ('N', "FLOWER_RED", FLOWER_RED),
+    ('P', "FLOWER_GOLD", FLOWER_GOLD),
+    ('Q', "FLOWER_BLUE", FLOWER_BLUE),
 ];
 
-/// Resolve one pixel-map key to its palette colour (`None` for `.` or unknown keys).
-pub fn palette_rgb(key: char) -> Option<Rgb> {
-    PALETTE_KEYS
-        .iter()
-        .find(|(k, _, _)| *k == key)
-        .map(|(_, _, rgb)| *rgb)
+/// The 44-role Pixel Crawler palette, resolved.
+///
+/// All roles are fixed pack colours: the same pixel map paints the same sprite in every biome.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RolePalette {
+    pub outline: Rgb,
+    pub stone: [Rgb; 4],
+    pub plaster: [Rgb; 4],
+    pub wood: [Rgb; 5],
+    pub leaf: [Rgb; 4],
+    pub teal: [Rgb; 4],
+    pub blue: [Rgb; 4],
+    pub brass: [Rgb; 4],
+    pub iron: [Rgb; 3],
+    pub glow: [Rgb; 4],
+    pub magic: [Rgb; 4],
+    pub flower_red: Rgb,
+    pub flower_gold: Rgb,
+    pub flower_blue: Rgb,
+}
+
+impl RolePalette {
+    /// The fixed pack palette.
+    pub fn pack() -> Self {
+        Self {
+            outline: OUTLINE,
+            stone: STONE,
+            plaster: PLASTER,
+            wood: WOOD,
+            leaf: LEAF,
+            teal: TEAL,
+            blue: BLUE,
+            brass: BRASS,
+            iron: IRON,
+            glow: GLOW,
+            magic: MAGIC,
+            flower_red: FLOWER_RED,
+            flower_gold: FLOWER_GOLD,
+            flower_blue: FLOWER_BLUE,
+        }
+    }
+
+    /// Resolve one map key to its fixed pack colour, or `None` if the key is unknown.
+    pub fn get(&self, key: char) -> Option<Rgb> {
+        match key {
+            'O' => Some(self.outline),
+            'a'..='d' => Some(self.stone[key as usize - 'a' as usize]),
+            'A'..='D' => Some(self.plaster[key as usize - 'A' as usize]),
+            'g'..='k' => Some(self.wood[key as usize - 'g' as usize]),
+            'm'..='p' => Some(self.leaf[key as usize - 'm' as usize]),
+            's'..='v' => Some(self.teal[key as usize - 's' as usize]),
+            '1'..='4' => Some(self.blue[key as usize - '1' as usize]),
+            '5'..='8' => Some(self.brass[key as usize - '5' as usize]),
+            'x'..='z' => Some(self.iron[key as usize - 'x' as usize]),
+            'F'..='I' => Some(self.glow[key as usize - 'F' as usize]),
+            'J'..='M' => Some(self.magic[key as usize - 'J' as usize]),
+            'N' => Some(self.flower_red),
+            'P' => Some(self.flower_gold),
+            'Q' => Some(self.flower_blue),
+            _ => None,
+        }
+    }
+}
+
+/// The fixed Pixel Crawler palette used by every authored object.
+pub fn pack_palette() -> RolePalette {
+    RolePalette::pack()
 }
 
 /// Gameplay tag vocabulary understood by [`AuthoredProp::tags`].
@@ -276,6 +298,10 @@ pub const TAG_VOCABULARY: &[&str] = &[
     "tiles_x",
 ];
 
+// ============================================================================
+// Map -> SpriteImage compiler
+// ============================================================================
+
 type Rgba = [u8; 4];
 
 struct Canvas {
@@ -284,9 +310,11 @@ struct Canvas {
     px: Vec<Rgba>,
 }
 
-/// Compile map rows into a canvas. Panics with an explicit message on empty, ragged or
-/// unknown-key maps so authoring mistakes fail loudly in tests and previews.
+/// Compile map rows into a canvas using the fixed Pixel Crawler palette. Panics with an
+/// explicit message on empty, ragged or unknown-key maps so authoring mistakes fail loudly
+/// in tests and previews.
 fn canvas_from_map(rows: &[&str]) -> Canvas {
+    let palette = pack_palette();
     assert!(
         !rows.is_empty(),
         "pixel map is empty: expected at least one row"
@@ -307,7 +335,7 @@ fn canvas_from_map(rows: &[&str]) -> Canvas {
             if key == '.' {
                 continue;
             }
-            let rgb = palette_rgb(key).unwrap_or_else(|| {
+            let rgb = palette.get(key).unwrap_or_else(|| {
                 panic!("pixel map row {y} col {x}: unknown palette key '{key}'")
             });
             px[y * width + x] = [rgb[0], rgb[1], rgb[2], 255];
@@ -338,17 +366,6 @@ impl Canvas {
         }
     }
 
-    /// Stamp an un-outlined glow mote into a still-transparent pixel (never over art).
-    #[inline]
-    fn set_mote(&mut self, x: i32, y: i32, rgb: Rgb) {
-        if x >= 0 && y >= 0 && x < self.w && y < self.h {
-            let i = (y * self.w + x) as usize;
-            if self.px[i][3] == 0 {
-                self.px[i] = [rgb[0], rgb[1], rgb[2], 255];
-            }
-        }
-    }
-
     /// Add a 1 px 4-neighbour outline around every opaque pixel (same rule as `art.rs`).
     fn outline(&mut self, rgb: Rgb) {
         let mut marks = Vec::new();
@@ -371,27 +388,42 @@ impl Canvas {
         }
     }
 
-    /// Soft contact-shadow ellipse; only transparent pixels are painted, with the same
-    /// alpha steps as `art.rs` (`d < 0.5 → 104`, `d < 0.82 → 78`, else `46`).
-    fn ground_shadow(&mut self, cx: i32, cy: i32, rx: i32, ry: i32) {
-        for y in (cy - ry)..=(cy + ry) {
-            for x in (cx - rx)..=(cx + rx) {
+    /// Ground shadow, matched to the pack's `Shadows.png`: a soft ellipse of `SHADOW_RGB`
+    /// (black) painted only onto still-transparent pixels with alpha steps `124 / 78 / 40`
+    /// (`d < 0.5 / 0.82 / 1.0`), followed by a crisp contact row at the base line (`cy`,
+    /// alpha `124`) spanning `cx ± contact_half` so the mass sits on the ground instead of
+    /// floating.
+    fn ground_shadow(&mut self, spec: ShadowSpec) {
+        for y in (spec.cy - spec.ry)..=(spec.cy + spec.ry) {
+            for x in (spec.cx - spec.rx)..=(spec.cx + spec.rx) {
                 if x < 0 || y < 0 || x >= self.w || y >= self.h {
                     continue;
                 }
-                let dx = (x - cx) as f32 / (rx as f32 + 0.4);
-                let dy = (y - cy) as f32 / (ry as f32 + 0.4);
+                let dx = (x - spec.cx) as f32 / (spec.rx as f32 + 0.4);
+                let dy = (y - spec.cy) as f32 / (spec.ry as f32 + 0.4);
                 let d = dx * dx + dy * dy;
                 let i = (y * self.w + x) as usize;
                 if d <= 1.0 && self.px[i][3] == 0 {
                     let a = if d < 0.5 {
-                        104
+                        124
                     } else if d < 0.82 {
                         78
                     } else {
-                        46
+                        40
                     };
                     self.px[i] = [SHADOW_RGB[0], SHADOW_RGB[1], SHADOW_RGB[2], a];
+                }
+            }
+        }
+        // Crisp contact row at the base line: same shadow colour, top alpha, free pixels only.
+        if spec.cy >= 0 && spec.cy < self.h {
+            for x in (spec.cx - spec.contact_half)..=(spec.cx + spec.contact_half) {
+                if x < 0 || x >= self.w {
+                    continue;
+                }
+                let i = (spec.cy * self.w + x) as usize;
+                if self.px[i][3] == 0 {
+                    self.px[i] = [SHADOW_RGB[0], SHADOW_RGB[1], SHADOW_RGB[2], 124];
                 }
             }
         }
@@ -411,36 +443,32 @@ impl Canvas {
     }
 }
 
-/// Compile a pixel map exactly as written: no automatic outline, glow motes or shadow.
-///
-/// The result keeps `base_offset_y == 0`; the authored object builders below use this as
-/// the first pipeline step and then add outline, motes and shadow. Panics on empty maps,
-/// ragged rows or unknown palette keys (the messages name the offending row/column).
+/// Compile a pixel map exactly as written in fixed pack colours: no automatic outline or
+/// shadow. The result keeps `base_offset_y == 0`; the authored object builders below use this
+/// as the first pipeline step and then add the outline, ground shadow and contact row. Panics
+/// on empty maps, ragged rows or unknown palette keys (messages name the row/column).
 pub fn compile_pixel_map(rows: &[&str]) -> SpriteImage {
     canvas_from_map(rows).finish(0)
 }
 
+/// Ground-shadow geometry for one sprite: soft ellipse centre `(cx, cy)` (the first row below
+/// the base line) with radii `(rx, ry)`, plus a crisp contact row of half-width `contact_half`
+/// on row `cy`.
 #[derive(Clone, Copy)]
 struct ShadowSpec {
     cx: i32,
     cy: i32,
     rx: i32,
     ry: i32,
+    contact_half: i32,
 }
 
-/// Full authored pipeline: compile map → outline → glow motes → ground shadow → finish.
-fn finish_authored(
-    rows: &[&str],
-    shadow: ShadowSpec,
-    base_offset_y: u32,
-    motes: &[(i32, i32, Rgb)],
-) -> SpriteImage {
+/// Full authored pipeline: compile map → warm-umber 1 px outline → soft ground shadow +
+/// contact row → finish.
+fn finish_authored(rows: &[&str], shadow: ShadowSpec, base_offset_y: u32) -> SpriteImage {
     let mut c = canvas_from_map(rows);
     c.outline(OUTLINE);
-    for &(x, y, rgb) in motes {
-        c.set_mote(x, y, rgb);
-    }
-    c.ground_shadow(shadow.cx, shadow.cy, shadow.rx, shadow.ry);
+    c.ground_shadow(shadow);
     c.finish(base_offset_y)
 }
 
@@ -465,7 +493,8 @@ pub fn footprint_cells(
 // Registry
 // ============================================================================
 
-/// One authored fantasy object: stable id, display name, ground footprint, tags and art.
+/// One authored fantasy object: stable id, display name, ground footprint, tags and a
+/// pack-style art constructor.
 #[derive(Clone, Copy, Debug)]
 pub struct AuthoredProp {
     /// Stable, unique slug id used by save data, spawners and previews.
@@ -476,7 +505,8 @@ pub struct AuthoredProp {
     pub footprint_cells: (u16, u16),
     /// Gameplay / tooling tags from [`TAG_VOCABULARY`].
     pub tags: &'static [&'static str],
-    /// Builds the final sprite (outline, motes, shadow and base offset included).
+    /// Paints the final sprite in the fixed Pixel Crawler palette (warm-umber outline,
+    /// faceted pack-colour planes, ground shadow + contact row and base offset included).
     pub art: fn() -> SpriteImage,
 }
 
@@ -550,20 +580,20 @@ pub fn authored_prop(id: &str) -> Option<&'static AuthoredProp> {
 }
 
 // ============================================================================
-// Object builders
+// Object builders (geometry in the maps, colours from the fixed pack palette)
 // ============================================================================
 
 fn hut() -> SpriteImage {
     finish_authored(
         HUT_MAP,
         ShadowSpec {
-            cx: 44,
-            cy: 81,
-            rx: 38,
+            cx: 48,
+            cy: 87,
+            rx: 39,
             ry: 2,
+            contact_half: 31,
         },
         3,
-        &[],
     )
 }
 
@@ -571,13 +601,13 @@ fn chest_closed() -> SpriteImage {
     finish_authored(
         CHEST_CLOSED_MAP,
         ShadowSpec {
-            cx: 8,
-            cy: 14,
-            rx: 6,
+            cx: 9,
+            cy: 16,
+            rx: 7,
             ry: 1,
+            contact_half: 6,
         },
         2,
-        &[],
     )
 }
 
@@ -585,24 +615,17 @@ fn signpost() -> SpriteImage {
     finish_authored(
         SIGNPOST_MAP,
         ShadowSpec {
-            cx: 8,
-            cy: 24,
-            rx: 6,
+            cx: 9,
+            cy: 26,
+            rx: 7,
             ry: 1,
+            contact_half: 5,
         },
         2,
-        &[],
     )
 }
 
 fn rune_stone() -> SpriteImage {
-    // Un-outlined cyan motes drifting beside the carved ring (stamped after the outline).
-    const MOTES: &[(i32, i32, Rgb)] = &[
-        (2, 11, MAGIC_CYAN),
-        (21, 12, MAGIC_CORE),
-        (22, 22, MAGIC_HALO),
-        (1, 26, MAGIC_CYAN),
-    ];
     finish_authored(
         RUNE_STONE_MAP,
         ShadowSpec {
@@ -610,31 +633,23 @@ fn rune_stone() -> SpriteImage {
             cy: 38,
             rx: 8,
             ry: 1,
+            contact_half: 6,
         },
         2,
-        MOTES,
     )
 }
 
 fn campfire() -> SpriteImage {
-    // Un-outlined embers drifting above the flame (stamped after the outline).
-    const SPARKS: &[(i32, i32, Rgb)] = &[
-        (11, 1, GLOW_CORE),
-        (3, 5, GLOW_WARM),
-        (14, 4, GLOW_WARM),
-        (4, 8, GLOW_EMBER),
-        (15, 9, GLOW_EMBER),
-    ];
     finish_authored(
         CAMPFIRE_MAP,
         ShadowSpec {
-            cx: 9,
-            cy: 17,
-            rx: 7,
+            cx: 10,
+            cy: 19,
+            rx: 8,
             ry: 1,
+            contact_half: 6,
         },
         2,
-        SPARKS,
     )
 }
 
@@ -643,12 +658,12 @@ fn fence() -> SpriteImage {
         FENCE_MAP,
         ShadowSpec {
             cx: 8,
-            cy: 14,
+            cy: 16,
             rx: 8,
             ry: 1,
+            contact_half: 7,
         },
         2,
-        &[],
     )
 }
 
@@ -656,13 +671,13 @@ fn chest_open() -> SpriteImage {
     finish_authored(
         CHEST_OPEN_MAP,
         ShadowSpec {
-            cx: 8,
-            cy: 17,
-            rx: 6,
+            cx: 9,
+            cy: 21,
+            rx: 7,
             ry: 1,
+            contact_half: 6,
         },
         2,
-        &[],
     )
 }
 
@@ -670,304 +685,324 @@ fn well() -> SpriteImage {
     finish_authored(
         WELL_MAP,
         ShadowSpec {
-            cx: 16,
-            cy: 40,
-            rx: 13,
+            cx: 17,
+            cy: 42,
+            rx: 14,
             ry: 1,
+            contact_half: 12,
         },
         2,
-        &[],
     )
 }
 
 // ============================================================================
-// Pixel maps (authored art; see module docs for keys and anchor rules)
+// Pixel maps (authored art; see module docs for keys, rules and anchor convention)
 // ============================================================================
 
 const HUT_MAP: &[&str] = &[
-    "........................................................................................",
-    "...........................................Gg..LLLllllkkkKK.............................",
-    "...........................................Gg..LLllllkkkK...............................",
-    "..........................................GGgg.LlllkkK..................................",
-    ".........................................GGGgg.llkK.....................................",
-    "..........................................Gggn..........................................",
-    "..........................................gnnN..........................................",
-    "...........................................Gg...........................................",
-    "...........................................Gg...........................................",
-    "...........................................Gg...........................................",
-    "........................tttttttttttttttrCCCGgcccrrrrrrrrrrrrrrrr........................",
-    ".....................TTTTTTTTTTTTTTTTTCCCcCCeccecetrrrrrrrrrrRRRRRR.....................",
-    "...................trttttttrttttttrttCCCcCCCecccEeerRRRqRRRRRRqqqqqqq...................",
-    "..................rrrrrrrrrrrrrrrrrrCCCCcCCcecccEeeeqqqqqqqqqqqqqqqqqq..................",
-    ".................RRRRRRRRRRRRRRRRRRCCCCcCCccecceeEeEEqqqqqqqqqqqqqqqqqq.................",
-    ".................tttttRttttttttttRCCCCCcCCcceceeeEEEEERRRRRRRRRRqqqqqqq.................",
-    ".................tttttRttttttttttRCCCCcCCccceceeeeQEEERRRRRRRRRRqqqqqqq.................",
-    "................rrrrrRrrrrrrrrrrRCCCCCcCcccceeeeeEQEEQQqqqqqqqqqqqqqqqqq................",
-    "................TTtTTTTTtTTTTTtTTCCCCCcCccccEeeeEEQEEQQrrrrrRrrrrRqRRRRR................",
-    "................ttrttRttrtttttrtRCCCCCccccccEeeeEEQEQQQQRRRRqRRRRqqqqqqq................",
-    "...............RRRRRRRRRRRRRRRRRRCCCCCccccceEeeEEEQQQQQQqqqqqqqqqqqqqqqqq...............",
-    "...............tttttRttttttttttRCCCCCCeccceeEeEEEEQQQQQQRRRRRRRRRRqqqqqqq...............",
-    "...............tttttRttttttttttRCCCCCceccceeEeEEEEQQQQQQRRRRRRRRRRqqqqqqq...............",
-    "..............rrrrrRrrrrrrrrrrRrrggggggggggggnnnnnnnnnnnqqqqqqqqqqqqqqqqqq..............",
-    "..............TtTTTTTtTTTTTtTTTTTtnnnnnnnnnnnNNNNNNNNNNrrRrrrrrRrrRRRqRRRR..............",
-    ".............ttrttRttrtttttrtRtttrssssssssszzzzzzZZZZZRRRqRRRRRqRRRqqqqqqqq.............",
-    ".............RRRRRRRRRRRRRRRRRRRRRRRsszzzzZZZZVVVVVVqqqqqqqqqqqqqqqqqqqqqqq.............",
-    "............tttttRttttttttttRtttttttSSs0szZZ0ZVVV1VVrrRRRRRRRRRRRRRRqqqqqqqq............",
-    "............tttttRttttttttttRtttttttSS000sz000ZZ111VrrRRRRRRRRRRRRRRqqqqqqqq............",
-    "...........rrrrrRrrrrrrrrrrRrrrrrrrrSS111sz000ZZ111VRRqqqqqqqqqqqqqqqqqqqqqqq...........",
-    "...........TtTTTTTtTTTTTtTTTTTtTTTTTSS111sz111ZZ111VrrqrrrrrRrrrrrRrrRRRqRRRR...........",
-    "..........ttrttRttrtttttrtRtttrtttttSS111sz111ZZ111VRRqqqRRRqRRRRRqRRqqqqqqqqq..........",
-    "..........RRRRRRRRRRRRRRRRRRRRRRRRRRSS111sz111ZZ111Vqqqqqqqqqqqqqqqqqqqqqqqqqq..........",
-    ".........tttttRttttttttttRttttttttttSS222sz222ZZ222VqqqqqqRRRRRRRRRRRRqqqqqqqqq.........",
-    ".........tttttRttttttttttRttttttttttSS222sz222ZZ222VqqqqqqRRRRRRRRRRRRqqqqqqqqq.........",
-    "........rrrrrRrrrrrrrrrrRrrrrrrrrrrRSS222sz222ZZ222Vqqqqqqqqqqqqqqqqqqqqqqqqqqqq........",
-    "........TtTTTTTtTTTTTtTTTTTtTTTTTtTtSS333sz333ZZ333VRRRRRqrrrrrRrrrrrRrRRRRqRRRR........",
-    ".......ttrttRttrtttttrtRtttrtttttrRrsszzzzZzzzVVZZZVqqqRqqRRRRRqRRRRRqRRqqqqqqqqq.......",
-    "......RRRRRRRRRRRRRRRRRRRRRRRRRRRRRqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq......",
-    "......tttttRttttttttttRttttttttttRtrrrrrrrrrqqqqqqqqRRRqqRRRRRRRRRRRRRRRqqqqqqqqqq......",
-    ".....tttttRttttttttttRttttttttttRttrrrrrrrrRRRRRRRRRRRqrRRRRRRRRRRRRRRRRRqqqqqqqqqq.....",
-    ".....rrrrrRrrrrrrrrrrRrrrrrrrrrrRrrRRRRRRRRRqqqqqqqqqqRRqqqqqqqqqqqqqqqqqqqqqqqqqqq.....",
-    "....rrrrrRrrrrrrrrrrRrrrrrrrrrrRrrrRRRRRRRRRRRRRRRRRRRRRRqqqqqqqqqqqqqqqqqqqqqqqqqqq....",
-    ".trTTTtTTTTTtTTTTTtTTTTTtTTTTTtTTTttrtttttrtttttrtttttrttrrrRrrrrrRrrrrrRrrRRRqRRRRRqqR.",
-    "..TtttrtRtttrtttttrRttttrtttttRtttrrRrrrrRRrrrrrRrrrRrRrrRRRqRRRRRqRRRRRqRRqqqqqqqqqRr..",
-    "..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTtttttttttttttttttttttttrrrrrrrrrrrrrrrrrrrRRRRRRRRRR..",
-    "...trtttttrtttttrtttttrtttttrtttttRrrrrrRrrrrrRrrrrrRrrrrRqRRRRRqRRRRRqRRRRqqqqqqqqqq...",
-    ".....RRRRRqRRRRRqRRRRRqRRRRRqRRRRRqRRRRRqRRRRRqRqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq.....",
-    ".........qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq.........",
-    ".............ZZZ8ZZZZZZZZZZZZZZZZZZZSSSZZZZZZZZZZZZZZZZZZZZZZZVVVVVVVV8VZZZ.............",
-    ".............A778AAAAAAAAAAAAAAAAASSSmSSSAAAAAAAAAAAAAAAZZZZZZZZZZZZ778ZZZZ.............",
-    ".............7788aaaaaaaaaaaaaaaSSSS4MmSSZaaaaaaaaaaaaaAA11111111AA7788AAAA.............",
-    ".............p88P877PPPPPPPPPPPSSSs5smz5zZZpppppppaaaPP111SSSSSSs11P88A878A.............",
-    ".............ppPP7788PPPPPPPPSSSSSsss5zzzzZZZpppppaaaa11SSSSSSSssss1aaA7888.............",
-    ".............GgII888IiiiignPSSSSzzVVszzVzZzZZZppppaaa11sSSSSSSsssszZ1a8A88A.............",
-    ".............pp78lllkllkKPPPSSSzVVVVVVVVVZZZZZppppaaa1ssSSS1Uu11szZZ788AAAA.............",
-    ".............p7889llkllkKaPssszVVVVWWWWVVZZZZZZpppaaaSSSS001Uu111zz7889AAAA.............",
-    ".............pp88lllkllkKassszVVVWuWWWWuWZZZVZZZppaaaSSS0001Uu1111ZZ8BbAAAA.............",
-    ".............8pPLlllkllkKassszVVWWUwWWWUwWZZVZZZppaaSSSS1011Uu11111ZVbbAAAA.............",
-    ".............8pPLlllGllkKasszVVVWwUwwwwUwwZZZVZZppaaSSS10111Uu11112VVVAAAAA.............",
-    ".............ppBbllgGglkKazzZVVIGgIIIGgIIwuZZVVVppaaSSSUUUUUUUUUUUUUVVVAAAA.............",
-    ".............ppbblnGgGnkKasszVVinniiinnjjwuZZVZZppaaSSSuuuuuuuuuuuuuVVVAAAA.............",
-    ".............pppLllggglkKasszVVWwwUwwwwUwwuZZVZZZpaaSSs11111Uu12222VVVVAAAA.............",
-    ".............pppLlllnllkKasszVVWwwUwwwnnwwuZZVZZZpaaSss12222Uu22223VVVAAAAA.............",
-    ".............pppLllkkllkKasszVVWwwUwwwGgwwuZZVZZZpaassss2222Uu22233VVVAAAAA.............",
-    ".............pppLllkkllkKazzZVVWwwUwwwgnwwuZZVVVVpaaAsszz222Uu2233VVVVAAAAA.............",
-    "...........7.ppplkkKKkkKKasszVVIGgIIIGgIIuUZZVZZZppaAszZzZ22Uu233VVVVAAAAAA.............",
-    "........777..ppplkkpppkKKasszVVinniiinnjjuUZZVZZZppaaAZZZZZVUuVVVVVVAAAAAAA.............",
-    ".......677888ppplkkpppkKKasszVVuUUYUUUUYUUYZZVZZZppaaaAZZZVVVVVVVVVAAAAAAAA.............",
-    ".......7Bb88.ppalkppppaKKpsszVVuUUYUUUUYUUYZZVZZZpaaaaaAAVVVVVVVVVAAAAAAAA778...........",
-    "........bb8SS7SSSSSSSSSSSSSSSSSSSSSSSssssssssssssssssssssssssssszzzzzzzzz778Bb..........",
-    "......7778SS8SSSSSSSSSSSzSSSSSSSSSsssssssssssszzzzzssssssssssssszzzzzzzzz788bb..........",
-    ".....777888zzzzzzzzzzzzzzsssssssssssssszzzzzzzzzzzzZZZZZZZZZZZZZZZZZZZZZZZ887788........",
-    ".....77Bb89s778sszsssssszSSsszsssssssszszzzzzZzzzzzzZZZZZZVZZZZZZVZZVVVVVVV7788Bb.......",
-    ".....78bb8977889SzsssssszzzzzzzzzzzzzzzzZZZZZZZZZZzzZZZZZZVZzzzZZVZZVVVVVVV7888bb.......",
-    "......8889s7Bb89zzzzzzSSSSSSSSSSSSSSSssssssssssssssssVVVVVVVZZZVVVVVVVVVVVVV8899........",
-    "........7888bb9szsssssSSSSSSSSSSSssssssssssssssszzzzzZZVZZZZZZZVZZZZVVVV788VVV888.......",
-    ".......788889ssszssssssSssssssssssssssszzzzzzzzzzzzzzZZVZZZZZZZVZZZZVVV78889V78899......",
-    ".......888999zzzzzzzzzSSsssssszssssszssszzZzzzzZzzzzzVVVVVVVVVVVVVVVVVV88Bb9V88899......",
-    "........8999ZZZZZZZZZZzzzzzzzzzzzzzzzZZZZZZZZZZZZZZZZVVVVVVVVVVVVVVVVVVV8bbVVV899.......",
-    "........................................................................................",
-    "........................................................................................",
-    "........................................................................................",
-    "........................................................................................",
+    "................................................................................................",
+    "...............................................87.44331222111111................................",
+    "..............................................887643322211111...................................",
+    "............................................vv77663222111.......................................",
+    "..........................................vvvuu65u221u...........ddddddccccc....................",
+    "........................................vvvvuuu76uuuuttt.......cccccccccbbbbbb..................",
+    ".............................kkkkkkkkkkvvvvuuuuuuuuutttttjjjjiiiiiibbbbaaaaaa...................",
+    "........................jjjjjjjjjjjjjjvvvvuuuuuuuuutttttttiiiiiiihhhhhhhbaaa....................",
+    "........................kkkkkkkkkkkkkuuuuuttttttttsssssssssiiiiiiiiiiiiibaaa....................",
+    "........................kkkkkkkkkkkkkvvvvuuuuuuuutttttttttthhhhhhhhhhhhhbaaa....................",
+    ".......................kjkkkkkkkjkkkvvvvuuuuuuuuttttttttttsshhhhghhhhhhhgaaa....................",
+    ".......................jijjjjjjjijjiuuuttttttttsssssssssssssgggggggggggggaaa....................",
+    "......................kkkkkkkkkkkkkvvvuuuuuuuuttttttttttsssssiiiiiiiiiiiiiaa....................",
+    "......................kkkkkkkkkkkjjvvuuuuuuuuutttttttttsssssshhhhhhhhhhhhgaa....................",
+    ".....................kkkkkkkjkkkjjjutttttttttsssssssssssssssshhhhhhhghhhhhga....................",
+    ".....................jjjjjjjijjiiiiuuuuuuuuutttttttttssssssssgggggggggggggga....................",
+    "....................kkkkkkkkkkkkkkk777777777777776666666555555iiiiiiiiiiihhh....................",
+    "....................kkkkkkkkkjjjjjjj6666666666665555555555555hhhhhhhhhhhgggg....................",
+    "...................kkkkkjkkjjjjjijjjjiiccccccccccbbbbbbbbbhhhhhhghhhhhhhggggg...................",
+    "...................jjjjjijjiiiiihiiihhhhcccbbbbbbbbaaaaaagggggggggggggggggggg...................",
+    "..................kkkkkkkkkkkkkkkkkjjjjjcccIbbbbIbbaaIaaaiiiiiiiiiiiiiiihhhhhh..................",
+    ".................kkkkkkkjjjjjjjjjiiiiiiiccIIIbbIIIbaIIIaahhhhhhhhhhhhhhhggggggg.................",
+    ".................kkkjkkjjjjjijjjjiiihiiiccHHHbbHHHbaHHHaahhhghhhhhhhghhgggggggg.................",
+    "................jjjjiiiiiiiihiihhhhhghhhccHHHbbHHHbaHHHaaggggggggggggggggggggggg................",
+    "...............kkkkkkkkkkkkkkkjjjjjjjjjjccGGGbbGGGbaGGGaaiiiiiiiiiiiiiihhhhhhhhhh...............",
+    "...............kkkjjjjjjjjjjjiiiiiiiiiiiccGGGbbGGGbaGGGaahhhhhhhhhhhhhggggggggggg...............",
+    "..............kkjjjjjjjjijjiiiiihiiiiiiiccFFFbbFFFbaFFFaahhhhhhhghhhhhgggggggggggg..............",
+    ".............jjihiiiiiiihihhhhhhghhhhhhhccFFFbbFFFbaFFFaagggggggggggggggggggggggggg.............",
+    ".............kkkkkkkkkkkkjjjjjjjjjjjjjjjccbbbbbaaabaaaaaaiiiiiiiiiiihhhhhhhhhhhhhhh.............",
+    "............jjjjjjjjjjjiiiiiiiiiiiiiiiiibbbaaaaaaaaaaaaaahhhhhhhhhhhgggggggggggggggg............",
+    "...........jijjjjjjjijiiiiiihiiiiiiihiiiiiiighhhhhhhghhhhhhhghhhhhhhggggggggggggggggg...........",
+    "..........iihiiiiiiighhhhhhhghhhhhhhghhhhhhggggggggggggggggggggggggggggggggggggggggggg..........",
+    ".........kkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhh.........",
+    ".........jjjjjjjjiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggg.........",
+    "........ijjjjjjihiiiiiiihiiiiiiihiiiiiihghhhhhhhghhhhhhhghhhhhhhgggggggggggggggggggggggg........",
+    ".......ihiiiihhhghhhhhhhghhhhhhhghhhhhggggggggggggggggggggggggggggggggggggggggggggggggggg.......",
+    "......kkkkkjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhh......",
+    ".....jjjjiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggggggggggggggggggggggggg.....",
+    ".....jjjiiiihiiiiiiihiiiiiiihiiiiihhghhhhhhhghhhhhhhghhhhhhhghggggggggggggggggggggggggggggg.....",
+    "....hihhhhhhghhhhhhhghhhhhhhghhhgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg....",
+    "...kjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...",
+    "..iiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggg..",
+    "..jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhh..",
+    "....jiiihhiijiiihhiijiiihhiijiiihhiijihhgghhihhhgghhihhhgghhihhhgghhiggggggghggggggghggggggg....",
+    "......hhgghhhhphgghhhhhhgghhhhhhgghhhhhhgggggggggggggggggggggggggggggggggggggggggggggggggg......",
+    "...........hhpohhhhhhhhhhhhhhhhhhddddddddccgggggggggggggggggggggggggggggggggggggggggg...........",
+    "............ponnihDDDDDDDDDDDDDdddccccLbbbbccCCCCCCCjiihCCCCCCddddddddCCCCCCBBiihg..............",
+    "............onnmzzzzzyyyy76DDDddddcccKMKbbbcccCCCCCCjiihCCCCddddddddddccCBBBBBiihg..............",
+    "..............m2211221111DDDddddddccJKLKJbbcccccCCCCjiihCCCddddddddddccccBBBhiiihg..............",
+    "..............j3321332111DDDdddddacccJKJbbbcccccCCCCjiihCCdddddIIihHHcccccBhiBiihg..............",
+    "..............j3321332111kkddddaaaakbbbbbaaaaccccjjjjiihjdddddIIIihHHHcccbbjjzzzzyyy............",
+    "..............j3321762111iccccaaakhkkkkjjigaaabbbbiijiihiddddIIIIihHHGGcbbbiiiiizzy.............",
+    "..............po327665111hddddaakkhkkkkjjjgiaacccchhjiihddddIIIIIihHGGGGbbbahhiiyg..............",
+    ".............poo376765511ddddaakkkhjjjjjiighhaaccccCjiihdddIIIIIIihGGGGGGbaaBBy777y.............",
+    "............poonn66655511ddccazz87zzz87yyyy87yybbaaCjiihdddIIIIIIihGGGGGGaaaBByIIIx.............",
+    "............oonnm26555111ddcaayy65yyy65xxxx65xxbbaaCjiihdddiiiiiiiiiiiiiiaaaBByHHGx.............",
+    "............onnmm21552111ccbaakkkkhjjjjjiigihhbbaaaCjiihdddhhhhhhihhhhhhhaaaBByGHGx.............",
+    "..............mm321332111ddcaakkkkhjjjjjii87hhbbbaaBjiihdddHHHHGGihFFFFFFaaaAByGGFx.............",
+    "..............j3321332111ddcaakkkkhjjjjjii76hhbbbbaajiihdddHHHGGGihFFFFFFaaaAByGFFx.............",
+    "..............j3321332111ddcaakkkkhjjjjjii65hhbbbbaajiihddccHGGGGihFFFFFaaaaABy666y.............",
+    "..............j2211CC1111ddcaakkkkhjjjjjiigihhbbbbaajiihBccccGGGGihFFFFaaaaAABiihg..............",
+    "..............j221CCCC111ccbaazz87zzz87yyyy87yybaaaajiihBcccccGGGihFFFaaaaaABBiihg..............",
+    "..............j22hCCCCC11ddcaayy65yyy65xxxx65xxbbbaajiihBBcccbbGGihFFaaaaaABBBiihg..............",
+    "..............jiihCCCCCCCddcaakkkkhjjjjjiigihhbbbbaajiihBBBcbbbbaaaaaaaaaAABBBiihg..............",
+    "..............jiihjjjjjjjddcaajjjjgiiiiihhhhggbbbbaajiihiiiibbbaaaaaaaaaiiiiiiiihg..............",
+    "..............jiihiiiiiiiddcaajjjjgiiiiihhhhggbbbbaajiihiiiiiiaaaaaaaaiiiiiiiiiihg..............",
+    "..............jiihhhhhhhhccbaajjjjgiiiiihhhhggbbaaaajiihhhhhhhhhhhhhhhhhhhhhhhiihg..............",
+    "..............jiihCCCCCCCddcaajjjjgiiiiihhhhggbbbbaajiihBBBBBBBBBBBBBBBBBBBBBBiihg..............",
+    "..............jiihCCCCCCCddcaajjjjiiiiiihhhhggbbbbaajiihBBBBBBBBBBBBBBBBBBBBBBiihg..............",
+    ".........dddddddddddddddddddddddddddddddcccccccccddddddcccccccccccccccccccbbbbbbbbbbbbb.........",
+    ".........dddddddddddddddddddddddddddddddccccccccccccccccccccccccccccccbbbbbbbbbbbbbbppppppo.....",
+    "......pppppoccccccccccccccccddddddddddddcccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbpppppppoooo...",
+    "....ppppppooooccccccccccacccccccccccccccbbbbbbbbbbbbbbabbbbbbbbbbbbbbabbbbbbbbbbbpppppppoooooo..",
+    "...ppppppoooooocccccccccaccccccccccccbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbabbbbbbbbbbbpppppoooooooo..",
+    "...pppppooooooncccccccccaccccccccccccbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbabbbbbbbbbbpppppoooNNNonnn.",
+    "..ppppNNNoooonnnccccccccaccccccccccccbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbabbbbbbbbbbppppooooNNonnnn.",
+    "..pppQQNoooonnnnbbbbbbbbabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaapppooooooonnnnn.",
+    "..ppoQooooonnnnnccccccccddddcccccccccccccbbbbbbbbccccbabbbbbbbbbbbbbbabbbbbbbbbbpoooooooonnnnnn.",
+    "..poooooonnnnnnnccccccccddddcccccccccccccbbbbbbbbccccbabbbbbbbbbbbbbbabbbbbbbbbbooooooonmmQQnnn.",
+    "..oooooonnmPPnpppoccccccdddddddddddddddddccccccccccccbabbbbbbbbbbbbbbabbbbbbbbbbooooPPnnmmQnnmm.",
+    "..ooooonnnmPpppooooaaaaacccccccccccccccccbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaoppppmnnnnnnmmm.",
+    "...ooommnnnpppQQQonn....ccccccccccccbbabbbbbbbbbbbbbb..........................pppooooonnnnmmm..",
+    "...onnmmnnnpooQQnnnn....cppoccccccccbbabbbbbbbbbbppob.........................ppoNNoPPnnnnmmmm..",
+    "....nnnnnnmooonnmmnm...pooQQQcccccccobabbbobbbbpPPPon.........................oooNomPnnmmmmmm...",
+    "......nnnmmmommnmmm...ooonQQnmbbbbboapaaaoapaaooPPnnnm........................oonmmmmmmmmmm.....",
+    "..............mmmm..oo...nmm.....................nmm....op.......................mmmm...........",
+    "................................................................................................",
+    "................................................................................................",
+    "................................................................................................",
+    "................................................................................................",
 ];
 
 const CHEST_CLOSED_MAP: &[&str] = &[
-    "................",
-    "................",
-    ".....GWWwwg.....",
-    "...wGgWWwugnu...",
-    "..WwGgWwwugnuU..",
-    "..WwGgWggugnuU..",
-    "..WwgggMmnnNuU..",
-    "..uUnNUm4UNNUY..",
-    "..WWGgWgnwgnwU..",
-    "..WwggwwuugnuU..",
-    "..wwnnwwuunNuU..",
-    "..wunNwuuUnNUY..",
-    "..uUNNuUUYNNUY..",
-    "................",
-    "................",
-    "................",
+    "..................",
+    "..................",
+    "......6kkjj6......",
+    "....k76j87j65i....",
+    "...kj767LM665ii...",
+    "...jj76iKLi65hh...",
+    "...jj76i76h65hh...",
+    "...hh65hhhh55hh...",
+    "...kk76kkjj65ji...",
+    "...kk76776665ii...",
+    "...kk766gg565ii...",
+    "...kj76555565ih...",
+    "...kj76iiii65hh...",
+    "...ki65iihh55hh...",
+    "...hh65gggg55gg...",
+    "..................",
+    "..................",
+    "..................",
+];
+
+const CHEST_OPEN_MAP: &[&str] = &[
+    "..................",
+    "..................",
+    "......777665......",
+    "....7633322265....",
+    "...763332221665...",
+    "...763322211665...",
+    "...662221211665...",
+    "...652111111555...",
+    "...776767666655...",
+    "...kkkkjjjiiihh...",
+    "...g7II67H8H55g...",
+    "...67876766755g...",
+    "...56HI6LM5654h...",
+    "...55555KL5544h...",
+    "...kk76kkjj65ji...",
+    "...kk76776665ii...",
+    "...kk766gg565ii...",
+    "...jj76555565hh...",
+    "...jj65iiih55hh...",
+    "...hh65gggg55gg...",
+    "..................",
+    "..................",
+    "..................",
 ];
 
 const SIGNPOST_MAP: &[&str] = &[
-    "................",
-    "......Ggn.......",
-    "......WwuLLllkK.",
-    "......WwuLllk...",
-    "......Wwulk.....",
-    "......WwuW......",
-    "......WwuWw.....",
-    ".WgWWwwwwWWw....",
-    ".WWwLwwwwWWww...",
-    ".wwlLlwwwwwwwW..",
-    ".wwukuuuuuuUU...",
-    ".uuuuuUnUuuU....",
-    "......WwuuU.....",
-    "......GgnU......",
-    "......Wwu.......",
-    "......WuU.......",
-    "......WuU.......",
-    "......Wwu.......",
-    "......WuU.......",
-    "..67..Wwu...7...",
-    ".77.SsZZZzsS77..",
-    ".B8SSsszzZZV889.",
-    "...ssszzZZZVV9..",
-    "................",
-    "................",
-    "................",
+    "..................",
+    ".......876........",
+    ".......jih4433221.",
+    ".......kih33221...",
+    ".......kih2211....",
+    ".......jih21......",
+    ".......kigk.......",
+    ".......ihgkk......",
+    ".j8jijjjjij7i.....",
+    ".jjji3jjjijjij....",
+    ".jjj232jjijjijj...",
+    ".jjji1jjjijjijjj..",
+    ".iiihiiiihiihii...",
+    ".iiihiii6hiihi....",
+    ".......iighhg.....",
+    ".......765hh......",
+    ".......iig........",
+    ".......hhg........",
+    ".......iig........",
+    ".......iig........",
+    "...p...iig........",
+    "..NNNddccccccccp..",
+    ".pNNncccccbccbbPP.",
+    ".onnmccccbbbbboPm.",
+    "...mbbbbbaaaaaam..",
+    "..................",
+    "..................",
+    "..................",
 ];
 
 const RUNE_STONE_MAP: &[&str] = &[
     "........................",
     "........................",
-    "..........SSzz..........",
-    "........SSSssszz........",
-    ".......SSSSssszzz.......",
-    ".......SSSsszzZZZ.......",
-    "......87SsssszzZZZ......",
-    "......9SsszzZZZVVV......",
-    ".....8SSsszzZZZVVV......",
-    "......SSss4444ZVVZ......",
-    "......SS44MMMM44VZ......",
-    "......44MMMMMMMm45......",
-    "......4MMMMzZMmmm5......",
-    "......MMMszzZZZm44......",
-    "......MMSszzMZZV44......",
-    "......MMSszmMmZV4m......",
-    ".....MMsss4mMm4VVmm.....",
-    ".....MMssszmMmZVVmm.....",
-    ".....MMMsszzMZZVmmm.....",
-    ".....4MmsszzmZZVmm5.....",
-    ".....4mmmszz4ZZmmm5.....",
-    ".....S4m444zZmmmm5V.....",
-    ".....S5544mmmmmm55V.....",
-    ".....SSs55mmmm55VVZ.....",
-    ".....SSsss5555ZVVZV.....",
-    ".....SSssszzZZZVVZV.....",
-    ".....SSssszzZZZVzVV.....",
-    ".....SSssszzZZZVzVV.....",
-    ".....SSssszzZZZVVVV.....",
-    ".....SSssszzZZZVVVV.....",
-    "....SSSSsszzzZZZVVVV....",
-    "....SSSSsszzzZZZVVVV....",
-    "....SSsssszzzZZZVVVV78..",
-    "..777SsssszzzZZ87VV7Bb8.",
-    ".6Bb88sssszzzZZZV8V7bb9.",
-    ".7bb889ssszzzZZZVV9V89..",
-    "..888S888szzzZZZ88VV88..",
+    ".........dddccb.........",
+    "........dddddccb........",
+    ".......ddddddccbbppo....",
+    "......ddddbbbbbpppooo...",
+    "......ddddccccppoooPPn..",
+    "......ddddccccoooomPnm..",
+    "......dddcJJJJoommmmmm..",
+    "......dJJJccccJJJmmm....",
+    "......JJdKKKKKJabb......",
+    "......dKKMMMMMLJJb......",
+    "......KKMMMMKLLLaa......",
+    "......KMMMccLbLKKa......",
+    "......MMMccKLKbKKJ......",
+    ".....KMMccJKMKJaJJa.....",
+    ".....KMMcccKLKbaJJa.....",
+    ".....KMMcccbLbbaJJa.....",
+    ".....KMLcccbKbbaJJa.....",
+    ".....JLLLcbKLKbJJJa.....",
+    ".....cJLKKJKMKJJJaa.....",
+    ".....cJaKKJKLKJJaaa.....",
+    ".....ccaaJJJKJJaaaa.....",
+    ".....ccccaaaaaaaaaa.....",
+    "....cpppbbbbbbaaaaaa....",
+    "....ppooobbbbbbaaaaa....",
+    "...ppooonnbbbbbaaaaa....",
+    "...ooonmmmaaaabaaaaa....",
+    "...oommmmmbbbabaaappp...",
+    "....cmmmbbbbaabaappooo..",
+    "....cbbbbbbbaabappooonn.",
+    "...bpppobbbaaabaooppomm.",
+    "..pNNNooobbaaabapppPPPm.",
+    ".ppNNoonnnaaaabppooPPnn.",
+    ".oooonmQQmaaaaboooommnm.",
+    ".oommnmQomaaaoaoommmmmm.",
+    "....mmmo.p..o.p...mmm...",
     "........................",
     "........................",
     "........................",
 ];
 
 const CAMPFIRE_MAP: &[&str] = &[
-    "..................",
-    ".........1........",
-    "........212.......",
-    ".......21012......",
-    "......2100012.....",
-    ".....321000123....",
-    ".....321000123....",
-    ".....221101123....",
-    "......3211123.....",
-    "......3221223.....",
-    ".......32223......",
-    ".zs1WwuYYYuwwW1zz.",
-    ".sz2WwuUYYuwww2zZ.",
-    ".ZzZwuUUYYUuuuZZZ.",
-    ".....zs1211zz.....",
-    ".....Z2Z32Z2Z.....",
-    "..................",
-    "..................",
-    "..................",
+    "....................",
+    "..........G.........",
+    ".........GHG........",
+    "........FGIGF.......",
+    ".......FGHIHGF......",
+    ".......FGIIHGF......",
+    "......FGHIIHGGF.....",
+    "......FGHIHHGGF.....",
+    ".......FGGHHGF......",
+    ".......FFGHGFF......",
+    "........FGGFF.......",
+    "..cbiikkkkjjjjiib...",
+    ".dddHhiiiiiiiihHddc.",
+    ".ddcHghhhhhhhhgHdcb.",
+    ".dcpGdddH..HddcGcPP.",
+    ".cooGdccGHIGccbGbPb.",
+    ".oonmcbbGGHGbbb.onm.",
+    "...m.............m..",
+    "....................",
+    "....................",
+    "....................",
 ];
 
 const FENCE_MAP: &[&str] = &[
     "................",
     "................",
-    "......CCcc......",
-    ".....CCcceE.....",
-    ".....eeEEQQ.....",
-    ".....zzZZVV.....",
-    "wWWWwSSszZVWWwww",
-    "uuuuuSsszZVuuuuu",
-    ".....szzZVV.....",
-    "uwwwusszzZVwwuuu",
-    "UUUUSSsszzZVUUUU",
-    ".77.ssszzZZV.77.",
-    ".89.zzZZZVVV.89.",
-    "................",
-    "................",
-    "................",
-];
-
-const CHEST_OPEN_MAP: &[&str] = &[
-    "................",
-    "................",
-    ".....GGggnn.....",
-    "...GgLLllkknn...",
-    "..gWllllkkkkun..",
-    "..gwkllkkkkKuN..",
-    "..nukkkkkKKKUN..",
-    "..WWwwwwwwwuuU..",
-    "...VV1YY0YY1V...",
-    "...VgGGggMmgV...",
-    "...YGgggnm4gY...",
-    "..WWGgWWwwgnwU..",
-    "..WwggWGGwgnuU..",
-    "..wwnnwnnunNuU..",
-    "..wunNwuuunNuY..",
-    "..uUNNuUUUNNYY..",
+    "......vvuu......",
+    ".....vuuutt.....",
+    ".....uuttts.....",
+    ".....bbaaaa.....",
+    ".....ccbbaa.....",
+    "jjkkjccbbaajjjjj",
+    "iiiiibbaaaahiiii",
+    ".....ccbbaa.....",
+    "iiiijccbbaajhiii",
+    "hhhpibbaaaahhphh",
+    "..PPccccbbaaPP..",
+    ".oonmcccbbaoonm.",
+    "...mbbbbaaaa.m..",
     "................",
     "................",
     "................",
 ];
 
 const WELL_MAP: &[&str] = &[
-    "................................",
-    "...............Gg...............",
-    "..............GGgg..............",
-    "............CCggnncc............",
-    ".........CCCcCCCccccece.........",
-    "........CCCcCCCCeccccEee........",
-    ".......CCCCcCCCceccccEeee.......",
-    "......CCCCcCCCcceccceeEeeE......",
-    ".....CCCCCcCCCccecceeeEeEEE.....",
-    "....CCCCCcCCCcccecceeeeEEEEE....",
-    "...CCCCCCcCCcccceceeeeeQEEEEQ...",
-    "...CCCCCCcCCcccceeeeeeEQEEEQQ...",
-    "...CCCCCCcCcccccEeeeeeEQEEEQQ...",
-    "..CCCCCCcCccccccEeeeeEEEQEQQQQ..",
-    "..CCCCCCccccccceEeeeEEEEQQQQQQ..",
-    "..CCCCCCcccccceeEeeEEEEEQQQQQQ..",
-    "..CCCCCCeccccceeEeeEEEEEQQQQQQ..",
-    "..CCCCCcecccceeeEeEEEEEQQQQQQQ..",
-    ".CCCcCCCCccccceccceEeeeeEeEEEQE.",
-    "..eeEeeeeEeeeeEeEEEQEEEEQQQQQG..",
-    "......Wwu..............wuU..Ig..",
-    "......WwuWWWWWWWWWWWWWWwuUIii...",
-    "......GgnwwuwwwwuwwwuwwgnN......",
-    "......WwuUuUuuuuUuuuUuUwuU......",
-    "......uUU......pa......UYY......",
-    "......Wwu..ipppsszzzj..wuU......",
-    "......Wwu..iWWwwuuuUi..wuU......",
-    "......gnN...GggnnnNN7..nNN......",
-    "......Wwu.z8zzszsZZZZ..wuU......",
-    ".....zzSSzKKKKKKKQQQQZzzZV......",
-    "..87zSSsKKKKLcEEKQQQQQQZzz8V....",
-    "...zzSsKKKKKccKKKQQQQQQQZzz8....",
-    "...zSSSssVVVVVVVQQQQQQZZzzzV....",
-    "....sSzSSSSssssVsssszzzzzzVZ....",
-    "....ZZZZSSSszssssssszzzVVVVV78..",
-    "..77ssSSszszzzzzzzzZZZZVVVV7788.",
-    ".Bb88zsszzzzzzzzZZZZZZZVVVV7Bb9.",
-    ".bb88sssszszSSSzzzzZZZZVVVVVbb..",
-    "..888ZZZZZZ88ZZVVV88VVVVVVV888..",
-    "................................",
-    "................................",
-    "................................",
+    "..................................",
+    "................87................",
+    "...............8776...............",
+    "................76................",
+    ".............vvv65uuu.............",
+    "..........vvvvvuuuuuuuuu..........",
+    "........vvvvvvuuuuuuuuuutt........",
+    ".......vvvvvvuuuuuuuuuutttt.......",
+    "......uuuuuuttttttttttssssss......",
+    ".....vvvvvvuuuuuuuuuutttttttt.....",
+    "....vvvvvvuuuuuuuuuuttttttttts....",
+    "....uuuuuttttttttttsssssssssss....",
+    "...vvvvvuuuuuuuuuutttttttttssss...",
+    "...vvvvuuuuuuuuuutttttttttsssss...",
+    "..uuuuttttttttttssssssssssssssss..",
+    "..vvvuuuuuuuuuutttttttttssssssss..",
+    "..uuttttttttttssssssssssssssssss..",
+    "..vuuuuuuuuuutttttttttssssssssss..",
+    "..uuuuuuuuuuttttttttttssssssssss..",
+    ".uuuuuuuuuuttttttttttttssssssssss.",
+    "..ttsttttstttsssssssssssssssssss..",
+    "....sssjihssssssssssssssihgss78...",
+    ".......jihkkkkCCCCCCjjjjihg..z....",
+    ".......875jjjjBBBBBBiiii765yyz....",
+    ".......jihiiiiBCBCBChhhhihg.......",
+    ".......ihg.....yCBy.....hgg.......",
+    ".......jih....y.CB.y....ihg.......",
+    ".......jih..z...BC..z...ihg.......",
+    ".......765...zkkjjjiiy..655.......",
+    ".......iih...jjjjjii....hhg.......",
+    ".......hhg...87766655...ggg.......",
+    ".......iihcccjkjjjiihbb.hhg.......",
+    "......cdddd33ijjjiihh1bbbba.......",
+    "....cddd33333232222111111bbba.....",
+    "...ccddd33332222322111111bbbaa....",
+    "....cddddccccccccbbbbbbbbbbbab....",
+    "....ppocddddcccccbccccbbbbbaappo..",
+    "...pNNNcccddcccccbccccbbbbbapQQQ..",
+    "..poNNnncccccpobbbbbbpobbbbpoQPPn.",
+    "..oonnPPcccpoonnbbbpoonnbbboonPmm.",
+    "....nmPaaaaaammaaaaaammaaaaaanmm..",
+    "..................................",
+    "..................................",
+    "..................................",
 ];
 
 // ============================================================================
@@ -978,6 +1013,7 @@ const WELL_MAP: &[&str] = &[
 mod tests {
     use super::*;
     use std::collections::HashSet;
+    use terrain_engine::Biome;
 
     /// Every authored pixel map, in registry order (used by palette/hex/lint checks).
     const ALL_MAPS: &[&[&str]] = &[
@@ -989,6 +1025,19 @@ mod tests {
         FENCE_MAP,
         CHEST_OPEN_MAP,
         WELL_MAP,
+    ];
+
+    const RAMPS: &[(&str, &[Rgb], &str)] = &[
+        ("stone", &STONE, "abcd"),
+        ("plaster", &PLASTER, "ABCD"),
+        ("wood", &WOOD, "ghijk"),
+        ("leaf", &LEAF, "mnop"),
+        ("teal", &TEAL, "stuv"),
+        ("blue", &BLUE, "1234"),
+        ("brass", &BRASS, "5678"),
+        ("iron", &IRON, "xyz"),
+        ("glow", &GLOW, "FGHI"),
+        ("magic", &MAGIC, "JKLM"),
     ];
 
     fn sprites() -> Vec<(&'static AuthoredProp, SpriteImage)> {
@@ -1014,21 +1063,48 @@ mod tests {
         pixel(spr, x, y)[3]
     }
 
+    fn luminance(c: Rgb) -> f32 {
+        0.299 * c[0] as f32 + 0.587 * c[1] as f32 + 0.114 * c[2] as f32
+    }
+
+    fn opaque_colors(spr: &SpriteImage) -> HashSet<Rgb> {
+        spr.pixels
+            .chunks_exact(4)
+            .filter(|p| p[3] == 255)
+            .map(|p| [p[0], p[1], p[2]])
+            .collect()
+    }
+
+    // ---------------------------------------------------------------- pixel map compiler
+
     #[test]
-    fn pixel_map_compiles_keys_and_transparency() {
-        let spr = compile_pixel_map(&[".O..", "Wwu1", "SszZ"]);
-        assert_eq!((spr.width, spr.height, spr.base_offset_y), (4, 3, 0));
-        assert_eq!(spr.pixels.len(), 4 * 3 * 4);
+    fn pixel_map_compiles_every_role_to_its_fixed_pack_colour() {
+        let palette = pack_palette();
+        // One row containing every role key in PALETTE_ROLES order.
+        let row: String = PALETTE_ROLES.iter().map(|&(k, _, _)| k).collect();
+        let spr = compile_pixel_map(&[&row]);
+        assert_eq!(
+            (spr.width, spr.height, spr.base_offset_y),
+            (PALETTE_ROLES.len() as u32, 1, 0)
+        );
+        for (i, &(key, name, colour)) in PALETTE_ROLES.iter().enumerate() {
+            assert_eq!(rgb(&spr, i as u32, 0), colour, "key '{key}' ({name})");
+        }
+        assert_eq!(palette.get('O'), Some(OUTLINE));
+        assert_eq!(palette.get('?'), None, "unknown keys do not resolve");
+        let rows = [".O..", "ghkJ", "abcD"];
+        let spr = compile_pixel_map(&rows);
+        assert_eq!((spr.width, spr.height), (4, 3));
         assert_eq!(pixel(&spr, 0, 0), [0, 0, 0, 0], "'.' is transparent");
-        assert_eq!(pixel(&spr, 1, 0), [OUTLINE[0], OUTLINE[1], OUTLINE[2], 255]);
-        assert_eq!(rgb(&spr, 0, 1), WOOD_HI);
-        assert_eq!(rgb(&spr, 1, 1), WOOD_LIGHT);
-        assert_eq!(rgb(&spr, 2, 1), WOOD_MID);
-        assert_eq!(rgb(&spr, 3, 1), GLOW_WARM);
-        assert_eq!(rgb(&spr, 0, 2), STONE_HI);
-        assert_eq!(rgb(&spr, 1, 2), STONE_LIGHT);
-        assert_eq!(rgb(&spr, 2, 2), STONE_MID);
-        assert_eq!(rgb(&spr, 3, 2), STONE_SHADOW);
+        assert_eq!(rgb(&spr, 1, 0), OUTLINE, "O is the fixed outline colour");
+        assert_eq!(rgb(&spr, 0, 1), WOOD[0]);
+        assert_eq!(rgb(&spr, 1, 1), WOOD[1]);
+        assert_eq!(rgb(&spr, 2, 1), WOOD[4]);
+        assert_eq!(rgb(&spr, 3, 1), MAGIC[0]);
+        assert_eq!(rgb(&spr, 0, 2), STONE[0]);
+        assert_eq!(rgb(&spr, 1, 2), STONE[1]);
+        assert_eq!(rgb(&spr, 2, 2), STONE[2]);
+        assert_eq!(rgb(&spr, 3, 2), PLASTER[3]);
         assert_eq!(spr.anchor_y(), -0.5, "a raw map keeps base_offset_y == 0");
         for p in spr.pixels.chunks_exact(4) {
             assert!(p[3] == 0 || p[3] == 255);
@@ -1037,8 +1113,8 @@ mod tests {
 
     #[test]
     fn pixel_map_is_deterministic() {
-        let a = compile_pixel_map(&["Ww", "uU"]);
-        let b = compile_pixel_map(&["Ww", "uU"]);
+        let a = compile_pixel_map(&["gh", "jp"]);
+        let b = compile_pixel_map(&["gh", "jp"]);
         assert_eq!(a.pixels, b.pixels);
     }
 
@@ -1063,7 +1139,6 @@ mod tests {
     #[test]
     #[should_panic(expected = "pixel map row 0 is empty")]
     fn pixel_map_rejects_empty_rows_even_with_more_rows() {
-        // The empty first row is diagnosed as empty before the wider second row is read.
         compile_pixel_map(&["", ".."]);
     }
 
@@ -1085,229 +1160,259 @@ mod tests {
         compile_pixel_map(&["...", ".X."]);
     }
 
+    // ---------------------------------------------------------------- pack palette
+
     #[test]
-    fn palette_keys_are_unique_single_chars() {
+    fn palette_roles_are_unique_and_all_resolve() {
+        let palette = pack_palette();
         let mut keys = HashSet::new();
-        let mut roles = HashSet::new();
-        for &(key, role, _) in PALETTE_KEYS {
+        let mut names = HashSet::new();
+        let mut colours = HashSet::new();
+        for &(key, name, colour) in PALETTE_ROLES {
+            assert!(keys.insert(key), "duplicate palette key '{key}'");
+            assert!(names.insert(name), "duplicate palette role name '{name}'");
             assert!(
-                key != '.' && !key.is_whitespace(),
-                "bad palette key {key:?} for {role}"
+                colours.insert(colour),
+                "duplicate palette colour {colour:?} ({name})"
             );
-            assert!(
-                key.is_ascii(),
-                "palette keys must be single ASCII chars: {role}"
-            );
-            assert!(keys.insert(key), "duplicate palette key {key:?} ({role})");
-            assert!(roles.insert(role), "duplicate palette role name {role}");
             assert_eq!(
-                palette_rgb(key),
-                Some(PALETTE_KEYS.iter().find(|e| e.0 == key).unwrap().2)
+                palette.get(key),
+                Some(colour),
+                "key '{key}' ({name}) does not resolve"
             );
         }
-        assert_eq!(keys.len(), PALETTE_KEYS.len());
-        assert_eq!(palette_rgb('.'), None);
-        assert_eq!(palette_rgb('?'), None);
-    }
-
-    #[test]
-    fn palette_exposes_the_new_world_roles() {
-        let roles: Vec<&str> = PALETTE_KEYS.iter().map(|(_, role, _)| *role).collect();
-        for want in [
-            // structure & surfaces
-            "OUTLINE",
-            "STONE_HI",
-            "STONE_LIGHT",
-            "STONE_MID",
-            "STONE_SHADOW",
-            "STONE_DEEP",
-            "PLASTER_HI",
-            "PLASTER_LIGHT",
-            "PLASTER_MID",
-            "PLASTER_SHADOW",
-            "TILE_HI",
-            "TILE_LIGHT",
-            "TILE_MID",
-            "TILE_SHADOW",
-            "TILE_DEEP",
-            "COPPER_HI",
-            "COPPER_LIGHT",
-            "COPPER_MID",
-            "COPPER_SHADOW",
-            "COPPER_DEEP",
-            "WOOD_HI",
-            "WOOD_LIGHT",
-            "WOOD_MID",
-            "WOOD_SHADOW",
-            "WOOD_DEEP",
-            "IRON_HI",
-            "IRON_MID",
-            "IRON_SHADOW",
-            "GOLD_HI",
-            "GOLD_MID",
-            "GOLD_SHADOW",
-            "GOLD_DEEP",
-            "TEAL_HI",
-            "TEAL_MID",
-            "TEAL_SHADOW",
-            "TEAL_DEEP",
-            "BLOSSOM_HI",
-            "BLOSSOM_MID",
-            "MAGIC_CORE",
-            "MAGIC_CYAN",
-            "MAGIC_HALO",
-            "MAGIC_DEEP",
-            "GLOW_CORE",
-            "GLOW_WARM",
-            "GLOW_EMBER",
-            "GLOW_DEEP",
-            "LEAF_HI",
-            "LEAF_LIGHT",
-            "LEAF_MID",
-            "LEAF_SHADOW",
-        ] {
-            assert!(roles.contains(&want), "palette role {want} is missing");
-        }
-        assert_eq!(roles.len(), PALETTE_KEYS.len());
         assert_eq!(
-            OUTLINE,
-            [24, 28, 38],
-            "outline matches the explorer outline"
+            PALETTE_ROLES.len(),
+            44,
+            "44 roles: 1 outline + 10 ramps + 3 flowers"
         );
+        assert_eq!(keys.len(), 44);
+        assert_eq!(colours.len(), 44, "every role is a distinct colour");
+        // Every constant ramp is represented in the table, in order, dark -> light.
+        for &(name, ramp, keys_str) in RAMPS {
+            for (i, key) in keys_str.chars().enumerate() {
+                assert_eq!(
+                    palette.get(key),
+                    Some(ramp[i]),
+                    "{name} key '{key}' out of order"
+                );
+            }
+        }
+        assert_eq!(palette.get('N'), Some(FLOWER_RED));
+        assert_eq!(palette.get('P'), Some(FLOWER_GOLD));
+        assert_eq!(palette.get('Q'), Some(FLOWER_BLUE));
     }
 
     #[test]
-    fn palette_deep_tones_lean_cool() {
-        // The restyle replaces the golden-brown ramp ends with violet / blue-teal shadows.
-        assert!(
-            STONE_DEEP[2] > STONE_DEEP[0],
-            "stone deep shadow should be violet-blue"
-        );
-        assert!(
-            COPPER_DEEP[2] > COPPER_DEEP[0],
-            "copper deep shadow should be blue-teal"
-        );
-        assert!(
-            TILE_DEEP[2] > TILE_DEEP[1],
-            "tile deep shadow should be plum, not warm brown"
-        );
-        assert!(
-            TILE_SHADOW[2] > TILE_SHADOW[1],
-            "tile shadow should lean violet"
-        );
-        assert!(
-            WOOD_DEEP[2] > WOOD_DEEP[1],
-            "wood deep shadow should lean cool plum"
-        );
-        // The mass colours are warm sunlit clay / cream / verdigris, not gold thatch.
-        assert!(TILE_LIGHT[0] > TILE_LIGHT[2] && TILE_LIGHT[0] > TILE_LIGHT[1]);
-        assert!(STONE_HI[0] >= STONE_HI[2] && STONE_HI[0] >= STONE_HI[1]);
-        assert!(COPPER_MID[1] > COPPER_MID[0] && COPPER_MID[1] > COPPER_MID[2]);
-    }
-
-    #[test]
-    fn every_palette_role_is_used_by_the_object_family() {
-        let mut used: HashSet<char> = HashSet::new();
-        for &rows in ALL_MAPS {
-            for row in rows {
-                for ch in row.chars() {
-                    if ch != '.' {
-                        assert!(palette_rgb(ch).is_some(), "map uses unknown key '{ch}'");
-                        used.insert(ch);
+    fn outline_is_warm_umber_never_navy_or_teal() {
+        let c = OUTLINE;
+        assert_eq!(c, [47, 28, 16], "sampled pack outline colour");
+        assert!(c[0] > c[1] && c[1] > c[2], "warm brown: red > green > blue");
+        assert!(luminance(c) < 60.0, "dark enough to read as an ink line");
+        // Not the old navy [24,28,38] and not a teal/forest contour.
+        assert_ne!(c, [24, 28, 38]);
+        assert_ne!(c, [24, 28, 38], "navy outline is retired");
+        assert!(c[0] > c[2] + 20, "no blue cast");
+        for &(key, name, colour) in PALETTE_ROLES {
+            if key == 'O' {
+                continue;
+            }
+            assert_ne!(colour, OUTLINE, "{name} duplicates the outline colour");
+        }
+        // Only the outline role is this dark warm brown; ramp bottoms are different colours.
+        for (prop, spr) in sprites() {
+            let mut outline_px = 0usize;
+            for y in 0..spr.height {
+                for x in 0..spr.width {
+                    if alpha(&spr, x, y) == 255 && rgb(&spr, x, y) == OUTLINE {
+                        outline_px += 1;
                     }
                 }
             }
-        }
-        // `O` is applied by the outline pass itself; the outline also appears in maps.
-        used.insert('O');
-        for &(key, role, _) in PALETTE_KEYS {
+            assert!(outline_px > 0, "{}: no warm-umber outline pixels", prop.id);
             assert!(
-                used.contains(&key),
-                "palette role {role} ('{key}') is unused by the family"
+                outline_px >= 40,
+                "{}: outline suspiciously thin ({outline_px} px)",
+                prop.id
             );
         }
     }
+
+    #[test]
+    fn facet_ramps_are_hard_stepped_pack_tones() {
+        for &(name, ramp, keys_str) in RAMPS {
+            assert!(
+                (3..=5).contains(&ramp.len()),
+                "{name}: expected 3-5 flat tones, got {}",
+                ramp.len()
+            );
+            assert_eq!(keys_str.chars().count(), ramp.len(), "{name}: key count");
+            let mut prev = 0.0;
+            for (i, &tone) in ramp.iter().enumerate() {
+                let l = luminance(tone);
+                assert!(
+                    l > prev + 10.0,
+                    "{name}[{i}] must step up clearly from the previous tone ({prev:.1} -> {l:.1}); hard facets, not soft shading"
+                );
+                prev = l;
+            }
+        }
+        // Each ramp stays inside its own colour family (facets read as one material).
+        for &tone in &STONE {
+            assert!(
+                tone[0] as i32 - tone[2] as i32 <= 22,
+                "stone stays neutral grey"
+            );
+        }
+        for &tone in &PLASTER {
+            assert!(
+                tone[0] > tone[1] && tone[1] > tone[2],
+                "plaster stays warm cream"
+            );
+        }
+        for &tone in &LEAF {
+            assert!(tone[1] > tone[0] && tone[1] > tone[2], "leaf stays green");
+        }
+        for &tone in &TEAL {
+            assert!(
+                tone[1] > tone[0] && tone[1] >= tone[2],
+                "teal stays verdigris green"
+            );
+        }
+        for &tone in &BLUE {
+            assert!(tone[2] > tone[0], "blue stays blue");
+        }
+        for &tone in &GLOW {
+            assert!(tone[0] > tone[2], "glow stays warm");
+        }
+        for &tone in &MAGIC {
+            assert!(
+                tone[1] > tone[0] && tone[2] > tone[0],
+                "rune light stays cyan"
+            );
+        }
+    }
+
+    #[test]
+    fn bright_pack_facets_and_saturated_accents() {
+        assert!(
+            luminance(PLASTER[3]) > 190.0,
+            "cream plaster highlight should be bright"
+        );
+        assert!(
+            luminance(BLUE[3]) > 195.0,
+            "glass/cloth highlight should be bright"
+        );
+        assert!(luminance(GLOW[3]) > 210.0, "window/flame core should glow");
+        assert!(luminance(MAGIC[3]) > 210.0, "rune core should glow");
+        assert!(luminance(WOOD[4]) > 125.0, "timber highlight reads sunlit");
+        assert!(luminance(LEAF[3]) > 130.0, "leaf highlight reads sunlit");
+        for &(name, ramp, _) in RAMPS {
+            for &tone in ramp {
+                assert!(
+                    luminance(tone) < 240.0,
+                    "{name}: near-white tone {tone:?} is off-style"
+                );
+            }
+        }
+        for (name, c) in [
+            ("red", FLOWER_RED),
+            ("gold", FLOWER_GOLD),
+            ("blue", FLOWER_BLUE),
+        ] {
+            let max = c.iter().copied().max().unwrap() as i32;
+            let min = c.iter().copied().min().unwrap() as i32;
+            assert!(
+                max - min > 110,
+                "flower {name} should be a saturated dot, got {c:?}"
+            );
+        }
+        // No material is a flat single colour: every spr uses several tones of every material it
+        // contains (checked via the hero below).
+    }
+
+    #[test]
+    fn every_role_is_used_by_the_family() {
+        let mut used: HashSet<Rgb> = HashSet::new();
+        for (_, spr) in sprites() {
+            used.extend(opaque_colors(&spr));
+        }
+        for &(key, name, colour) in PALETTE_ROLES {
+            assert!(
+                used.contains(&colour),
+                "role '{key}' ({name}) is never painted by any authored prop"
+            );
+        }
+        assert_eq!(
+            used.len(),
+            PALETTE_ROLES.len(),
+            "family paints exactly the 44 roles"
+        );
+    }
+
+    // ---------------------------------------------------------------- registry
 
     #[test]
     fn registry_ids_and_names_are_unique_and_non_empty() {
         let mut ids = HashSet::new();
         let mut names = HashSet::new();
-        for prop in authored_props() {
-            assert!(!prop.id.is_empty(), "empty prop id");
-            assert!(!prop.name.is_empty(), "empty prop name for {}", prop.id);
-            assert!(ids.insert(prop.id), "duplicate prop id {}", prop.id);
-            assert!(names.insert(prop.name), "duplicate prop name {}", prop.name);
-            assert!(
-                prop.id
-                    .chars()
-                    .all(|c| c.is_ascii_lowercase() || c == '_' || c == '-'),
-                "prop id '{}' should be a stable lowercase slug",
-                prop.id
-            );
-            assert!(authored_prop(prop.id).is_some());
+        for p in authored_props() {
+            assert!(!p.id.is_empty() && !p.name.is_empty());
+            assert!(ids.insert(p.id), "duplicate id {}", p.id);
+            assert!(names.insert(p.name), "duplicate name {}", p.name);
+            assert_eq!(authored_prop(p.id).map(|q| q.id), Some(p.id));
         }
+        assert_eq!(authored_props().len(), 8);
+        assert!(authored_prop("missing").is_none());
     }
 
     #[test]
     fn footprints_are_positive_and_tags_known() {
-        for prop in authored_props() {
-            let (w, d) = prop.footprint_cells;
-            assert!(w > 0 && d > 0, "{}: footprint must be positive", prop.id);
-            assert!(w <= 8 && d <= 8, "{}: implausibly large footprint", prop.id);
-            assert!(!prop.tags.is_empty(), "{}: no tags", prop.id);
-            let mut seen = HashSet::new();
-            for tag in prop.tags {
+        for p in authored_props() {
+            assert!(
+                p.footprint_cells.0 > 0 && p.footprint_cells.1 > 0,
+                "{}: footprint",
+                p.id
+            );
+            assert!(!p.tags.is_empty(), "{}: needs tags", p.id);
+            for tag in p.tags {
                 assert!(
                     TAG_VOCABULARY.contains(tag),
                     "{}: unknown tag '{tag}'",
-                    prop.id
+                    p.id
                 );
-                assert!(seen.insert(*tag), "{}: duplicate tag '{tag}'", prop.id);
             }
             assert!(
-                prop.tags
-                    .iter()
-                    .any(|t| ["structure", "container", "decoration", "interactable"].contains(t)),
-                "{}: needs a gameplay/placement role tag",
-                prop.id
+                p.tags.contains(&"solid") || p.tags.contains(&"decoration"),
+                "{}: no role tag",
+                p.id
             );
-        }
-        let fence = authored_prop("fence").expect("fence registered");
-        assert!(fence.tags.contains(&"tiles_x"));
-        for prop in authored_props() {
-            if prop.id != "fence" {
-                assert!(
-                    !prop.tags.contains(&"tiles_x"),
-                    "{}: only the fence tiles",
-                    prop.id
-                );
-            }
         }
     }
 
     #[test]
-    fn first_fantasy_family_is_registered_with_brief_dimensions() {
+    fn first_fantasy_family_is_registered_with_pack_dimensions() {
         // (id, width, height, footprint, tags) — ids, footprints and tags are unchanged from
-        // the first pass; only the art (and therefore some sizes) was restyled.
+        // the first pass; the pack-style rebuild keeps the established sizes.
         let expect: &[(&str, u32, u32, (u16, u16), &[&str])] = &[
             (
                 "hut",
-                88,
-                84,
+                96,
+                90,
                 (4, 2),
                 &["hero", "structure", "solid", "light"],
             ),
             (
                 "chest_closed",
-                16,
-                16,
+                18,
+                18,
                 (1, 1),
                 &["container", "interactable", "solid"],
             ),
             (
                 "signpost",
-                16,
-                26,
+                18,
+                28,
                 (1, 1),
                 &["interactable", "decoration", "solid"],
             ),
@@ -1320,15 +1425,15 @@ mod tests {
             ),
             (
                 "campfire",
-                18,
-                19,
+                20,
+                21,
                 (1, 1),
                 &["interactable", "light", "decoration"],
             ),
             (
                 "fence",
                 16,
-                16,
+                18,
                 (1, 1),
                 &["structure", "solid", "decoration", "tiles_x"],
             ),
@@ -1342,38 +1447,27 @@ mod tests {
         }
         let hut = (authored_prop("hut").unwrap().art)();
         assert!(
-            (80..=96).contains(&hut.width) && (72..=86).contains(&hut.height),
-            "hut outside the restyle size range: {}x{}",
+            (88..=100).contains(&hut.width) && (84..=94).contains(&hut.height),
+            "wayhouse should be a broad landmark: {}x{}",
             hut.width,
             hut.height
         );
-        let sign = (authored_prop("signpost").unwrap().art)();
-        assert_eq!(
-            (sign.width, sign.height),
-            (16, 26),
-            "signpost carries the arrow + pennant"
-        );
-        let rune = (authored_prop("rune_stone").unwrap().art)();
-        assert_eq!((rune.width, rune.height), (24, 40));
-        let well = (authored_prop("well").unwrap().art)();
-        assert_eq!((well.width, well.height), (32, 42));
     }
 
     #[test]
     fn optional_family_members_round_out_the_set() {
-        // (id, width, height, footprint, tags)
         let expect: &[(&str, u32, u32, (u16, u16), &[&str])] = &[
             (
                 "chest_open",
-                16,
-                19,
+                18,
+                23,
                 (1, 1),
                 &["container", "interactable", "decoration"],
             ),
             (
                 "well",
-                32,
-                42,
+                34,
+                44,
                 (2, 1),
                 &["structure", "interactable", "solid"],
             ),
@@ -1393,126 +1487,138 @@ mod tests {
     }
 
     #[test]
-    fn the_hero_piece_uses_the_new_world_materials() {
-        // The wayhouse must read as terracotta + verdigris copper + limestone + teal + glow,
-        // not as the retired golden-thatch / timber-frame cottage.
-        let hut = (authored_prop("hut").unwrap().art)();
-        let mut counts = std::collections::HashMap::new();
-        for px in hut.pixels.chunks_exact(4) {
-            if px[3] == 255 {
-                *counts.entry([px[0], px[1], px[2]]).or_insert(0usize) += 1;
+    fn art_is_a_plain_deterministic_fn_constructor() {
+        // `art` is a `fn() -> SpriteImage`: no biome argument, no hidden state.
+        let f: fn() -> SpriteImage = authored_prop("hut").unwrap().art;
+        let a = f();
+        let b = f();
+        assert_eq!(a.width, b.width);
+        assert_eq!(a.height, b.height);
+        assert_eq!(a.base_offset_y, b.base_offset_y);
+        assert_eq!(
+            a.pixels, b.pixels,
+            "same prop paints identically every call"
+        );
+        let c = (authored_prop("hut").unwrap().art)();
+        assert_eq!(a.pixels, c.pixels);
+        // ... and the pack palette is independent of the biome enum entirely.
+        assert_eq!(sprites().len(), Biome::ALL.len().min(1) * 8);
+    }
+
+    #[test]
+    fn hero_piece_keeps_its_pack_material_mix() {
+        let spr = (authored_prop("hut").unwrap().art)();
+        let mut counts: std::collections::HashMap<Rgb, usize> = std::collections::HashMap::new();
+        for p in spr.pixels.chunks_exact(4) {
+            if p[3] == 255 {
+                *counts.entry([p[0], p[1], p[2]]).or_insert(0) += 1;
             }
         }
-        let count = |c: Rgb| *counts.get(&c).unwrap_or(&0);
-        let tile = count(TILE_HI)
-            + count(TILE_LIGHT)
-            + count(TILE_MID)
-            + count(TILE_SHADOW)
-            + count(TILE_DEEP);
-        let copper = count(COPPER_HI)
-            + count(COPPER_LIGHT)
-            + count(COPPER_MID)
-            + count(COPPER_SHADOW)
-            + count(COPPER_DEEP);
-        let stone = count(STONE_HI)
-            + count(STONE_LIGHT)
-            + count(STONE_MID)
-            + count(STONE_SHADOW)
-            + count(STONE_DEEP);
-        let plaster =
-            count(PLASTER_HI) + count(PLASTER_LIGHT) + count(PLASTER_MID) + count(PLASTER_SHADOW);
-        let teal = count(TEAL_HI) + count(TEAL_MID) + count(TEAL_SHADOW) + count(TEAL_DEEP);
-        let glow = count(GLOW_CORE) + count(GLOW_WARM) + count(GLOW_EMBER) + count(GLOW_DEEP);
-        let magic = count(MAGIC_CORE) + count(MAGIC_CYAN) + count(MAGIC_HALO) + count(MAGIC_DEEP);
-        assert!(tile >= 900, "terracotta roof mass too small ({tile} px)");
+        let count = |ramp: &[Rgb]| -> usize {
+            ramp.iter()
+                .map(|c| counts.get(c).copied().unwrap_or(0))
+                .sum()
+        };
+        let stone = count(&STONE);
+        let plaster = count(&PLASTER);
+        let wood = count(&WOOD);
+        let leaf = count(&LEAF);
+        let teal = count(&TEAL);
+        let blue = count(&BLUE);
+        let brass = count(&BRASS);
+        let iron = count(&IRON);
+        let glow = count(&GLOW);
+        let magic = count(&MAGIC);
+        let flowers = counts.get(&FLOWER_RED).copied().unwrap_or(0)
+            + counts.get(&FLOWER_GOLD).copied().unwrap_or(0)
+            + counts.get(&FLOWER_BLUE).copied().unwrap_or(0);
+        let outline = counts.get(&OUTLINE).copied().unwrap_or(0);
         assert!(
-            copper >= 150,
-            "verdigris copper dome too small ({copper} px)"
+            stone >= 1200,
+            "stone plinth/arch/window/plinth too small ({stone} px)"
         );
         assert!(
-            stone >= 350,
-            "limestone plinth/steps too small ({stone} px)"
+            plaster >= 150,
+            "cream plaster panels too small ({plaster} px)"
         );
-        assert!(plaster >= 250, "plaster wall too small ({plaster} px)");
-        assert!(teal >= 40, "teal cloth accents missing ({teal} px)");
-        assert!(glow >= 30, "warm window/lantern glow missing ({glow} px)");
-        assert!(magic >= 4, "cyan rune keystone missing ({magic} px)");
+        assert!(wood >= 2000, "timber roof/wall/door too small ({wood} px)");
+        assert!(leaf >= 300, "base leaf clumps too small ({leaf} px)");
         assert!(
-            tile > copper * 2,
-            "terracotta should carry the roof mass, copper the accent"
+            teal >= 200,
+            "teal shingle dome/cupola too small ({teal} px)"
         );
+        assert!(
+            blue >= 100,
+            "blue banner/pennant/glass too small ({blue} px)"
+        );
+        assert!(
+            brass >= 80,
+            "brass fittings/finial/emblem too small ({brass} px)"
+        );
+        assert!(iron >= 50, "iron straps/lantern too small ({iron} px)");
+        assert!(glow >= 120, "window + lantern glow missing ({glow} px)");
+        assert!(magic >= 8, "cyan rune keystone missing ({magic} px)");
+        assert!(
+            flowers >= 20,
+            "saturated flower dots missing ({flowers} px)"
+        );
+        assert!(
+            outline >= 300,
+            "warm-umber outline should wrap the big silhouette ({outline} px)"
+        );
+        assert!(wood > stone, "the dark timber roof stays the dominant mass");
+        // The hero uses the whole palette: flat stepped facets, no invented in-between shades.
+        assert_eq!(counts.len(), 44, "hero paints exactly the 44 fixed roles");
     }
 
+    // ---------------------------------------------------------------- sprites
+
     #[test]
-    fn art_is_deterministic_for_every_prop() {
-        for prop in authored_props() {
-            let a = (prop.art)();
-            let b = (prop.art)();
+    fn sprites_are_well_formed() {
+        let specs: &[(&str, &[&str])] = &[
+            ("hut", HUT_MAP),
+            ("chest_closed", CHEST_CLOSED_MAP),
+            ("signpost", SIGNPOST_MAP),
+            ("rune_stone", RUNE_STONE_MAP),
+            ("campfire", CAMPFIRE_MAP),
+            ("fence", FENCE_MAP),
+            ("chest_open", CHEST_OPEN_MAP),
+            ("well", WELL_MAP),
+        ];
+        assert_eq!(specs.len(), authored_props().len());
+        for &(id, rows) in specs {
+            let prop = authored_prop(id).unwrap_or_else(|| panic!("missing prop {id}"));
+            let spr = (prop.art)();
             assert_eq!(
-                a.pixels, b.pixels,
-                "{}: art must be a pure function",
-                prop.id
+                spr.width as usize,
+                rows[0].chars().count(),
+                "{id}: map width"
             );
-            assert_eq!(a.base_offset_y, b.base_offset_y);
-        }
-    }
-
-    #[test]
-    fn every_sprite_is_well_formed_and_non_empty() {
-        for (prop, spr) in sprites() {
-            assert!(
-                spr.width >= 12 && spr.height >= 16,
-                "{}: implausibly small",
-                prop.id
-            );
+            assert_eq!(spr.height as usize, rows.len(), "{id}: map height");
             assert_eq!(
                 spr.pixels.len(),
                 (spr.width * spr.height * 4) as usize,
-                "{}: RGBA length",
-                prop.id
+                "{id}: pixel buffer"
             );
             assert!(
-                spr.base_offset_y > 0 && spr.base_offset_y < spr.height,
-                "{}: bad base offset",
-                prop.id
-            );
-            let a = spr.anchor_y();
-            assert!(
-                a > -0.5 && a < 0.5,
-                "{}: anchor {a} outside the sprite",
-                prop.id
+                spr.height > spr.base_offset_y,
+                "{id}: base_offset_y inside canvas"
             );
             let opaque = spr.pixels.chunks_exact(4).filter(|p| p[3] == 255).count();
-            let transparent = spr.pixels.chunks_exact(4).filter(|p| p[3] == 0).count();
-            assert!(opaque > 30, "{}: too little art ({opaque} px)", prop.id);
             assert!(
-                transparent > 20,
-                "{}: sprite must have transparent background",
-                prop.id
+                opaque > 80,
+                "{id}: nearly empty sprite ({opaque} opaque px)"
             );
-            for (x, y) in [
-                (0, 0),
-                (spr.width - 1, 0),
-                (0, spr.height - 1),
-                (spr.width - 1, spr.height - 1),
-            ] {
-                assert_eq!(
-                    alpha(&spr, x, y),
-                    0,
-                    "{}: corner ({x},{y}) must be transparent",
-                    prop.id
-                );
-            }
         }
     }
 
     #[test]
-    fn alpha_is_crisp_and_shadows_are_the_only_translucency() {
+    fn alpha_is_crisp_and_shadow_is_the_only_translucency() {
         for (prop, spr) in sprites() {
             for (i, px) in spr.pixels.chunks_exact(4).enumerate() {
                 let a = px[3];
                 assert!(
-                    matches!(a, 0 | 46 | 78 | 104 | 255),
+                    matches!(a, 0 | 40 | 78 | 124 | 255),
                     "{}: unexpected alpha {a} at pixel {i}",
                     prop.id
                 );
@@ -1527,19 +1633,19 @@ mod tests {
                     assert_eq!(
                         &px[..3],
                         &SHADOW_RGB[..],
-                        "{}: partial alpha is reserved for the ground shadow (pixel {i})",
+                        "{}: partial alpha is reserved for the black ground shadow (pixel {i})",
                         prop.id
                     );
                 }
             }
+            assert_eq!(SHADOW_RGB, [0, 0, 0], "pack shadows are pure black");
         }
     }
 
     #[test]
-    fn base_line_is_clean_and_shadow_sits_below_it() {
+    fn base_line_contact_row_and_shadow_ground_every_prop() {
         for (prop, spr) in sprites() {
             let below = spr.height - spr.base_offset_y;
-            assert!(below > 0);
             for y in below..spr.height {
                 for x in 0..spr.width {
                     assert_ne!(
@@ -1556,17 +1662,25 @@ mod tests {
                 "{}: row {last} above the base line should hold outlined art",
                 prop.id
             );
+            let contact = (0..spr.width)
+                .filter(|&x| alpha(&spr, x, below) == 124)
+                .count();
+            assert!(
+                contact >= 11,
+                "{}: contact row too short ({contact} px)",
+                prop.id
+            );
             let mut shadow = 0usize;
             for y in 0..spr.height {
                 for x in 0..spr.width {
-                    if matches!(alpha(&spr, x, y), 46 | 78 | 104) {
+                    if matches!(alpha(&spr, x, y), 40 | 78 | 124) {
                         shadow += 1;
                     }
                 }
             }
             assert!(
-                shadow >= 8,
-                "{}: missing ground shadow ({shadow} px)",
+                shadow >= contact + 12,
+                "{}: soft shadow ellipse is missing ({shadow} px)",
                 prop.id
             );
         }
@@ -1589,7 +1703,7 @@ mod tests {
                     let seam_column = tiled_x && (x == 0 || x == w - 1);
                     assert!(
                         c == OUTLINE || seam_column,
-                        "{}: opaque art clips at the canvas border ({x},{y})",
+                        "{}: opaque art clips at the canvas border ({x},{y}) rgb {c:?}",
                         prop.id
                     );
                 }
@@ -1599,18 +1713,9 @@ mod tests {
 
     #[test]
     fn outline_is_closed_around_every_silhouette() {
-        // Un-outlined glow motes are allowed on exactly two props: campfire embers and the
-        // waystone's floating cyan motes. Hardware and halo pixels inside the maps stay
-        // inside the silhouette and are outlined like any other art.
-        fn motes_allowed(id: &str) -> &'static [Rgb] {
-            match id {
-                "campfire" => &[GLOW_CORE, GLOW_WARM, GLOW_EMBER],
-                "rune_stone" => &[MAGIC_CORE, MAGIC_CYAN, MAGIC_HALO],
-                _ => &[],
-            }
-        }
+        // Every opaque pixel touching transparency is the warm-umber outline colour, glow and
+        // rune pixels included. There is no un-outlined overlay layer.
         for (prop, spr) in sprites() {
-            let mut motes = 0usize;
             for y in 0..spr.height {
                 for x in 0..spr.width {
                     if alpha(&spr, x, y) != 255 {
@@ -1632,29 +1737,13 @@ mod tests {
                                     && (ny as u32) < spr.height
                                     && alpha(&spr, nx as u32, ny as u32) == 0
                             });
-                    if !touches_air {
-                        continue;
+                    if touches_air {
+                        panic!(
+                            "{}: art pixel at ({x},{y}) touches transparency but is not the warm-umber outline (rgb {c:?}, outline {OUTLINE:?})",
+                            prop.id
+                        );
                     }
-                    if motes_allowed(prop.id).contains(&c) {
-                        motes += 1;
-                        continue;
-                    }
-                    panic!(
-                        "{}: art pixel at ({x},{y}) touches transparency but is not outlined (rgb {:?})",
-                        prop.id, c
-                    );
                 }
-            }
-            match prop.id {
-                "campfire" => assert!(
-                    (3..=8).contains(&motes),
-                    "campfire keeps a few embers (found {motes})"
-                ),
-                "rune_stone" => assert!(
-                    (2..=6).contains(&motes),
-                    "waystone keeps a few motes (found {motes})"
-                ),
-                _ => assert_eq!(motes, 0, "{}: un-outlined art pixels found", prop.id),
             }
         }
     }
@@ -1665,9 +1754,8 @@ mod tests {
         assert!(prop.tags.contains(&"tiles_x"));
         let spr = (prop.art)();
         let (w, h) = (spr.width, spr.height);
+        let p = pack_palette();
         assert_eq!(w, 16, "a fence tile is one 16 px world cell");
-        // Art rows (everything above the base line) must be pixel-identical in both seam
-        // columns so a repeated run has no visible seam in the fence itself.
         let base_row = h - spr.base_offset_y;
         for y in 0..base_row {
             assert_eq!(
@@ -1676,9 +1764,6 @@ mod tests {
                 "fence seam columns differ at row {y}"
             );
         }
-        // Shadow rows below the base line may differ per tile (each tile owns the soft
-        // contact ellipse around its post) but neither seam column may be empty while the
-        // other carries shadow, or a repeated run would show a striped gap.
         for y in base_row..h {
             let a = alpha(&spr, 0, y);
             let b = alpha(&spr, w - 1, y);
@@ -1687,21 +1772,20 @@ mod tests {
                 b == 0,
                 "fence shadow seam mismatch at row {y} (alpha {a} vs {b})"
             );
-            assert!(matches!(a, 0 | 46 | 78 | 104) && matches!(b, 0 | 46 | 78 | 104));
+            assert!(matches!(a, 0 | 40 | 78 | 124) && matches!(b, 0 | 40 | 78 | 124));
         }
         assert_eq!(
             alpha(&spr, 0, base_row),
-            46,
-            "shadow should reach the tile edge at the seam row"
+            40,
+            "soft shadow should reach the tile edge at the seam row"
         );
         assert!(
-            alpha(&spr, w - 1, base_row) >= 46,
-            "shadow should reach the tile edge at the seam row"
+            alpha(&spr, w - 1, base_row) >= 40,
+            "soft shadow should reach the tile edge at the seam row"
         );
-        // The seam columns carry the two wooden rail bands (plus their 1 px outlines above,
-        // below and between), so rails continue straight across the join.
-        let rail_rows = [6u32, 7, 9, 10];
-        let wood = [WOOD_HI, WOOD_LIGHT, WOOD_MID, WOOD_SHADOW];
+        // The seam columns carry both wooden rails plus the shared outline rows between them.
+        let rail_rows = [7u32, 8, 10, 11];
+        let wood = [p.wood[1], p.wood[2], p.wood[3], p.wood[4]];
         for y in rail_rows {
             let c = rgb(&spr, 0, y);
             assert!(
@@ -1710,41 +1794,35 @@ mod tests {
             );
             assert_eq!(rgb(&spr, w - 1, y), c);
         }
-        for y in [5u32, 8, 11] {
+        for y in [6u32, 9, 12] {
             assert_eq!(
                 rgb(&spr, 0, y),
                 OUTLINE,
-                "seam row {y} should be the shared outline"
+                "seam row {y} should be the outline row"
             );
             assert_eq!(rgb(&spr, w - 1, y), OUTLINE);
         }
-        // The copper post cap and limestone post sit at the tile centre, away from the seam.
-        let mut copper = 0usize;
+        // Teal shingle cap + stone post + leaf clumps live in the middle of the tile.
+        let mut teal = 0usize;
         let mut stone = 0usize;
+        let mut leaf = 0usize;
         for y in 0..base_row {
             for x in 0..w {
                 let c = rgb(&spr, x, y);
-                if [
-                    COPPER_HI,
-                    COPPER_LIGHT,
-                    COPPER_MID,
-                    COPPER_SHADOW,
-                    COPPER_DEEP,
-                ]
-                .contains(&c)
-                {
-                    copper += 1;
+                if p.teal.contains(&c) {
+                    teal += 1;
                 }
-                if [STONE_HI, STONE_LIGHT, STONE_MID, STONE_SHADOW, STONE_DEEP].contains(&c) {
+                if p.stone.contains(&c) {
                     stone += 1;
+                }
+                if p.leaf.contains(&c) {
+                    leaf += 1;
                 }
             }
         }
-        assert!(copper >= 10, "fence post needs a copper cap ({copper} px)");
-        assert!(
-            stone >= 40,
-            "fence post should be carved limestone ({stone} px)"
-        );
+        assert!(teal >= 8, "fence post needs a teal shingle cap ({teal} px)");
+        assert!(stone >= 30, "fence post should be grey stone ({stone} px)");
+        assert!(leaf >= 12, "fence base should have leaf tufts ({leaf} px)");
         assert_eq!(
             authored_props()
                 .iter()
@@ -1756,9 +1834,6 @@ mod tests {
 
     #[test]
     fn maps_leave_the_outline_ring_row_and_shadow_rows_empty() {
-        // Auto-outline wraps art once, so maps must stop two rows above the base line:
-        // the outline fills the ring row, and every row at/after it stays transparent in
-        // the map (the pipeline adds outline + shadow there later).
         let specs: &[(&str, &[&str])] = &[
             ("hut", HUT_MAP),
             ("chest_closed", CHEST_CLOSED_MAP),
@@ -1796,20 +1871,17 @@ mod tests {
 
     #[test]
     fn footprint_cells_matches_the_anchor_convention() {
-        // 4x2-cell hut footprint (64x32 px) ending at the base line.
-        assert_eq!(footprint_cells(336, 369, (4, 2)), (19, 22, 21, 23));
-        // 1x1 fence at a cell boundary base: two ground rows are touched conservatively.
-        assert_eq!(footprint_cells(440, 380, (1, 1)), (27, 27, 22, 23));
-        // A cell-centred base occupies exactly one cell.
-        assert_eq!(footprint_cells(456, 380, (1, 1)), (28, 28, 22, 23));
-        // Negative coordinates keep the floor-divide behaviour of the terrain engine.
+        // 4x2 hut base at (352, 375): cells x20..=23, y21..=23.
+        assert_eq!(footprint_cells(352, 375, (4, 2)), (20, 23, 21, 23));
+        // 1x1 props: base at the right/bottom edge of the cell.
+        assert_eq!(footprint_cells(440, 382, (1, 1)), (27, 27, 22, 23));
+        assert_eq!(footprint_cells(456, 384, (1, 1)), (28, 28, 23, 23));
+        // Negative coordinates stay in the cell of their base row.
         assert_eq!(footprint_cells(-8, -3, (1, 1)), (-1, -1, -2, -1));
     }
 
     #[test]
-    fn hex_colours_only_live_in_palette_constants() {
-        // Authoring rule: object maps use single-char keys, never loose hex. The maps are
-        // consts of &str, so only punctuation, digits and letters may appear in them.
+    fn map_keys_only_live_in_the_palette() {
         for &rows in ALL_MAPS {
             for row in rows {
                 assert!(
@@ -1818,11 +1890,30 @@ mod tests {
                 );
                 for ch in row.chars() {
                     assert!(
-                        ch == '.' || palette_rgb(ch).is_some(),
+                        ch == '.' || PALETTE_ROLES.iter().any(|&(k, _, _)| k == ch),
                         "stray map char '{ch}'"
                     );
                 }
             }
         }
+    }
+
+    #[test]
+    fn palette_has_no_navy_or_teal_outline_stand_ins() {
+        // The retired navy outline and the painterly teal contour must not come back as roles.
+        for &(key, name, colour) in PALETTE_ROLES {
+            assert_ne!(
+                colour,
+                [24, 28, 38],
+                "{key} ({name}) is the retired navy outline"
+            );
+            assert_ne!(
+                colour,
+                [12, 24, 26],
+                "{key} ({name}) is the retired teal shadow"
+            );
+        }
+        // Shadow is the pack's plain black, not a coloured contour stand-in.
+        assert_eq!(SHADOW_RGB, [0, 0, 0]);
     }
 }

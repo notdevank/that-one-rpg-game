@@ -1,0 +1,8 @@
+[package]
+name = "water_beds"
+version = "0.1.0"
+edition = "2024"
+description = "Deterministic pixel-art procedural water beds for the RPG: riverbeds, pond floors, beach shores, swamp beds and every water-related bed family."
+publish = false
+
+[dependencies]

@@ -3,8 +3,10 @@
 //! * Streams painted 256×256 chunk textures around a following camera (1 chunk prefetch
 //!   margin, 2 chunk unload hysteresis, up to two loads per frame, synchronous load on
 //!   seed/biome teleports).
-//! * Moves a 20×28 explorer with the engine's traversal query (axis-separated, sub-pixel
-//!   substeps, small feet box), with drop animations, a visual hop, and a 2-frame walk.
+//! * Moves the 20×32 World Build pack explorer with the engine's traversal query (axis-separated, sub-pixel
+//!   substeps, small feet box), with drop animations, a visual hop, and a legacy 2-frame
+//!   walk (Idle[0] / Walk[2] from the shared `player_art` set; the smooth-terrain runtime
+//!   plays the full clip catalogue).
 //! * Y-sorts procedural props and the player above the ground chunks.
 //! * HUD with seed, chunk coordinates, biome, ground level and FPS. `N` cycles the
 //!   deterministic seed list, `B` teleports to the next biome's sample chunk, `H` toggles
@@ -61,7 +63,12 @@ const LOADS_PER_FRAME: usize = 2;
 
 /// Y-sort base height of props and the player (chunks are drawn at z = 0).
 const SPRITE_Z_BASE: f32 = 2.5;
-const PLAYER_Z_BIAS: f32 = 0.02;
+/// Player-over-prop tie-break in y-sort z units. 0.0005 z = 0.5 px of base-y, so the
+/// player only draws over a prop whose base sits within half a pixel south of the feet
+/// (instead of the 20 px bias an earlier 0.02 value implied).
+const PLAYER_Z_BIAS: f32 = 0.0005;
+/// The ground shadow sits this far below the player sprite in z units (0.5 px).
+const SHADOW_Z_OFFSET: f32 = 0.0005;
 const SORT_Z_PER_PX: f32 = 0.001;
 
 // ============================================================================
@@ -84,14 +91,24 @@ pub struct DropStart {
 
 /// Move the explorer feet point by `delta` (world px), axis-separated with substeps.
 ///
-/// The centre point decides Walk/Drop/Blocked through the engine. After a successful
-/// centre step, the four corners of the 8×4 px feet box are probed with the *candidate*
-/// centre as the z reference; if any corner would hit a wall (Blocked), the whole
-/// substep is refused, so you cannot clip a cliff corner. Corners hanging over a lower
-/// cell are allowed: the centre's next steps reach the edge and the centre's own Drop
-/// ends the move with `drop = Some(..)`.
-pub fn advance_explorer(
-    engine: &TerrainEngine,
+/// Works on any [`CellSource`] (the real engine, a [`CellGrid`](terrain_engine::CellGrid)
+/// or a synthetic test world). Per axis, movement is split into substeps of at most
+/// [`MAX_SUBSTEP_PX`] px so ramp z changes stay well inside the 4 px step tolerance.
+///
+/// Rules, in order:
+/// * **Centre**: `try_step(pos, candidate)`. `Blocked` ends *this axis only* — the other
+///   axis is still attempted, so holding a diagonal into a wall slides along it. `Drop`
+///   ends the whole move (`drop = Some`) with the feet at the landing point.
+/// * **Feet-box corners** (8×4 px): after a Walk centre step, each corner is probed with
+///   the *candidate* centre as z reference. A corner only vetoes the substep when it is
+///   `Blocked` at the candidate **and was not already Blocked at the old centre**
+///   (`corner - (candidate - pos)`). That way entering a new wall is refused, while a
+///   corner that already overlaps a wall behind the explorer — e.g. right after a drop
+///   landed 1–2 px beside the high ledge — never freezes movement away from it. Corners
+///   hanging over a lower cell (`Drop`) never veto: the centre's own next steps reach
+///   the edge and its Drop ends the move.
+pub fn advance_explorer<S: terrain_engine::CellSource + ?Sized>(
+    engine: &S,
     from: terrain_engine::Px,
     delta: Vec2,
 ) -> MoveOutcome {
@@ -112,8 +129,9 @@ pub fn advance_explorer(
                 pos.x + if ax != 0.0 { step } else { 0.0 },
                 pos.y + if ay != 0.0 { step } else { 0.0 },
             );
-            match engine.try_step(pos, candidate) {
-                StepOutcome::Blocked => break 'axes,
+            match terrain_engine::try_step(engine, pos, candidate) {
+                // A blocked axis stops only itself: the other axis may still slide.
+                StepOutcome::Blocked => break,
                 StepOutcome::Drop { landing_px } => {
                     drop = Some(DropStart {
                         from: pos,
@@ -124,19 +142,27 @@ pub fn advance_explorer(
                 }
                 StepOutcome::Walk => {
                     // Feet-box probes, relative to the new centre.
+                    let dx = candidate.x - pos.x;
+                    let dy = candidate.y - pos.y;
                     let probes = [
                         (candidate.x - FEET_HALF_W, candidate.y - FEET_HALF_H),
                         (candidate.x + FEET_HALF_W, candidate.y - FEET_HALF_H),
                         (candidate.x - FEET_HALF_W, candidate.y + FEET_HALF_H),
                         (candidate.x + FEET_HALF_W, candidate.y + FEET_HALF_H),
                     ];
-                    // Only *Blocked* corners stop the step. A corner hanging over a
-                    // lower cell (Drop) is allowed, otherwise the feet box would stop
-                    // the centre before it could ever cross an edge and walk off a
-                    // ledge. The centre's own next step decides the drop.
                     let mut clean = true;
                     for (px, py) in probes {
-                        if engine.try_step(candidate, Px::new(px, py)) == StepOutcome::Blocked {
+                        if terrain_engine::try_step(engine, candidate, Px::new(px, py))
+                            != StepOutcome::Blocked
+                        {
+                            continue;
+                        }
+                        // Blocked at the new centre: only a *newly* blocked corner (not
+                        // already blocked before this substep) vetoes the step.
+                        let old_corner = Px::new(px - dx, py - dy);
+                        if terrain_engine::try_step(engine, pos, old_corner)
+                            != StepOutcome::Blocked
+                        {
                             clean = false;
                             break;
                         }
@@ -144,7 +170,7 @@ pub fn advance_explorer(
                     if clean {
                         pos = candidate;
                     } else {
-                        break 'axes;
+                        break;
                     }
                 }
             }
@@ -287,6 +313,12 @@ impl Default for TerrainHud {
     }
 }
 
+/// Optional startup resource: boot the showcase directly at a sample chunk of this biome
+/// (used by the dedicated `desert` binary). Without it the showcase starts at the seed's
+/// normal spawn.
+#[derive(Resource, Clone, Copy, Debug)]
+pub struct StartBiome(pub Biome);
+
 /// Generated prop sprite handles per (biome, kind, variant).
 #[derive(Resource)]
 pub struct PropArt {
@@ -416,6 +448,12 @@ impl Plugin for TerrainPlugin {
             .add_systems(Update, move_explorer.in_set(TerrainSet::Move))
             .add_systems(Update, follow_camera.in_set(TerrainSet::Camera))
             .add_systems(Update, stream_chunks.in_set(TerrainSet::Stream))
+            .add_systems(
+                Update,
+                super::sand::update_sand_physics
+                    .after(TerrainSet::Stream)
+                    .before(TerrainSet::Sync),
+            )
             .add_systems(Update, sync_visuals.in_set(TerrainSet::Sync))
             .add_systems(Update, update_hud.in_set(TerrainSet::Hud));
     }
@@ -577,15 +615,32 @@ fn setup_terrain(
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
     mut cache: ResMut<ChunkCache>,
+    start_biome: Option<Res<StartBiome>>,
 ) {
     let (seed, seed_index) = boot_seed();
     let engine = TerrainEngine::new(seed);
-    let spawn = engine.find_spawn();
+    let default_spawn = engine.find_spawn();
+    let mut next_biome = 0usize;
+    let spawn = if let Some(start) = start_biome.as_ref() {
+        match engine.find_biome_sample(
+            start.0,
+            (chunk_of(default_spawn.x), chunk_of(default_spawn.y)),
+            400,
+        ) {
+            Some(sample) => {
+                next_biome = (start.0.index() + 1) % Biome::COUNT;
+                sample.pos_px
+            }
+            None => default_spawn,
+        }
+    } else {
+        default_spawn
+    };
     let world = TerrainWorld {
         engine,
         seed,
         seed_index,
-        next_biome: 0,
+        next_biome,
     };
 
     let prop_art = PropArt::build(&mut images, &world.engine);
@@ -607,7 +662,7 @@ fn setup_terrain(
     commands.spawn((
         PlayerShadowSprite,
         Sprite::from_image(player_art.shadow.clone()),
-        Transform::from_xyz(spawn.x, -spawn.y - 1.0, SPRITE_Z_BASE - 0.04),
+        Transform::from_xyz(spawn.x, -spawn.y - 1.0, SPRITE_Z_BASE - SHADOW_Z_OFFSET),
     ));
     commands.spawn((
         PlayerSprite,
@@ -623,6 +678,14 @@ fn setup_terrain(
     spawn_hud(&mut commands, hud.visible);
 
     let focus = Vec2::new(spawn.x, spawn.y - CAMERA_Y_BIAS);
+    let explorer = Explorer::new(spawn);
+    let sand = super::sand::SandPhysics::boot(
+        &mut commands,
+        &mut images,
+        &world.engine,
+        focus,
+        &explorer,
+    );
     rebuild_around(
         &world,
         &mut cache,
@@ -645,8 +708,9 @@ fn setup_terrain(
     );
 
     commands.insert_resource(world);
-    commands.insert_resource(Explorer::new(spawn));
+    commands.insert_resource(explorer);
     commands.insert_resource(CameraRig::new(spawn));
+    commands.insert_resource(sand);
     commands.insert_resource(prop_art);
     commands.insert_resource(player_art);
 }
@@ -698,6 +762,7 @@ fn terrain_hotkeys(
     mut hud: ResMut<TerrainHud>,
     mut images: ResMut<Assets<Image>>,
     prop_art: Res<PropArt>,
+    mut sand: ResMut<super::sand::SandPhysics>,
     mut commands: Commands,
     mut hud_q: Query<&mut Visibility, With<HudRoot>>,
     window_q: Query<&Window, With<PrimaryWindow>>,
@@ -727,6 +792,7 @@ fn terrain_hotkeys(
         world.next_biome = 0;
         explorer.reset(spawn);
         rig.snap_to(spawn);
+        sand.request_reset();
         rebuild_around(
             &world,
             &mut cache,
@@ -753,6 +819,7 @@ fn terrain_hotkeys(
             if let Some(sample) = world.engine.find_biome_sample(biome, from_chunk, 400) {
                 explorer.reset(sample.pos_px);
                 rig.snap_to(sample.pos_px);
+                sand.request_reset();
                 rebuild_around(
                     &world,
                     &mut cache,
@@ -764,11 +831,12 @@ fn terrain_hotkeys(
                     half_h,
                 );
                 info!(
-                    "terrain: teleported to {} at chunk ({}, {}) — {} biome cells, {} ramps, {} faces, max cliff {}",
+                    "terrain: teleported to {} at chunk ({}, {}) — {} biome cells, {} reachable cells, {} ramps, {} faces, max cliff {}",
                     biome.name(),
                     sample.chunk_x,
                     sample.chunk_y,
                     sample.biome_cells,
+                    sample.reachable_cells,
                     sample.ramps,
                     sample.faces,
                     sample.max_depth
@@ -1012,7 +1080,7 @@ fn sync_visuals(
         transform.translation = Vec3::new(sprite_x, -sprite_y + lift_snapped, z);
     }
     if let Ok(mut transform) = shadow_q.single_mut() {
-        let z = SPRITE_Z_BASE - 0.04 + (draw_y - cam_y) * SORT_Z_PER_PX;
+        let z = SPRITE_Z_BASE - SHADOW_Z_OFFSET + (draw_y - cam_y) * SORT_Z_PER_PX;
         transform.translation = Vec3::new(sprite_x, -sprite_y - 1.0, z);
     }
     // Props keep their place; only their y-sort z depends on the camera y.
@@ -1026,6 +1094,7 @@ fn update_hud(
     world: Res<TerrainWorld>,
     explorer: Res<Explorer>,
     hud: Res<TerrainHud>,
+    sand: Res<super::sand::SandPhysics>,
     mut text_q: Query<&mut Text, With<HudLabel>>,
     mut perf: Local<(f32, f32)>,
 ) {
@@ -1071,7 +1140,10 @@ fn update_hud(
     );
     let line2 =
         "WASD/Arrows move · Shift sprint · Space hop · N new seed · B next biome · H hide HUD";
-    let wanted = format!("{line1}\n{line2}");
+    let wanted = match sand.hud_line() {
+        Some(line3) => format!("{line1}\n{line2}\n{line3}"),
+        None => format!("{line1}\n{line2}"),
+    };
     if **text != wanted {
         **text = wanted;
     }
@@ -1096,11 +1168,11 @@ mod tests {
         for _ in 0..count {
             let out = advance_explorer(engine, pos, dir * step);
             if let Some(d) = out.drop {
+                // A fall ends the move; stop here so tests can inspect the landing.
                 drops.push(d);
                 pos = out.pos;
-                // A fall ends the move; skip the animation time by starting from the landing.
                 moved_steps += 1;
-                continue;
+                break;
             }
             if (out.pos.x - pos.x).abs() + (out.pos.y - pos.y).abs() > 1e-4 {
                 moved_steps += 1;
@@ -1255,10 +1327,12 @@ mod tests {
                     continue;
                 }
                 let top = grid.cell(cx, cy - 1);
-                let Some(low) = grid.cell(cx, cy + c.band_depth as i32) else {
+                // Band cells are top+1 ..= top+depth, so with row == 1 the last band
+                // cell is cy + depth - 1 and the ground below the band is cy + depth.
+                let Some(low) = grid.cell(cx, cy + c.band_depth as i32 - 1) else {
                     continue;
                 };
-                let low_below = grid.cell(cx, cy + c.band_depth as i32 + 1);
+                let low_below = grid.cell(cx, cy + c.band_depth as i32);
                 if top.map_or(false, |t| t.kind == CellKind::Ground)
                     && low.kind == CellKind::Face
                     && low_below.map_or(false, |s| s.kind == CellKind::Ground)
@@ -1321,5 +1395,270 @@ mod tests {
             }
         }
         assert!(checked > 0, "expected at least one ramp near spawn");
+    }
+
+    // ------------------------------------------------------------------
+    // Synthetic worlds: exact movement contracts (wall slide, feet-box veto, drops)
+    // ------------------------------------------------------------------
+
+    use std::collections::HashMap;
+    use terrain_engine::{Cell, CellSource};
+
+    /// A tiny synthetic cell world: unspecified cells are flat Ground at `default_level`.
+    struct MockWorld {
+        cells: HashMap<(i32, i32), Cell>,
+        default_level: u8,
+    }
+
+    impl MockWorld {
+        fn new(default_level: u8) -> Self {
+            Self { cells: HashMap::new(), default_level }
+        }
+
+        fn ground(&mut self, x: i32, y: i32, level: u8) {
+            self.cells.insert(
+                (x, y),
+                Cell {
+                    kind: CellKind::Ground,
+                    biome: Biome::EmeraldMeadow,
+                    level,
+                    low_level: level,
+                    band_top_y: y,
+                    band_depth: 0,
+                    row: 0,
+                },
+            );
+        }
+
+        /// One harmless face cell (never stepped on in these tests).
+        fn face(&mut self, x: i32, y: i32, high: u8, low: u8) {
+            self.cells.insert(
+                (x, y),
+                Cell {
+                    kind: CellKind::Face,
+                    biome: Biome::EmeraldMeadow,
+                    level: high,
+                    low_level: low,
+                    band_top_y: y - 1,
+                    band_depth: high - low,
+                    row: 1,
+                },
+            );
+        }
+
+        /// A straight stair run on column `x`: cells `top+1 ..= top+depth` are Ramp with z
+        /// going from `high*16` at the north edge of `top+1` to `low*16` at the south edge
+        /// of `top+depth`.
+        fn ramp_column(&mut self, x: i32, top: i32, depth: u8, high: u8, low: u8) {
+            for j in 1..=depth as i32 {
+                self.cells.insert(
+                    (x, top + j),
+                    Cell {
+                        kind: CellKind::Ramp,
+                        biome: Biome::EmeraldMeadow,
+                        level: high,
+                        low_level: low,
+                        band_top_y: top,
+                        band_depth: depth,
+                        row: j as u8,
+                    },
+                );
+            }
+        }
+    }
+
+    impl CellSource for MockWorld {
+        fn cell_at(&self, cx: i32, cy: i32) -> Cell {
+            self.cells.get(&(cx, cy)).copied().unwrap_or(Cell {
+                kind: CellKind::Ground,
+                biome: Biome::EmeraldMeadow,
+                level: self.default_level,
+                low_level: self.default_level,
+                band_top_y: cy,
+                band_depth: 0,
+                row: 0,
+            })
+        }
+    }
+
+    #[test]
+    fn diagonal_into_a_blocked_x_wall_still_slides_on_y() {
+        // East wall (column x = 1 is one level higher); open ground to the south.
+        let mut w = MockWorld::new(0);
+        for y in -2..=3 {
+            w.ground(1, y, 1);
+        }
+        let start = Px::new(12.0, 8.0);
+        let out = advance_explorer(&w, start, Vec2::new(6.0, 4.0));
+        assert!(out.drop.is_none());
+        assert_eq!(out.pos.x, start.x, "blocked X axis must not move");
+        assert_eq!(out.pos.y, 12.0, "Y axis must still slide south");
+        // Sliding further: another diagonal push into the wall keeps moving on Y only.
+        let out2 = advance_explorer(&w, out.pos, Vec2::new(6.0, 4.0));
+        assert_eq!(out2.pos.x, out.pos.x, "X is still blocked, Y still slides");
+        assert!(out2.pos.y > out.pos.y);
+    }
+
+    #[test]
+    fn blocked_both_axes_stays_put_and_blocked_y_keeps_x() {
+        // East wall (column x = 1) and south wall (row y = 1) for the cell (0, 0).
+        let mut w = MockWorld::new(0);
+        for y in -2..=3 {
+            w.ground(1, y, 1);
+        }
+        for x in -2..=3 {
+            w.ground(x, 1, 1);
+        }
+        let start = Px::new(12.0, 12.0);
+        let out = advance_explorer(&w, start, Vec2::new(6.0, 6.0));
+        assert!(out.drop.is_none());
+        assert_eq!(out.pos, start, "both axes are blocked: the explorer stays put");
+        let again = advance_explorer(&w, out.pos, Vec2::new(6.0, 6.0));
+        assert_eq!(again.pos, start, "a second identical call does not creep");
+
+        // Open east, blocked south: the completed X movement must be kept.
+        let mut w2 = MockWorld::new(0);
+        for x in -2..=3 {
+            w2.ground(x, 1, 1);
+        }
+        let start = Px::new(4.0, 12.0);
+        let out = advance_explorer(&w2, start, Vec2::new(6.0, 6.0));
+        assert_eq!(out.pos.x, 10.0, "X axis completes and is kept");
+        assert_eq!(out.pos.y, 12.0, "Y axis is blocked by the higher row");
+    }
+
+    #[test]
+    fn diagonal_along_a_ramp_with_a_wall_slides_up() {
+        // Ramp column x = 1 climbing from z=0 (south ground, y >= 32) to z=32
+        // (north ground, y < 0). The column x = 0 is a level-2 wall all along the ramp.
+        let mut w = MockWorld::new(0);
+        for y in -2..=3 {
+            w.ground(0, y, 2);
+        }
+        w.ground(1, -1, 2);
+        w.ground(1, 2, 0);
+        w.ramp_column(1, -1, 2, 2, 0);
+
+        // Start near the wall on the bottom ramp cell and hold "up-left".
+        let mut pos = Px::new(17.0, 30.0);
+        let mut drops = 0;
+        for _ in 0..26 {
+            let out = advance_explorer(&w, pos, Vec2::new(-1.0, -1.0));
+            if out.drop.is_some() {
+                drops += 1;
+            }
+            pos = out.pos;
+        }
+        assert_eq!(drops, 0, "climbing a ramp must never drop");
+        assert!(pos.x <= 16.5, "X slid into the wall edge and stopped, got {pos:?}");
+        assert!(pos.x >= 15.9, "the wall must still hold the explorer out of column 0, got {pos:?}");
+        assert!(pos.y < 10.0, "Y kept climbing the ramp despite the blocked X axis, got {pos:?}");
+    }
+
+    #[test]
+    fn after_a_ground_ledge_drop_moving_away_works_and_going_back_is_blocked() {
+        // East-west ledge: x <= 0 is Ground level 2, x >= 1 is Ground level 0.
+        let mut w = MockWorld::new(0);
+        for y in -2..=3 {
+            w.ground(0, y, 2);
+        }
+        // Walk east off the edge in 1 px steps.
+        let mut pos = Px::new(14.0, 8.0);
+        let mut drop = None;
+        for _ in 0..6 {
+            let out = advance_explorer(&w, pos, Vec2::new(1.0, 0.0));
+            pos = out.pos;
+            if out.drop.is_some() {
+                drop = out.drop;
+                break;
+            }
+        }
+        let drop = drop.expect("walking east off the ledge must drop");
+        assert_eq!(drop.landing, Px::new(16.0, 8.0), "drop lands 1-2 px into the low cell");
+        assert_eq!(pos, drop.landing);
+
+        // Regression: the feet box now overlaps the high cell behind. Moving away must
+        // NOT be blocked by that trailing corner.
+        let away = advance_explorer(&w, pos, Vec2::new(3.0, 0.0));
+        assert!(away.drop.is_none());
+        assert_eq!(away.pos.x, 19.0, "moving away east must work right after the drop");
+        assert_eq!(away.pos.y, 8.0);
+        let side = advance_explorer(&w, away.pos, Vec2::new(0.0, 3.0));
+        assert!(side.pos.y > away.pos.y, "moving south right after the drop must work too");
+
+        // Going back toward the high cell is still blocked and never climbs.
+        let mut back = away.pos;
+        for _ in 0..10 {
+            let out = advance_explorer(&w, back, Vec2::new(-1.0, 0.0));
+            assert!(out.drop.is_none());
+            back = out.pos;
+        }
+        assert_eq!(cell_x(back.x), 1, "cannot climb back onto the ledge: {back:?}");
+        assert!(back.x >= 18.5, "the higher cell stays out of reach: {back:?}");
+    }
+
+    #[test]
+    fn after_a_ramp_drop_moving_away_works_and_going_back_is_blocked() {
+        // High ground at (0, 0) (z = 32); ramp column x = 1 drops from z=32 at y=0 to
+        // z=0 at y=32; the rest is low ground.
+        let mut w = MockWorld::new(0);
+        w.ground(0, 0, 2);
+        w.ground(1, -1, 2);
+        w.ground(1, 2, 0);
+        w.ramp_column(1, -1, 2, 2, 0);
+
+        // Stepping east from the high cell onto the ramp at y = 8 is a drop onto the
+        // ramp surface (z = 32 instead of 24).
+        let mut pos = Px::new(14.0, 8.0);
+        let mut drop = None;
+        for _ in 0..6 {
+            let out = advance_explorer(&w, pos, Vec2::new(1.0, 0.0));
+            pos = out.pos;
+            if out.drop.is_some() {
+                drop = out.drop;
+                break;
+            }
+        }
+        let drop = drop.expect("stepping onto the lower ramp surface must drop");
+        assert_eq!(pos, drop.landing);
+        assert_eq!(pos, Px::new(16.0, 8.0));
+
+        // Moving away (east, further onto the ramp) works even though the feet box
+        // still overlaps the high cell to the west.
+        let away = advance_explorer(&w, pos, Vec2::new(3.0, 0.0));
+        assert!(away.drop.is_none());
+        assert_eq!(away.pos.x, 19.0, "moving away east on the ramp must work");
+        // Walking down the ramp (south) also works.
+        let down = advance_explorer(&w, away.pos, Vec2::new(0.0, 2.0));
+        assert!(down.drop.is_none(), "walking down a ramp step is a Walk, not a drop");
+        assert_eq!(down.pos.y, 10.0);
+
+        // Going back west toward the high cell is blocked and never climbs.
+        let mut back = away.pos;
+        for _ in 0..10 {
+            let out = advance_explorer(&w, back, Vec2::new(-1.0, 0.0));
+            assert!(out.drop.is_none());
+            back = out.pos;
+        }
+        assert_eq!(cell_x(back.x), 1, "cannot climb back onto the high cell: {back:?}");
+        assert!(back.x >= 18.5, "the high cell stays out of reach: {back:?}");
+    }
+
+    #[test]
+    fn feet_box_still_refuses_entering_a_new_wall_from_open_ground() {
+        // East wall at column x = 1; from open ground the feet box stops the centre
+        // 3 px short of the wall (corner would newly overlap the higher cell).
+        let mut w = MockWorld::new(0);
+        for y in -2..=3 {
+            w.ground(1, y, 1);
+        }
+        let mut pos = Px::new(8.0, 8.0);
+        for _ in 0..20 {
+            let out = advance_explorer(&w, pos, Vec2::new(1.0, 0.0));
+            pos = out.pos;
+        }
+        assert_eq!(cell_x(pos.x), 0, "never enters the wall cell: {pos:?}");
+        assert!(pos.x <= 13.0 + 1e-3, "stops with the feet box touching the wall: {pos:?}");
+        assert!(pos.x >= 11.0, "but it does walk up to the wall: {pos:?}");
     }
 }

@@ -1,8 +1,7 @@
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-// Night darkness overlay: darkens the world, water reflections and sprites at night (driven
-// by `SkyState`'s night / twilight factors), drawn above world sprites and the world-FX
-// overlay and below the HUD UI pass. Completely transparent during the day.
+// Night/twilight atmosphere overlay (hue-shifted indigo night via Blue Hour, never flat grey).
+// Kept restrained so silhouettes, warm-umber outlines, and local glow pools stay readable.
 
 struct NightTintUniforms {
     // (night_factor, twilight_factor, unused, unused)
@@ -33,10 +32,16 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (night + tw * 0.25 < 0.01) {
         return vec4<f32>(0.0, 0.0, 0.0, 0.0);
     }
-    // Deep blue night shade, warming to dusk mauve during golden hour.
-    let night_col = srgb_rgb(8.0, 12.0, 34.0);
-    let dusk_col = srgb_rgb(40.0, 26.0, 52.0);
-    let col = mix(night_col, dusk_col, clamp(tw * 0.7, 0.0, 1.0));
-    let a = clamp(night * 0.60 + tw * 0.10, 0.0, 0.80);
+    // Smooth 3-stop dusk mauve -> Blue Hour violet -> deep royal indigo night.
+    // Linear-space alpha is higher than sRGB perceptual darkening, so 0.72 reads as cozy night.
+    let dusk_col = srgb_rgb(92.0, 40.0, 62.0);
+    let blue_hr = srgb_rgb(28.0, 30.0, 88.0);
+    let night_col = srgb_rgb(10.0, 16.0, 56.0);
+    let col = mix(
+        mix(dusk_col, blue_hr, smoothstep(0.05, 0.52, night)),
+        night_col,
+        smoothstep(0.45, 0.92, night),
+    );
+    let a = clamp(night * 0.72 + tw * 0.14, 0.0, 0.76);
     return vec4<f32>(col, a);
 }

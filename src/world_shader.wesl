@@ -1,13 +1,17 @@
 import bevy_sprite_render::mesh2d::vertex_output::VertexOutput;
 
-// World-FX shader (Pond testbed), rendered as TWO alpha-blended overlay passes sharing one
-// material/shader. `fx_light.w` selects the pass:
-//   pass 0 (surface layer, z below sprites): contact AO, wet-sand / wet-rock / puddle skybox
-//           reflections, cool sky fill + horizon rim + warm sun dapple on elevated objects.
-//   pass 1 (shadow layer, z above sprites): real height-field sun shadows (with leaf-gap dapple
-//           and wind sway), drifting cloud shadows and far-edge sky-horizon haze.
-// Pass 1 legitimately darkens characters/fish/particles standing in shade; pass 0 stays under
-// sprites so reflections/AO/object lighting never paint over them.
+// World-FX shader, rendered as TWO alpha-blended overlay passes sharing one material/shader.
+// `fx_light.w` selects the pass:
+//   pass 0 (surface layer, z below sprites): soft neutral contact AO, wet-sand / wet-rock /
+//           puddle skybox reflections, and neutral form shading + direct sun/moon light catch
+//           on elevated objects.
+//   pass 1 (shadow layer, z above sprites): contact-hardening soft Gaussian composite of the
+//           dense offscreen world shadow mask, broad feathered cumulus cloud shadows and
+//           neutral far-edge haze.
+// All shadow/AO/cloud/night overlays darken toward black so the scene palette keeps its hues;
+// only the wet-surface sky reflections carry sky colour. Pass 1 legitimately darkens
+// characters/fish/particles standing in shade; pass 0 stays under sprites so reflections/AO/
+// object lighting never paint over them.
 
 struct WorldFxUniforms {
     // (elapsed, view_width, view_height, perspective_y_scale)
@@ -31,6 +35,8 @@ struct WorldFxUniforms {
 @group(constants::MATERIAL_BIND_GROUP) @binding(4) var sky_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var cloud_shadow_tex: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(6) var cloud_shadow_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(7) var shadow_mask_tex: texture_2d<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(8) var shadow_mask_sampler: sampler;
 
 fn srgb_to_linear_ch(c: f32) -> f32 {
     if (c <= 0.04045) {
@@ -68,24 +74,24 @@ fn vnoise(p: vec2<f32>) -> f32 {
     return mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
 }
 
+// 4x4 ordered-dither threshold matrix (values 0..15 -> 0.03125..0.96875), anchored to the
+// virtual pixel grid so the pixel-art shadow stipple never shimmers frame to frame.
+fn bayer4(p: vec2<i32>) -> f32 {
+    var m = array<f32, 16>(
+        0.0, 8.0, 2.0, 10.0,
+        12.0, 4.0, 14.0, 6.0,
+        3.0, 11.0, 1.0, 9.0,
+        15.0, 7.0, 13.0, 5.0,
+    );
+    let idx = (p.y & 3) * 4 + (p.x & 3);
+    return (m[idx] + 0.5) / 16.0;
+}
+
 fn height_at(p: vec2<i32>, dims: vec2<i32>) -> f32 {
     if (p.x < 0 || p.y < 0 || p.x >= dims.x || p.y >= dims.y) {
         return 0.0;
     }
     return textureLoad(world_tex, p, 0).r * 255.0;
-}
-
-// Leaf-gap + wind pattern inside a tree canopy (2px clusters, 6 FPS steps).
-fn canopy_gaps(p: vec2<f32>, t: f32) -> f32 {
-    let tq = floor(t * 6.0) / 6.0;
-    let sway = vec2<f32>(
-        sin(tq * 1.35 + p.y * 0.085) * 1.7 + sin(tq * 0.65 + p.y * 0.04 + 1.7) * 1.0,
-        0.0,
-    );
-    let q = floor(p + sway);
-    let a = hash21(floor(q * 0.5) + vec2<f32>(3.1, 7.7));
-    let b = hash21(floor(q * 0.25) + vec2<f32>(11.3, 5.9));
-    return a * 0.66 + b * 0.34;
 }
 
 // Inverse-yaw rotation: world direction -> sky sample direction (identity now that the sky
@@ -104,6 +110,10 @@ fn sample_sky(dir: vec3<f32>) -> vec3<f32> {
     let u = atan2(d.x, -d.z) / 6.2831853 + 0.5;
     let v = acos(clamp(d.y, -1.0, 1.0)) / 3.14159265;
     return textureSampleLevel(sky_tex, sky_sampler, vec2<f32>(u, v), 0.0).rgb;
+}
+
+fn luma(c: vec3<f32>) -> f32 {
+    return dot(c, vec3<f32>(0.2126, 0.7152, 0.0722));
 }
 
 @fragment
@@ -131,13 +141,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let is_canopy = kind > 0.5 && kind < 1.5;
     let elevated = step(0.5, h);
 
-    // Sky-derived ambient colours shared by both passes.
+    // Live sky colours drive the wet reflections (and the neutral haze brightness).
     let sky_up = sample_sky(vec3<f32>(0.0, 1.0, 0.0));
     let horizon_dir = sky_sample_dir(normalize(vec3<f32>(0.0, 0.12, -1.0)));
     let sky_hor = sample_sky(horizon_dir);
-    let shadow_col = sky_up * 0.20 + sky_hor * 0.045;
-    // Cloud shade is the same dark sky-ambient family as tree shadows (never lit sky blue).
-    let cloud_col = sky_up * 0.16 + sky_hor * 0.035;
+    // Tint-free overlay: shadows, AO, cloud shade and night dim blend toward black so they
+    // only change luminance and keep the scene palette's hues intact. Only the wet-surface
+    // sky reflections carry sky colour.
+    let haze_col = vec3<f32>(luma(sky_hor) * 0.72 + luma(sky_up) * 0.08);
 
     // Premultiplied "over" accumulation: final (premul / A, A) matches sequential mixes over the
     // already-rendered world under standard alpha blending.
@@ -148,21 +159,26 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // ===================== SURFACE PASS (below sprites) =====================
         let is_puddle = kind > 3.5 && kind < 4.5;
 
-        // ---- Contact ambient occlusion from the height field ----
+        // ---- Soft contact ambient occlusion from the height field ----
+        // 12 directions x 3 radii approximate the horizon angle smoothly so contact shade
+        // hugs the base of rocks/trees without blobby dark rings. Ground/water only.
         var ao_acc = 0.0;
-        for (var i: i32 = 0; i < 8; i = i + 1) {
-            let ang = f32(i) * 0.7853982 + 0.3926991;
-            let dir = vec2<f32>(cos(ang), sin(ang));
-            let h_near = height_at(vec2<i32>(floor(pos + dir * 2.5)), dims);
-            let h_far = height_at(vec2<i32>(floor(pos + dir * 5.5)), dims);
-            let o_near = clamp((h_near - h - 0.5) / 7.5, 0.0, 1.0);
-            let o_far = clamp((h_far - h - 0.5) / 16.5, 0.0, 1.0);
-            ao_acc += max(o_near, o_far);
+        if (elevated < 0.5) {
+            for (var i: i32 = 0; i < 12; i = i + 1) {
+                let ang = f32(i) * 0.5235988 + 0.2617994;
+                let dir = vec2<f32>(cos(ang), sin(ang));
+                let h_a = height_at(vec2<i32>(floor(pos + dir * 2.0)), dims);
+                let h_b = height_at(vec2<i32>(floor(pos + dir * 3.8)), dims);
+                let h_c = height_at(vec2<i32>(floor(pos + dir * 6.2)), dims);
+                let e_a = clamp((h_a - h - 0.35) / 5.5, 0.0, 1.0);
+                let e_b = clamp((h_b - h - 0.35) / 8.5, 0.0, 1.0);
+                let e_c = clamp((h_c - h - 0.35) / 13.0, 0.0, 1.0);
+                ao_acc += max(e_a, max(e_b, e_c));
+            }
         }
-        // Mainly a grounding cue on the ground/water below raised geometry.
-        let ao = clamp(ao_acc / 8.0, 0.0, 1.0) * (1.0 - 0.65 * elevated);
-        let ao_a = clamp(ao * u.fx_strength.y, 0.0, 0.85);
-        premul += trans * (shadow_col * 0.85) * ao_a;
+        let ao_raw = clamp(ao_acc / 12.0, 0.0, 1.0);
+        let ao = ao_raw * ao_raw * (3.0 - 2.0 * ao_raw);
+        let ao_a = clamp(ao * u.fx_strength.y, 0.0, 0.72);
         trans *= 1.0 - ao_a;
 
         // ---- Skybox reflections on wet surfaces and puddles ----
@@ -205,7 +221,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         premul += trans * sky_wet * wet_a;
         trans *= 1.0 - wet_a;
 
-        // ---- Cool sky fill + horizon rim + warm sun dapple on elevated objects ----
+        // ---- Neutral form shading + direct sun catch on elevated objects ----
+        // No sky-coloured fill/rim: slopes turned away from the live light darken neutrally
+        // (hue stays true), while slopes facing the sun pick up a crisp warm/cool light catch.
         if (elevated > 0.5) {
             let hx =
                 height_at(px_i + vec2<i32>(1, 0), dims) - height_at(px_i - vec2<i32>(1, 0), dims);
@@ -213,12 +231,13 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
                 height_at(px_i + vec2<i32>(0, 1), dims) - height_at(px_i - vec2<i32>(0, 1), dims);
             let n = normalize(vec3<f32>(-hx * 0.55, 1.0, -hy * 0.55 * y_scale));
             let up = clamp(n.y, 0.0, 1.0);
-            let rim = pow(1.0 - up, 2.0);
-            var obj_col = mix(sky_up * 0.92, sky_hor * 0.86, clamp(rim * 1.25, 0.0, 1.0));
-            var obj_a = u.fx_light.y * (0.03 + 0.10 * up + 0.13 * rim);
-            // Warm sunlit crown: clean stepped highlight on sun-facing slopes (self-shadowing and
-            // its dappled ground shadows come from the shadow pass) — no speckle on the crowns.
-            let ndl = max(dot(n, sun), 0.0) * day;
+            let nl = dot(n, sun);
+            let away = clamp(-nl, 0.0, 1.0) * day;
+            let slope = clamp(1.0 - up, 0.0, 1.0);
+            let shade = clamp(0.55 * away + 0.45 * slope, 0.0, 1.0);
+            let form_a = clamp(u.fx_light.y * (0.02 + 0.30 * shade), 0.0, 0.55);
+            trans *= 1.0 - form_a;
+            let ndl = max(nl, 0.0) * day;
             let crown = step(0.28, ndl) * 0.5 + step(0.62, ndl) * 0.5;
             let sun_col = mix(
                 srgb_rgb(176.0, 202.0, 255.0),
@@ -226,82 +245,113 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
                 clamp(day * 1.5 - 0.15, 0.0, 1.0),
             );
             let sun_a = u.fx_light.z * (ndl * 0.08 + crown * select(0.07, 0.18, is_canopy));
-            obj_col = mix(
-                obj_col,
-                sun_col,
-                clamp(sun_a / max(obj_a + sun_a, 0.001), 0.0, 1.0),
-            );
-            obj_a = clamp(obj_a + sun_a, 0.0, 0.80);
-            premul += trans * obj_col * obj_a;
-            trans *= 1.0 - obj_a;
+            premul += trans * sun_col * sun_a;
+            trans *= 1.0 - sun_a;
         }
     } else {
         // ===================== SHADOW PASS (above sprites) =====================
-        // ---- Real-time sun shadow: march the height field toward the sun ----
-        var shadow = 0.0;
-        if (day > 0.01) {
-            let sun_up = max(sun.y, 0.12);
-            let march = vec2<f32>(sun.x, sun.z * y_scale) / sun_up;
-            // Max baked height is ~19px (tree canopies); 32 steps leaves headroom for future props.
-            for (var i: i32 = 1; i <= 32; i = i + 1) {
-                let th = f32(i);
-                let sp = pos + march * th;
-                if (sp.x < 0.0 || sp.y < 0.0 || sp.x >= view_size.x || sp.y >= view_size.y) {
-                    break;
-                }
-                let sw = textureLoad(world_tex, vec2<i32>(floor(sp)), 0);
-                let sh = sw.r * 255.0;
-                if (sh > h + th) {
-                    let skind = sw.b * 255.0;
-                    if (skind > 0.5 && skind < 1.5 && h < 0.5) {
-                        // Leaf gaps only dapple shadows that land on ground / water / low props.
-                        // Elevated pixels (canopy crowns, boulders) self-shadow as solid volumes
-                        // so crowns keep their clean cel-shaded lobes. Thicker canopy (A) = fewer gaps.
-                        let gap_thresh = 0.66 + 0.24 * sw.a;
-                        if (canopy_gaps(sp, t) > gap_thresh) {
-                            continue;
-                        }
-                    }
-                    shadow = 1.0;
-                    break;
-                }
-            }
-        }
-        shadow *= day;
+        // ---- Contact-hardening soft sun/moon shadow composite ----
+        // `world_shadow_mask.wesl` rendered dense, continuous heightfield occlusion at 480x270
+        // (R = coverage, G = contact closeness). One deterministic 17-tap Gaussian tent filter
+        // hardens the penumbra at ground contact (~0.9 px) and widens it toward tall crown/peak
+        // tips (~5.5 px), so shadows read silky-soft before the ordered dither below turns the
+        // gradient into crisp halftone stipple. The wider kernel melts the mask's 1 px silhouette
+        // steps into smooth edges.
+        let stex = vec2<f32>(1.0 / view_size.x, 1.0 / view_size.y);
+        let suv = (px + 0.5) / view_size;
+        let center = textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv, 0.0);
+        let soft = 4.2;
+        let p_off = soft * 1.4 * stex;
+        let c1 = textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(p_off.x, 0.0), 0.0);
+        let c2 = textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv - vec2<f32>(p_off.x, 0.0), 0.0);
+        let c3 = textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(0.0, p_off.y), 0.0);
+        let c4 = textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv - vec2<f32>(0.0, p_off.y), 0.0);
+        let local_contact = max(
+            center.g * center.r,
+            max(max(c1.g * c1.r, c2.g * c2.r), max(c3.g * c3.r, c4.g * c4.r)),
+        );
+        let far = 1.0 - clamp(local_contact, 0.0, 1.0);
+        let radius_px = soft * (0.22 + far * far * 1.10);
+        let r = radius_px * stex;
+        let r1 = r * 0.5;
+        let r1d = r1 * 0.70710678;
+        let rd = r * 0.70710678;
+        var smask = center.r * 0.16;
+        // Inner ring (0.5 r): axial + diagonal, 8 taps.
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(r1.x, 0.0), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv - vec2<f32>(r1.x, 0.0), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(0.0, r1.y), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv - vec2<f32>(0.0, r1.y), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(r1d.x, r1d.y), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(-r1d.x, r1d.y), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(r1d.x, -r1d.y), 0.0).r * 0.075;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(-r1d.x, -r1d.y), 0.0).r * 0.075;
+        // Outer ring (1.0 r): axial + diagonal, 8 taps.
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(r.x, 0.0), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv - vec2<f32>(r.x, 0.0), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(0.0, r.y), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv - vec2<f32>(0.0, r.y), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(rd.x, rd.y), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(-rd.x, rd.y), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(rd.x, -rd.y), 0.0).r * 0.03;
+        smask += textureSampleLevel(shadow_mask_tex, shadow_mask_sampler, suv + vec2<f32>(-rd.x, -rd.y), 0.0).r * 0.03;
+        let shadow_mask = clamp(smask, 0.0, 1.0);
 
-        // ---- Real-time cloud shadows: cast by the SAME 3D cloud volume rendered in the sky ----
-        // `sky_pass.wesl` (mode 1) marches the volumetric cloud field along the sun/moon light
-        // direction from every ground point into `cloud_shadow_tex`, so these shadows track the
-        // moving 3D clouds visible in sky & water reflections exactly (and fade with the light).
-        let cloud = textureSampleLevel(
-            cloud_shadow_tex,
-            cloud_shadow_sampler,
-            (px + 0.5) / view_size,
-            0.0,
-        ).r;
-        let cloud_a = clamp(cloud * u.fx_strength.z, 0.0, 0.90);
-        premul += trans * cloud_col * cloud_a;
+        // ---- Broad soft cloud shade from the live cumulus cloud field ----
+        // `sky_pass.wesl` (mode 1) projects the live cumulus layer along the active light into
+        // `cloud_shadow_tex`. A very wide 13-tap low-pass in virtual-pixel space (30 px radius)
+        // integrates over several meadow patches so ground cloud shade reads as broad, coherent
+        // drifting light changes instead of detached shadow patches over grass. Darkened neutrally.
+        let ctex = vec2<f32>(1.0 / view_size.x, 1.0 / view_size.y);
+        let cuv = (px + 0.5) / view_size;
+        let cr = 30.0 * ctex;
+        var cloud_s = textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv, 0.0).r * 0.22;
+        cloud_s += (
+            textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(cr.x * 0.45, 0.0), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv - vec2<f32>(cr.x * 0.45, 0.0), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(0.0, cr.y * 0.45), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv - vec2<f32>(0.0, cr.y * 0.45), 0.0).r
+        ) * 0.10;
+        cloud_s += (
+            textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(cr.x, 0.0), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv - vec2<f32>(cr.x, 0.0), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(0.0, cr.y), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv - vec2<f32>(0.0, cr.y), 0.0).r
+        ) * 0.065;
+        let cd = cr * 0.72;
+        cloud_s += (
+            textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(cd.x, cd.y), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(-cd.x, cd.y), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(cd.x, -cd.y), 0.0).r
+            + textureSampleLevel(cloud_shadow_tex, cloud_shadow_sampler, cuv + vec2<f32>(-cd.x, -cd.y), 0.0).r
+        ) * 0.03;
+        let cloud = clamp(cloud_s, 0.0, 1.0);
+        let cloud_a = clamp(cloud * u.fx_strength.z, 0.0, 0.40);
         trans *= 1.0 - cloud_a;
 
-        // ---- Direct sun shadows ----
-        let shadow_a = shadow * u.fx_strength.x;
-        premul += trans * shadow_col * shadow_a;
+        // ---- Direct sun/moon shadows (neutral darkening, ordered-dither halftone) ----
+        // The contact-hardening Gaussian produces a smooth soft alpha; a 4x4 Bayer ordered
+        // dither quantises it into 4 crisp pixel-art shade levels (0 / 25 / 50 / 75 / 100 %
+        // halftone dot patterns). Shadows read as classic dithered pixel-art falloff — solid
+        // core, dotted penumbra, sparse dots as the light fades toward dusk. The pattern is
+        // anchored to the virtual pixel grid, so it never shimmers between frames.
+        let raw_shadow = clamp(shadow_mask * u.fx_strength.x * day, 0.0, 0.85);
+        let dither_levels = 4.0;
+        let scaled = raw_shadow * dither_levels;
+        let base = floor(scaled);
+        let frac = scaled - base;
+        let shadow_a = clamp((base + step(bayer4(px_i), frac)) / dither_levels, 0.0, 0.85);
         trans *= 1.0 - shadow_a;
 
-        // ---- Horizon haze toward the far (top) edge of the world ----
+        // ---- Neutral horizon haze toward the far (top) edge of the world ----
         let top_t = 1.0 - clamp(pos.y / view_size.y, 0.0, 1.0);
-        let haze_a = u.fx_strength.w * 0.115 * ramp(0.50, 1.0, top_t);
-        let haze_col = sky_hor * 0.92 + sky_up * 0.12;
+        let haze_a = u.fx_strength.w * 0.085 * ramp(0.50, 1.0, top_t);
         premul += trans * haze_col * haze_a;
         trans *= 1.0 - haze_a;
 
-        // ---- Night ambience: the world dims to cool moonlit blues under the night sky ----
-        // Water reflections, stars, moon glints and the lit sky are dimmed together by the same
-        // grade so the night scene stays coherent while the bright moon/stars still read through.
+        // ---- Night dim: neutral; the dedicated night-tint pass owns the night colour grade ----
         let night = clamp(u.sky_rot.w, 0.0, 1.0);
-        let night_a = night * 0.58;
-        let night_col = sky_hor * 0.10 + sky_up * 0.35;
-        premul += trans * night_col * night_a;
+        let night_a = night * 0.35;
         trans *= 1.0 - night_a;
     }
 
